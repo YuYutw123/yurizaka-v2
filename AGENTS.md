@@ -261,3 +261,10 @@ import { formatDate, timeAgo } from "@/lib/utils";
 - **強制記錄 CUD 操作**：未來任何後台管理功能新增的 CUD (Create, Update, Delete) 操作，皆**必須**呼叫 `writeAuditLog` 寫入稽核日誌。
 - **支援還原功能 (Rollback)**：寫入日誌時，必須精確記錄 `before_data` (操作前的完整資料) 與 `after_data` (操作後的完整資料)，以確保「還原功能」能夠正常運作。
 - **統一介面**：日誌的寫入與還原邏輯必須集中實作於 `src/lib/auditLogger.ts`。
+
+---
+
+## 12. 異步操作與載入狀態 (Loading Status) 規範
+
+- **API 呼叫強制載入動畫**：所有在前端（Client Component）進行的 API 呼叫（如資料載入、表單提交、資料 CUD、收藏狀態切換等），皆**必須**加上載入狀態（如 Mantine 的 `Loader` 元件、按鈕的 `loading` 屬性或轉圈圈動畫），以確保良好的使用者體驗。
+- **防止重複操作**：在 API 呼叫進行期間，必須禁用（`disabled`）提交按鈕或觸發點，避免使用者因為延遲而重複點擊發送多次請求。

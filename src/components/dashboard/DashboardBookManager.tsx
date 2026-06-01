@@ -159,7 +159,7 @@ export default function DashboardBookManager() {
     const limit = Number(searchParams.get("limit")) || 20;
     const search = searchParams.get("search") || "";
     const sort = searchParams.get("sort") || "dateDesc";
-    
+
     const [localSearch, setLocalSearch] = useState(search);
     const [debouncedSearch] = useDebouncedValue(localSearch, 400);
 
@@ -194,7 +194,7 @@ export default function DashboardBookManager() {
                 limit: String(limit),
                 ...(search ? { search } : {}),
             });
-            
+
             let apiSort = "publish-date-desc";
             if (sort === "dateAsc") apiSort = "publish-date-asc";
             if (sort === "titleAsc") apiSort = "title-asc";
@@ -383,7 +383,7 @@ export default function DashboardBookManager() {
             </div>
 
             <Tabs defaultValue="books" color="pink" variant="outline" radius="lg">
-                <Tabs.List className="bg-white rounded-t-xl px-2 pt-2 border-b-0">
+                <Tabs.List className="bg-white rounded-t-xl px-2 pt-2 border-b-0 mb-4">
                     <Tabs.Tab value="books" className="font-semibold" leftSection={<MenuBookRoundedIcon fontSize="small" />}>
                         {dashStr.books.booksList}
                     </Tabs.Tab>
@@ -404,7 +404,7 @@ export default function DashboardBookManager() {
                                 className="w-full sm:max-w-md"
                                 radius="md"
                             />
-                            
+
                             <Group gap="sm">
                                 <Select
                                     placeholder={dashStr.books.sortLabel}

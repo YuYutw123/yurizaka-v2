@@ -18,8 +18,6 @@ export async function GET(request: Request) {
             supabase.from("users").select("username, email, is_suspended").eq("id", payload.id).maybeSingle(),
             supabase.from("user_roles").select("roles(name)").eq("user_id", payload.id).maybeSingle()
         ]);
-        console.log("=== Supabase Debug ===");
-        console.log("userRes:", JSON.stringify(userRes, null, 2));
 
         const dbUser = userRes.data;
         const role = (roleRes.data as any)?.roles?.name || "viewer";
