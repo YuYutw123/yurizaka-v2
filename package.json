@@ -4,6 +4,7 @@
     "private": true,
     "homepage": "https://yurizaka.com/",
     "type": "module",
+    "packageManager": "pnpm@10.0.0",
     "scripts": {
         "dev": "next dev --turbopack",
         "build": "next build",
