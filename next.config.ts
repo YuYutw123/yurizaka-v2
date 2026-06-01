@@ -1,13 +1,12 @@
 import type { NextConfig } from "next";
-
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const repo = process.env.BASE_PATH || "";
+// 把前後的斜線都去掉，確保乾淨
+const repo = (process.env.BASE_PATH || "").replace(/^\/+|\/+$/g, "");
 
 const nextConfig = (phase: string): NextConfig => ({
-    // output: "export",
-    // 避免在 dev/build 同時跑時互相覆蓋 .next 內容
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+    // 確保開頭只有一個 /，且結尾沒有 /
     basePath: repo ? `/${repo}` : "",
     assetPrefix: repo ? `/${repo}/` : "",
     reactStrictMode: false,
