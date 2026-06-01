@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import { books as bookStr } from "@/lib/strings";
@@ -11,6 +12,7 @@ interface BookmarkButtonProps {
 }
 
 export default function BookmarkButton({ bookId, size = "md" }: BookmarkButtonProps) {
+    const router = useRouter();
     const [bookmarked, setBookmarked] = useState(false);
     const [loading, setLoading] = useState(true);
     const [toggling, setToggling] = useState(false);
@@ -55,7 +57,7 @@ export default function BookmarkButton({ bookId, size = "md" }: BookmarkButtonPr
             });
 
             if (res.status === 401) {
-                alert(bookStr.bookmarkLoginRequired);
+                router.push("/login");
                 return;
             }
 

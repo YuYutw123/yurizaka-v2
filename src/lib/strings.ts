@@ -657,6 +657,8 @@ export const homeFeed = {
   timeTbd: "時間待定",
   untitledEvent: "未命名活動",
   eventDescPlaceholder: "活動內容待更新",
+  paginationPerPage: "每頁",
+  paginationSuffix: "筆",
 } as const;
 
 // ────────────────────────────────────────────────

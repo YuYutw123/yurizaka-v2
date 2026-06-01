@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Box, Container, Grid, Center, Loader, Pagination, Group, Select, Text } from "@mantine/core";
+import { Box, Container, Grid, Center, Loader, Pagination, Select } from "@mantine/core";
 import FeedAside from "./home-showcase/FeedAside";
 import FeedCardsGrid from "./home-showcase/FeedCardsGrid";
 import EventsList from "./home-showcase/EventsList";
 import FeedToolbar from "./home-showcase/FeedToolbar";
 import type { HomeShowcaseData, ViewMode } from "@/types/home-showcase";
+import { homeFeed } from "@/lib/strings";
 
 
 export default function HomeShowcase() {
@@ -120,18 +121,43 @@ export default function HomeShowcase() {
                                     </div>
                                 )}
 
-                                <div className="rounded-xl px-3 py-2 mt-4 flex justify-end">
-                                    <Group gap={8} align="center">
-                                        <Pagination value={page} onChange={setPage} total={Math.max(1, Math.ceil(total / pageSize))} size="sm" siblings={1} color="pink" />
-                                        <Text size="sm">每頁</Text>
+                                <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between px-3 py-2">
+                                    {/* 行動版分頁：按鈕大一點 (size="md")，不顯示過多兄弟頁數 (siblings=0) 避免溢出 */}
+                                    <div className="flex sm:hidden justify-center w-full">
+                                        <Pagination
+                                            value={page}
+                                            onChange={setPage}
+                                            total={Math.max(1, Math.ceil(total / pageSize))}
+                                            size="md"
+                                            siblings={0}
+                                            color="pink"
+                                        />
+                                    </div>
+
+                                    {/* 電腦版分頁：標準大小 (size="sm")，顯示兄弟頁數 (siblings=1) */}
+                                    <div className="hidden sm:flex justify-start">
+                                        <Pagination
+                                            value={page}
+                                            onChange={setPage}
+                                            total={Math.max(1, Math.ceil(total / pageSize))}
+                                            size="sm"
+                                            siblings={1}
+                                            color="pink"
+                                        />
+                                    </div>
+
+                                    {/* 每頁顯示幾筆 */}
+                                    <div className="flex items-center gap-2 text-sm text-[#6b5462] justify-center w-full sm:w-auto">
+                                        <span>{homeFeed.paginationPerPage}</span>
                                         <Select
                                             value={String(pageSize)}
                                             onChange={(v) => setPageSize(Number(v))}
                                             data={["4", "8", "10", "20"]}
                                             size="xs"
-                                            styles={{ input: { width: 72 } }}
+                                            styles={{ input: { width: 64 } }}
                                         />
-                                    </Group>
+                                        <span>{homeFeed.paginationSuffix}</span>
+                                    </div>
                                 </div>
                             </Box>
                         </Box>
