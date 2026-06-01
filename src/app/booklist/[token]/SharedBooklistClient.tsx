@@ -44,10 +44,10 @@ function GridCard({ book, index }: { book: SharedBook; index: number }) {
     return (
         <article className="group flex flex-col rounded-2xl border border-[#f3d5e4] bg-white shadow-sm hover:shadow-md hover:border-pink-300 transition duration-300 overflow-hidden">
             {/* 封面 */}
-            <div className="relative h-56 bg-gradient-to-b from-pink-50 to-pink-100/30 overflow-hidden">
+            <div className="relative h-56 bg-white overflow-hidden">
                 {book.imageUrl ? (
                     <img src={book.imageUrl} alt={book.title}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                        className="h-full w-full object-contain transition duration-500 group-hover:scale-105" />
                 ) : (
                     <BookCoverPlaceholder className="bg-transparent border-none text-pink-200 [&>svg]:w-10 [&>svg]:h-10 [&>svg]:opacity-100" text="" />
                 )}
@@ -127,7 +127,7 @@ function ListRow({ book, index }: { book: SharedBook; index: number }) {
                 </div>
 
                 {/* 封面 */}
-                <div className="h-36 w-24 shrink-0 overflow-hidden rounded-xl border border-pink-100 bg-pink-50/50 shadow-sm">
+                <div className="h-35 w-25 shrink-0 overflow-hidden rounded-xl border border-pink-100 bg-pink-50/50 shadow-sm">
                     {book.imageUrl ? (
                         <img src={book.imageUrl} alt={book.title}
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />

@@ -289,11 +289,10 @@ export default function BookmarksPage() {
                         {/* 全部 */}
                         <button
                             onClick={() => setActiveListId("all")}
-                            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition ${
-                                activeListId === "all"
+                            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition ${activeListId === "all"
                                     ? "bg-pink-500 text-white border-pink-500 shadow-sm"
                                     : "bg-white text-[#2d1c26] border-[#f3d5e4] hover:bg-pink-50/50"
-                            }`}
+                                }`}
                         >
                             {bmStr.allBookmarks} ({bookmarks.length})
                         </button>
@@ -301,11 +300,10 @@ export default function BookmarksPage() {
                         {/* 未分類 */}
                         <button
                             onClick={() => setActiveListId("uncategorized")}
-                            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition ${
-                                activeListId === "uncategorized"
+                            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition ${activeListId === "uncategorized"
                                     ? "bg-pink-500 text-white border-pink-500 shadow-sm"
                                     : "bg-white text-[#2d1c26] border-[#f3d5e4] hover:bg-pink-50/50"
-                            }`}
+                                }`}
                         >
                             {bmStr.uncategorized} ({bookmarks.filter((b) => b.listIds.length === 0).length})
                         </button>
@@ -315,11 +313,10 @@ export default function BookmarksPage() {
                             <button
                                 key={list.id}
                                 onClick={() => setActiveListId(list.id)}
-                                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition flex items-center gap-1.5 ${
-                                    activeListId === list.id
+                                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition flex items-center gap-1.5 ${activeListId === list.id
                                         ? "bg-pink-500 text-white border-pink-500 shadow-sm"
                                         : "bg-white text-[#2d1c26] border-[#f3d5e4] hover:bg-pink-50/50"
-                                }`}
+                                    }`}
                             >
                                 <span>{list.name}</span>
                                 {list.is_public && (
@@ -562,7 +559,7 @@ export default function BookmarksPage() {
                                             }}
                                             className="w-full text-left text-sm text-[#6b5462] hover:text-pink-600 transition leading-relaxed py-2 px-3 border border-dashed border-pink-100 hover:border-pink-300 rounded-xl bg-pink-50/10 hover:bg-pink-50/20"
                                         >
-                                            {activeList.description || "＋ 點此{bmStr.createList}描述（可介紹這個書單的收錄標準或閱讀心得）"}
+                                            {activeList.description || `＋ 點此${bmStr.createList}描述（可介紹這個書單的收錄標準或閱讀心得）`}
                                         </button>
                                     )}
                                 </div>
