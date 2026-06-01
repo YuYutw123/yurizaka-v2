@@ -1,0 +1,688 @@
+/**
+ * 文字管理（UI 字串集中管理）
+ * ===============================
+ * 此檔案集中管理整個網站所有出現在畫面上的文字。
+ * 修改文字時請在此統一修改，不要直接改各元件的字串。
+ *
+ * 分類說明：
+ *   - site       全站共用名稱
+ *   - nav        導覽列
+ *   - footer     頁尾
+ *   - auth       登入 / 登出 / 認證相關
+ *   - settings   個人設定頁
+ *   - bookmarks  我的收藏 / 書單頁
+ *   - worklist   作品列表頁
+ *   - booklist   公開書單分享頁
+ *   - dashboard  後台管理
+ *   - books      書籍卡片 / 評論區
+ *   - posts      文章相關（密碼保護）
+ *   - hero       Hero 設定區
+ *   - notFound   404 頁面
+ *   - common     通用按鈕 / 提示文字
+ */
+
+// ────────────────────────────────────────────────
+// 全站名稱
+// ────────────────────────────────────────────────
+export const site = {
+  name: "百合坂",
+  nameRomaji: "YURIZAKA",
+} as const;
+
+// ────────────────────────────────────────────────
+// 導覽列（Navbar）
+// ────────────────────────────────────────────────
+export const nav = {
+  // 導覽項目
+  items: {
+    home: "最新消息",
+    worklist: "作品列表",
+    explore: "探索",
+  },
+  // 側邊選單標題（行動版）
+  menuTitle: "Menu",
+  // 使用者預設名稱（未取得名稱時）
+  defaultUsername: "使用者",
+  // 下拉選單
+  profileMenu: "個人專區",
+  // aria-label
+  profileMenuLabel: "Profile Menu",
+  toggleMenuLabel: "Toggle menu",
+  closeMenuLabel: "關閉",
+} as const;
+
+// ────────────────────────────────────────────────
+// 頁尾（Footer）
+// ────────────────────────────────────────────────
+export const footer = {
+  about: "關於我們",
+  sponsor: "贊助我們",
+  privacy: "隱私政策",
+  supplementForm: "作品補充表單",
+  disclaimer: "免責聲明",
+  feedbackForm: "網站建議及問題回報",
+  serviceDescription: "本網站以提供臺灣百合作品資訊為主要服務。",
+} as const;
+
+// ────────────────────────────────────────────────
+// 認證（Auth）
+// ────────────────────────────────────────────────
+export const auth = {
+  login: "登入",
+  logout: "登出",
+  loginWithGoogle: "使用 Google 登入",
+  loginTitle: "登入",
+  googleLoginFailed: "Google 登入失敗",
+  logoutFailed: "Logout failed",
+} as const;
+
+// ────────────────────────────────────────────────
+// 個人設定（Settings）
+// ────────────────────────────────────────────────
+export const settings = {
+  pageTitle: "個人設定",
+  email: "電子信箱",
+  emailCannotChange: "登入信箱無法修改",
+  role: "角色身份",
+  roles: {
+    admin: "系統管理員",
+    editor: "內容管理員",
+    author: "專欄作者",
+    viewer: "一般使用者",
+  },
+  displayName: "顯示名稱",
+  displayNamePlaceholder: "請輸入你的暱稱",
+  saving: "儲存中...",
+  save: "儲存設定",
+  saveSuccess: "個人設定已成功更新！",
+  errors: {
+    nameEmpty: "名稱不能為空",
+    saveFailed: "儲存失敗",
+    unknownError: "發生未知錯誤",
+  },
+} as const;
+
+// ────────────────────────────────────────────────
+// 我的收藏 / 書單（Bookmarks Page）
+// ────────────────────────────────────────────────
+export const bookmarks = {
+  pageTitle: "我的收藏書籍",
+  pageSubtitle: "管理收藏、備註與書單",
+  totalCount: (n: number) => `共 ${n} 本`,
+  // 書單面板
+  sidebarHeader: "書單",
+  allBookmarks: "全部收藏",
+  uncategorized: "未加入書單",
+  addToList: "加入書單",
+  noLists: "尚無書單，請先新增",
+  createList: "新增書單",
+  listNamePlaceholder: "書單名稱",
+  create: "建立",
+  creating: "…",
+  cancel: "取消",
+  deleteList: "刪除書單",
+  deleteListConfirm: "刪除書單後，其中的書籍不會被移除收藏。確定刪除？",
+  setPublic: "公開分享",
+  setPrivate: "設為私人",
+  copyLink: "複製連結",
+  copyLinkSuccess: "分享連結已複製！",
+  publicBadge: "公開分享",
+  privateBadge: "僅自己可見",
+  shareStatusTitle: (isPublic: boolean) => (isPublic ? "設為私人" : "設為公開分享"),
+  copyShareLink: "複製分享連結",
+  listDescription: "書單描述",
+  addListDesc: "＋ 點此新增書單描述（可介紹這個書單的收錄標準或閱讀心得）",
+  descPlaceholder: "描述這個書單的收錄標準或閱讀心得…",
+  saving: "儲存中…",
+  save: "儲存",
+  // 書籍搜尋
+  searchPlaceholder: "搜尋書名或作者…",
+  searchResults: (n: number) => `${n} 筆結果`,
+  searchNoResult: (query: string) => `找不到符合「${query}」的書籍。`,
+  clearSearch: "清除搜尋",
+  // 書籍資訊
+  noBooks: {
+    all: "目前還沒有收藏任何書籍。",
+    list: "這個書單目前沒有書籍。",
+  },
+  exploreBooks: "探索書籍",
+  author: (name: string) => `作者：${name}`,
+  bookmarkedAt: (date: string) => `收藏於：${date}`,
+  noCover: "無封面",
+  manageList: "管理書單",
+  addNote: "＋ 新增備註",
+  notePlaceholder: "輸入備註…",
+  // 移除收藏
+  removeConfirm: "確定要將這本書移出收藏嗎？",
+  removeBookmark: "移出收藏",
+} as const;
+
+// ────────────────────────────────────────────────
+// 作品列表（Worklist）
+// ────────────────────────────────────────────────
+export const worklist = {
+  searchPlaceholder: "搜尋書名、作者、出版社",
+  // 表格欄位標題（列表模式）
+  tableHeaders: {
+    cover: "封面",
+    title: "書名",
+    edition: "版本",
+    author: "作者",
+    publisher: "出版社",
+    publishDate: "出版日",
+    bookmark: "收藏",
+  },
+  // 書籍卡片
+  unknownTitle: "未命名作品",
+  authorPrefix: (name: string) => `作者：${name}`,
+  authorUnknown: "作者資料未提供",
+  publisherPrefix: (name: string) => `出版社：${name}`,
+  publisherUnknown: "出版社資料未提供",
+  publishDatePrefix: (date: string) => `出版日：${date}`,
+  // 頁面文字
+  pageTitle: "作品列表",
+  pageDesc: "瀏覽百合坂收錄的臺灣百合漫畫、輕小說等作品，支援依類型篩選、搜尋書名或作者，以及排序功能。",
+  pageInfo: (start: number, end: number, total: number) => `顯示第 ${start} - ${end} 筆，共 ${total} 筆`,
+  noResults: "沒有符合搜尋條件的書籍。",
+  emptyCategory: "這個分類目前沒有作品資料。",
+  selectPrompt: "請點選上方分類以查看該分類的書籍資訊。",
+  // 類型分頁
+  bookCount: (n: number) => `${n} 本書`,
+  scrollHint: "左右滑動",
+  scrollHintMore: "選取更多分類",
+  scrollTabsLabel: "分類滾動清單",
+  // 視圖切換
+  viewGrid: "Grid View",
+  viewList: "List View",
+} as const;
+
+// ────────────────────────────────────────────────
+// 公開書單分享頁（Shared Booklist）
+// ────────────────────────────────────────────────
+export const booklist = {
+  backLink: "百合坂",
+  listShareBadge: "書單分享",
+  bookCount: (n: number) => `${n} 本書籍`,
+  sectionLabel: "書單內容",
+  viewList: "列表檢視",
+  viewGrid: "格狀檢視",
+  noBooks: "這個書單目前沒有書籍。",
+  viewBook: "查看書籍 →",
+  noCover: "無封面",
+  footerBy: "由",
+  footerService: "提供書單分享服務",
+} as const;
+
+// ────────────────────────────────────────────────
+// 後台管理（Dashboard）
+// ────────────────────────────────────────────────
+export const dashboard = {
+  // 概覽
+  overviewTitle: "管理後台概覽",
+  overviewDesc: "歡迎使用「百合坂」後台，在此管理文章與首頁資訊。",
+  articleCount: "文章數",
+  articleCountDesc: "已發布",
+  draftCount: "草稿數",
+  draftCountDesc: "待審核",
+
+  sidebar: {
+    dashboardTitle: "Dashboard",
+    myBookmarks: "我的收藏",
+    personalSettings: "個人設定",
+    articleManagement: "文章管理",
+    bookManagement: "書籍管理",
+    systemPages: "系統頁面",
+    carouselManagement: "輪播管理",
+    userManager: "使用者管理",
+    logManager: "系統日誌",
+    closeMenuLabel: "關閉選單",
+    expandLabel: "展開側邊欄",
+    collapseLabel: "縮起側邊欄",
+    openMenuLabel: "開啟選單",
+    personalSettingsTitle: "個人設定",
+  },
+
+  // 使用者管理 (User Manager)
+  users: {
+    pageTitle: "使用者與內容管理",
+    pageDesc: "管理使用者帳號，審核留言與公開書單。",
+    tabs: {
+      users: "使用者列表",
+      comments: "留言",
+      booklists: "公開書單",
+    },
+    searchPlaceholder: "搜尋帳號或 Email...",
+    tableHeaders: {
+      account: "帳號 / Email",
+      role: "身份",
+      status: "狀態",
+      comments: "留言數",
+      booklists: "公開書單數",
+      registerDate: "註冊時間",
+      actions: "操作",
+    },
+    status: {
+      suspended: "已停權",
+      normal: "正常",
+    },
+    actions: {
+      suspend: "停權",
+      unsuspend: "解除",
+      delete: "刪除",
+      deleteComment: "刪除留言",
+      hide: "強制隱藏",
+      opFailed: "操作失敗",
+      delFailed: "刪除失敗",
+    },
+    confirm: {
+      suspend: (status: boolean) => `確定要${status ? "解除" : ""}停權此使用者嗎？`,
+      delete: "確定要刪除此使用者嗎？此操作將進行軟刪除。",
+      deleteComment: "確定要刪除此違規留言嗎？",
+      hideBooklist: "確定要將此公開書單強制設為私人嗎？",
+    },
+    sort: {
+      dateDesc: "註冊時間 (新到舊)",
+      dateAsc: "註冊時間 (舊到新)",
+      nameAsc: "帳號名稱 (A-Z)",
+      nameDesc: "帳號名稱 (Z-A)",
+      commentDateDesc: "留言時間 (新到舊)",
+      commentDateAsc: "留言時間 (舊到新)",
+      booklistDateDesc: "建立時間 (新到舊)",
+      booklistDateAsc: "建立時間 (舊到新)",
+      booklistNameAsc: "書單名稱 (A-Z)",
+      booklistNameDesc: "書單名稱 (Z-A)",
+    },
+    commentsHeaders: {
+      author: "發布者",
+      content: "留言內容",
+      article: "出處文章",
+      time: "時間",
+      actions: "操作",
+    },
+    booklistsHeaders: {
+      author: "建立者",
+      name: "書單名稱",
+      desc: "描述",
+      time: "時間",
+      actions: "操作",
+    },
+    unknownArticle: "未知文章",
+    noDesc: "無描述",
+  },
+
+  // 系統日誌 (Log Manager)
+  logs: {
+    pageTitle: "系統日誌",
+    pageDesc: "檢視系統操作紀錄與執行資料還原。",
+    noLogs: "無日誌紀錄",
+    tableHeaders: {
+      time: "時間",
+      user: "使用者",
+      action: "操作",
+      target: "目標",
+      targetId: "目標 ID",
+      details: "詳情",
+      actions: "操作",
+    },
+    unknownUser: "Unknown",
+    rollback: "還原",
+    rollingBack: "還原中...",
+    totalCount: (total: number) => `共 ${total} 筆紀錄`,
+    detailsTitle: "日誌詳情",
+    beforeData: "變更前 (Before Data)",
+    afterData: "變更後 (After Data)",
+    none: "無",
+    confirmRollback: "確定要還原此操作嗎？這可能會覆寫當前的資料。",
+    rollbackSuccess: "還原成功",
+    rollbackFailed: "還原失敗",
+  },
+
+  // 書籍管理 (Book Manager)
+  books: {
+    pageTitle: "書籍管理",
+    pageDesc: "管理所有書籍的資訊，可前往子頁面新增或編輯。",
+    totalCount: (total: number, pageSize: number) =>
+      `共 ${total} 本書（每頁 ${pageSize} 本）`,
+    searchPlaceholder: "搜尋書名、作者、出版社或 ISBN",
+    search: "搜尋",
+    addBook: "新增書籍",
+    unknownTitle: "未知作品",
+    noBooks: "目前找不到符合條件的作品。",
+    edit: "編輯",
+    deleting: "刪除中…",
+    delete: "刪除",
+    deleteFailed: "刪除失敗",
+    deleteConfirm: (title: string) => `確定刪除「${title}」？（這可能會導致使用者的收藏遺失！）`,
+    sortLabel: "排序",
+    fetchIsbn: "從 ISBN 取得資料",
+    fetchIsbnLoading: "抓取中…",
+    fetchIsbnFailed: "抓取失敗，請確認 ISBN 是否正確或手動輸入",
+    fetchIsbnSuccess: "成功抓取書籍資訊！",
+    isbnLabel: "ISBN (10 或 13 碼)",
+    isbnPlaceholder: "例如: 978986xxxxxxx",
+    titleLabel: "書名",
+    titlePlaceholder: "輸入書名",
+    authorLabel: "作者",
+    authorPlaceholder: "輸入作者",
+    publisherLabel: "出版社",
+    publisherPlaceholder: "輸入出版社",
+    publishDateLabel: "出版日期",
+    publishDatePlaceholder: "YYYY-MM-DD",
+    publishPlaceLabel: "出版地",
+    publishPlacePlaceholder: "例如: 臺灣",
+    languageLabel: "語言",
+    languagePlaceholder: "例如: 繁體中文",
+    editionLabel: "版本",
+    editionPlaceholder: "例如: 初版、完結",
+    bindingLabel: "裝訂",
+    bindingPlaceholder: "例如: 平裝、精裝",
+    ratingLabel: "分級",
+    ratingPlaceholder: "例如: 普遍級、限制級",
+    statusLabel: "狀態",
+    statusOptions: { published: "已出版", upcoming: "預定出版", draft: "草稿" },
+    typeLabel: "類型",
+    typeOptions: { novel: "小說", manga: "漫畫", doujin: "同人誌" },
+    imageUrlLabel: "封面 URL",
+    imageUrlPlaceholder: "https://...",
+    descriptionLabel: "簡介",
+    descriptionPlaceholder: "書籍簡介…",
+    altTitlesLabel: "別名 (多個請用逗號分隔)",
+    altTitlesPlaceholder: "原文名、翻譯名…",
+    sortOptions: {
+      dateDesc: "最新出版",
+      dateAsc: "最舊出版",
+      titleAsc: "書名 A → Z",
+      titleDesc: "書名 Z → A",
+    },
+    // 分類管理 (Category Management)
+    categoriesTitle: "分類管理",
+    booksList: "書籍列表",
+    editCategory: "編輯分類",
+    addCategory: "新增分類",
+    categoryNameLabel: "分類標題",
+    categoryNamePlaceholder: "例如：近期新作品、中文代理漫畫",
+    categorySortLabel: "排序",
+    categorySortPlaceholder: "請輸入排序順序（數字越小越前面）",
+    categoryColumnsLabel: "欄位設定",
+    categoryColumnKey: "欄位 Key",
+    categoryColumnName: "顯示名稱",
+    categoryColumnNamePlaceholder: "輸入顯示名稱",
+    addCategoryColumn: "新增欄位",
+    saveCategory: "儲存分類",
+    cancel: "取消",
+    categoryListAndSort: "分類列表與排序",
+    categorySortHint: "拖曳滑桿 ☰ 可調整前台的顯示排序。",
+    categorySavingSort: "排序儲存中...",
+    noCategories: "目前無任何分類",
+    categoryTableTitle: "標題",
+    categoryTableSort: "順序",
+    categoryTableLabels: "列標籤",
+    categoryTableActions: "操作",
+    deleteCategoryConfirm: (name: string) => `確定要刪除分類「${name}」嗎？此操作將解除所有書籍與該分類的關聯！`,
+    categoryRequireTitle: "請輸入分類標題！",
+    categorySaveFailed: "儲存分類失敗",
+    categoryDeleteFailed: "刪除分類失敗",
+    categoryUpdateSortFailed: "更新排序失敗",
+    columns: {
+      date: "出版日期",
+      title: "書名",
+      author: "作者",
+      publisher: "出版社/平台",
+      status: "狀態",
+      comment: "備註",
+      edition: "版本",
+      type: "類型",
+    },
+  },
+
+  // 文章管理（Blog Manager）
+  blog: {
+    pageTitle: "文章",
+    pageDesc: "管理所有文章，並可前往子頁面新增或編輯。",
+    totalCount: (total: number, pageSize: number) =>
+      `共 ${total} 篇文章（每頁 ${pageSize} 篇）`,
+    searchPlaceholder: "搜尋標題或摘要",
+    search: "搜尋",
+    sortLabel: "排序",
+    statusLabel: "狀態",
+    addArticle: "新增文章",
+    noArticles: "目前找不到符合條件的文章。",
+    draft: "草稿",
+    viewFront: "查看前台",
+    edit: "編輯",
+    deleting: "刪除中…",
+    delete: "刪除",
+    deleteFailed: "刪除失敗",
+    deleteConfirm: (title: string) => `確定刪除「${title}」？`,
+    tagsLabel: (tags: string) => `Tags: ${tags}`,
+    tagsEmpty: "無",
+    sortOptions: {
+      dateDesc: "最新發佈",
+      dateAsc: "最舊發佈",
+      titleAsc: "標題 A → Z",
+      titleDesc: "標題 Z → A",
+    },
+    statusOptions: {
+      all: "全部",
+      published: "已發佈",
+      draft: "草稿",
+    },
+  },
+
+  // 文章編輯器（Article Composer）
+  composer: {
+    basicInfo: "基本資訊",
+    title: "標題",
+    date: "日期",
+    readTime: "閱讀時間",
+    category: "分類",
+    categoryPlaceholder: "選擇分類",
+    type: "文章類型",
+    typePlaceholder: "公告 / 專欄 / 筆記",
+    tags: "標籤（逗點分隔）",
+    thumbnail: "縮圖 URL",
+    slugLabel: "Slug",
+    slugPlaceholder: "lethal-company-mod",
+    slugHint: "網址片段（僅限英數/連字號），留空則自動產生。",
+    publishStatus: "發佈狀態",
+    statusDraft: "草稿",
+    statusPublished: "已發佈",
+    passwordLabel: "文章密碼（選填，若設定則需輸入密碼才能閱讀）",
+    passwordPlaceholder: "請輸入密碼或留空",
+    contentSection: "內容設定",
+    summary: "摘要",
+    summaryPlaceholder: "介紹本文重點…",
+    markdownContent: "Markdown 內容",
+    showPreview: "顯示預覽",
+    hidePreview: "隱藏預覽",
+    saving: "儲存中…",
+    save: "儲存文章",
+    update: "更新文章",
+    back: "返回列表",
+    reset: "重設內容",
+    saveFailed: "儲存失敗",
+    updateFailed: "更新失敗",
+    imageUploadFailed: "圖片上傳失敗",
+    editorNotFound: "找不到編輯器輸入框",
+    defaultContent: "## 文章內容",
+  },
+
+  // 輪播管理（Carousel Manager）
+  carousel: {
+    pageTitle: "Carousel",
+    pageDesc: "管理首頁輪播圖內容。",
+    totalCount: (n: number) => `共 ${n} 筆輪播`,
+    reorderSaving: "排序儲存中...",
+    addCarousel: "新增輪播",
+    noCarousels: "目前尚無輪播內容。",
+    noLink: "(無連結)",
+    edit: "編輯",
+    openLink: "開啟連結",
+    deleting: "刪除中...",
+    delete: "刪除",
+    deleteFailed: "刪除失敗",
+    deleteConfirm: (title: string) => `確定刪除「${title}」？`,
+    reorderFailed: "排序儲存失敗",
+    close: "關閉",
+    dragSortLabel: (title: string) => `拖曳排序 ${title}`,
+    previewLabel: (title: string) => `放大預覽 ${title}`,
+  },
+
+  // 輪播編輯器（Carousel Composer）
+  carouselComposer: {
+    basicInfo: "基本資訊",
+    title: "標題",
+    link: "連結",
+    linkPlaceholder: "/posts/xxx 或 https://...",
+    imageUrl: "圖片 URL",
+    uploadDrag: "拖曳圖片到此或點擊上傳",
+    uploading: "上傳中...",
+    uploadHint: "支援 JPG/PNG/WebP，最大 10MB",
+    imageTooLarge: "圖片檔案過大（上限 10MB）",
+    imageUploadFailed: "圖片上傳失敗",
+    assetId: "圖片 Asset ID（選填）",
+    tags: "標籤（逗點分隔）",
+    saving: "儲存中...",
+    save: "儲存輪播",
+    update: "更新輪播",
+    back: "返回列表",
+    saveFailed: "儲存失敗",
+    updateFailed: "更新失敗",
+  },
+} as const;
+
+// ────────────────────────────────────────────────
+// Hero 設定（Hero Settings）
+// ────────────────────────────────────────────────
+export const heroSettings = {
+  sectionTitle: "首頁 Hero 設定",
+  sectionDesc: "更新首頁 Hero 圖片網址，留空將使用預設圖片。",
+  imageUrl: "圖片 URL",
+  imagePlaceholder: "https://example.com/hero.jpg",
+  previewAlt: "首頁 Hero 預覽",
+  usingFallback: "使用預設圖",
+  previewSource: (url: string) => `預覽來源：${url}`,
+  saving: "儲存中...",
+  save: "儲存變更",
+  reset: "恢復目前設定",
+  saveSuccess: "Hero 圖片已更新",
+  saveFailed: "更新失敗，請稍後再試",
+} as const;
+
+// ────────────────────────────────────────────────
+// 書籍相關（Books）
+// ────────────────────────────────────────────────
+export const books = {
+  // 收藏按鈕
+  bookmark: "加入收藏",
+  unbookmark: "取消收藏",
+  bookmarkFailed: "收藏失敗",
+  bookmarkLoginRequired: "請先登入以收藏此書籍！",
+  bookmarkOpFailed: "操作失敗，請稍後再試。",
+  noCover: "無封面",
+  descriptionTitle: "作品簡介",
+
+  // 評論區
+  ratings: {
+    sectionTitle: "讀者評論區",
+    countSuffix: "則",
+    sortLabel: "排序方式：",
+    sortOptions: {
+      newest: "最新發表",
+      oldest: "最舊發表",
+      recommended: "推薦優先",
+    },
+    recommend: "推薦作品",
+    notRecommend: "不推薦作品",
+    commentPlaceholder: "分享您對這部作品的看法吧...",
+    cancel: "取消",
+    submitting: "傳送中...",
+    update: "更新",
+    submit: "送出",
+    loginPrompt: "請先登入以發表書籍推薦與評論。",
+    goLogin: "前往登入",
+    noReviews: "目前還沒有讀者留下評論，快來成為第一個推薦的人吧！",
+    myReview: "我的評論",
+    editReview: "編輯評論",
+    deleteReview: "刪除評論",
+    deleteConfirm: "確定要刪除您的推薦與評論嗎？",
+    moreOptions: "更多選項",
+    saveSuccess: "您的推薦與留言已成功更新！",
+    submitSuccess: "感謝您的推薦與留言！",
+    deleteSuccess: "您的推薦與評論已成功刪除！",
+    saveFailed: "儲存失敗",
+    deleteFailed: "刪除失敗",
+    unknownError: "發生未知錯誤",
+  },
+} as const;
+
+// ────────────────────────────────────────────────
+// 文章（Posts）
+// ────────────────────────────────────────────────
+export const posts = {
+  // 密碼保護
+  passwordProtected: "文章已加密",
+  passwordPlaceholder: "請輸入文章密碼",
+  unlocking: "解鎖中...",
+  unlock: "解鎖文章",
+  passwordHint: "此文章已加密，請輸入密碼以閱讀內容。",
+  passwordWrong: "密碼錯誤，請再試一次。",
+  unlockFailed: "解鎖失敗，請稍後再試。",
+  // 更新日期
+  updatedAt: (date: string) => `更新於${date}`,
+} as const;
+
+// ────────────────────────────────────────────────
+// 系統頁（SystemPage：首頁 breadcrumb 等）
+// ────────────────────────────────────────────────
+export const systemPage = {
+  breadcrumbHome: "首頁",
+  breadcrumbLabel: "Breadcrumb",
+  updatedAt: (dateStr: string) => `更新於 ${dateStr}`,
+} as const;
+
+// ────────────────────────────────────────────────
+// 首頁動態（HomeShowcase / FeedToolbar）
+// ────────────────────────────────────────────────
+export const homeFeed = {
+  sectionTitle: "最新",
+  sectionTitleHighlight: "動態",
+  viewListLabel: "列表模式",
+  viewGridLabel: "網格模式",
+  defaultCategory: "站內更新",
+  untitledArticle: "未命名文章",
+  defaultBookMeta: "推薦書籍",
+  defaultBookDesc: "百合作品推薦條目",
+  untitledBook: "未命名作品",
+  timeTbd: "時間待定",
+  untitledEvent: "未命名活動",
+  eventDescPlaceholder: "活動內容待更新",
+} as const;
+
+// ────────────────────────────────────────────────
+// 404 頁面
+// ────────────────────────────────────────────────
+export const notFound = {
+  statusCode: "404",
+  heading: "列車は必ず次の駅へでは舞台は？ \nあなたたちは？",
+  body: "私たちはもう",
+  backButton: "死んでるよ",
+} as const;
+
+// ────────────────────────────────────────────────
+// 通用（Common UI）
+// ────────────────────────────────────────────────
+export const common = {
+  loading: "載入中...",
+  saving: "儲存中...",
+  save: "儲存",
+  cancel: "取消",
+  delete: "刪除",
+  edit: "編輯",
+  close: "關閉",
+  confirm: "確認",
+  back: "返回",
+  search: "搜尋",
+  noData: "目前沒有資料。",
+  noCover: "無封面",
+} as const;

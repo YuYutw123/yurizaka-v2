@@ -1,0 +1,130 @@
+:root {
+    color-scheme: light;
+    --bg-main: #fff6fb;
+    --panel-shadow: none;
+    --tab-bg: #ffffff;
+    --tab-text: #2d1c26;
+    --tab-active: #ec4899;
+    --tab-active-text: #ffffff;
+    --content-bg: #ffffff;
+    --content-border: #f3d5e4;
+    --line-soft: #f9eef4;
+    --surface-bg: #ffffff;
+    --surface-muted: #fff6fb;
+    --surface-accent: #fde7f1;
+    --text-muted: #6b5462;
+}
+
+.scrollbar-frame {
+    position: relative;
+    padding-bottom: 8px;
+    padding-top: 8px;
+}
+
+/* Custom horizontal scrollbar for tabs */
+#scrollTabs::-webkit-scrollbar {
+    height: 6px;
+}
+#scrollTabs::-webkit-scrollbar-track {
+    background: var(--surface-muted);
+    border-radius: 999px;
+}
+#scrollTabs::-webkit-scrollbar-thumb {
+    background: #f3d5e4;
+    border-radius: 999px;
+    border: 1px solid var(--surface-muted);
+}
+#scrollTabs::-webkit-scrollbar-thumb:hover {
+    background: #e5b2cc;
+}
+
+/* Custom overrides for Mantine elements to match Explore theme */
+
+/* 1. TextInput */
+.mantine-Input-input {
+    border-color: #f3d5e4 !important;
+    color: #2d1c26 !important;
+    background-color: #ffffff !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.mantine-Input-input:focus {
+    border-color: #f472b6 !important;
+    box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.2) !important;
+}
+
+.mantine-Input-input::placeholder {
+    color: #a48a99 !important;
+}
+
+.mantine-Input-section {
+    color: #6b5462 !important;
+}
+
+/* 2. Table */
+.mantine-Table-table {
+    border-color: #f3d5e4 !important;
+}
+.mantine-Table-th {
+    color: #6b5462 !important;
+    border-bottom: 1px solid #f3d5e4 !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+}
+.mantine-Table-td {
+    border-bottom: 1px solid #f9eef4 !important;
+    color: #2d1c26 !important;
+}
+.mantine-Table-tr {
+    transition: background-color 0.15s ease;
+}
+.mantine-Table-tr:hover {
+    background-color: rgba(255, 246, 251, 0.6) !important;
+}
+
+/* 3. Menu */
+.mantine-Menu-dropdown {
+    border-color: #f3d5e4 !important;
+    border-radius: 12px !important;
+    padding: 6px !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(243, 213, 228, 0.3) !important;
+}
+
+.mantine-Menu-item {
+    color: #6b5462 !important;
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.mantine-Menu-item:hover {
+    background-color: #fff6fb !important;
+    color: #db2777 !important;
+}
+
+/* 4. Pagination */
+.mantine-Pagination-control {
+    border-color: #f3d5e4 !important;
+    color: #6b5462 !important;
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.mantine-Pagination-control:hover {
+    background-color: #fff6fb !important;
+    border-color: #f472b6 !important;
+    color: #db2777 !important;
+}
+
+.mantine-Pagination-control[data-active] {
+    background-color: #f472b6 !important;
+    border-color: #f472b6 !important;
+    color: #ffffff !important;
+}
+
+.mantine-Pagination-control[data-disabled] {
+    opacity: 0.4 !important;
+    cursor: not-allowed !important;
+}

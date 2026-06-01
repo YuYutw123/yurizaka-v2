@@ -1,0 +1,205 @@
+.markdown {
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #1f1f1f; /* 普通文字恢復一般顏色 */
+    background-color: #fff;
+    word-wrap: break-word;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+    margin-top: 1rem;
+    margin-bottom: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    font-weight: bold;
+    color: #000000d0;
+}
+
+.markdown h1 {
+    font-size: 1.7rem;
+    padding-bottom: 0.15em;
+    margin-top: 1.5rem;
+}
+
+.markdown h2 {
+    font-size: 1.5rem;
+    padding-bottom: 0.3em;
+    margin-top: 1.6rem;
+}
+
+.markdown h3 {
+    font-size: 1.2rem;
+}
+
+@media (max-width: 768px) {
+    .markdown h1 {
+        font-size: 1.4rem;
+    }
+
+    .markdown h2 {
+        font-size: 1.3em;
+    }
+
+    .markdown h3 {
+        font-size: 1.1em;
+    }
+}
+
+.markdown p {
+    margin: 16px 0;
+    color: #000000d0; /* 正文也恢復一般顏色 */
+    padding: 0 4px;
+}
+
+.markdown a {
+    color: #0366d6;      /* GitHub 風格藍色 */
+    text-decoration: none;
+}
+
+.markdown a:hover,
+.markdown a:focus-visible {
+    color: #024c9b;
+    text-decoration: underline;
+}
+
+.markdown blockquote {
+    margin: 1rem 0;
+    padding-left: 1em;
+    padding: 1px 1em;
+    border-left: 0.25em solid var(--color-pale-400);
+    color: var(--color-pale-600);
+    background-color: var(--color-pale-50);
+}
+
+.markdown ul,
+.markdown ol {
+    padding-left: 2em;
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.markdown table {
+    border-spacing: 0;
+    border-collapse: collapse;
+    margin: 1em 0;
+    width: 100%;
+}
+
+.markdown th,
+.markdown td {
+    padding: 6px 13px;
+    border: 1px solid #dfe2e5;
+}
+
+.markdown th {
+    font-weight: 600;
+    background-color: #f6f8fa;
+}
+
+.markdown ul {
+    list-style-type: disc;
+    padding-left: 2em;
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.markdown ul ul {
+    list-style-type: circle;
+    padding-left: 2em;
+}
+
+.markdown ul ul ul {
+    list-style-type: square;
+    padding-left: 2em;
+}
+
+.markdown ol {
+    list-style-type: decimal;
+    padding-left: 2em;
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.markdown ol ol {
+    list-style-type: lower-alpha;
+    padding-left: 2em;
+}
+
+.markdown ol ol ol {
+    list-style-type: lower-roman;
+    padding-left: 2em;
+}
+
+.markdown img {
+    max-width: 60%;
+    display: block;
+    margin: 16px 0;
+    border-radius: 8px;
+    border: 1px solid  var(--color-pale-700);
+}
+
+@media screen and (max-width: 768px) {
+    .markdown img {
+        max-width: 80%;
+    }
+}
+
+.markdown pre {
+    background-color: #f6f8fa; /* 淺灰背景 */
+    padding: 16px;
+    overflow: auto;
+    border-radius: 6px;
+    font-size: 85%;
+    line-height: 1.45;
+    border: 1px solid #d1d5da;
+}
+
+/* 讓 <pre><code> 內的文字保持 monospaced */
+.markdown pre code {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono",
+        Menlo, monospace;
+    font-size: 85%;
+    line-height: 1.45;
+    color: #24292e;
+    background: none; /* 交給 pre 控制背景 */
+    padding: 0;
+    margin: 0;
+    white-space: pre; /* 保持縮排 */
+}
+
+/* inline code (<p><code>xxx</code></p>) */
+.markdown code {
+    background-color: rgba(27, 31, 35, 0.1);
+    padding: 0.2em 0.4em;
+    border-radius: 6px;
+    font-size: 85%;
+    margin: 0 0.2rem;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono",
+        Menlo, monospace;
+}
+
+/* 語法高亮（可搭配 highlight.js / prism.js） */
+.markdown pre code .keyword {
+    color: #d73a49; /* 紅色 */
+    font-weight: 600;
+}
+.markdown pre code .string {
+    color: #032f62; /* 藍色 */
+}
+.markdown pre code .number {
+    color: #005cc5;
+}
+.markdown pre code .comment {
+    color: #6a737d;
+    font-style: italic;
+}
+.markdown pre code .function {
+    color: #6f42c1;
+}

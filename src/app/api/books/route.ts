@@ -1,0 +1,138 @@
+import { NextResponse } from "next/server";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { requireAuth } from "@/server/requireAuth";
+import { syncBookTypes } from "@/lib/typesHelper";
+import { writeAuditLog } from "@/lib/auditLogger";
+
+export async function GET(request: Request) {
+    try {
+        const url = new URL(request.url);
+        const type = url.searchParams.get("type") ?? undefined;
+        const search = url.searchParams.get("search") ?? undefined;
+        const sort = url.searchParams.get("sort") ?? undefined;
+        const pageParam = url.searchParams.get("page");
+        const limitParam = url.searchParams.get("limit");
+
+        const page = pageParam ? Math.max(1, parseInt(pageParam, 10)) : 1;
+        const limit = limitParam ? Math.max(1, parseInt(limitParam, 10)) : 12;
+
+        const supabase = getSupabaseAdmin();
+
+        let selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, book_types(types(id, name))";
+
+        let q = supabase
+            .from("books")
+            .select(type ? "id, isbn, title, author, publisher, edition, publish_date, image_url, book_types!inner(types!inner(id, name))" : selectStr, { count: "exact" })
+            .is("deleted_at", null);
+
+        if (type) {
+            q = q.eq("book_types.types.name", type);
+        }
+
+        if (search) {
+            const cleanSearch = search.replace(/[(),]/g, " ").trim();
+            if (cleanSearch) {
+                q = q.or(`title.ilike.%${cleanSearch}%,author.ilike.%${cleanSearch}%,publisher.ilike.%${cleanSearch}%,edition.ilike.%${cleanSearch}%,isbn.ilike.%${cleanSearch}%`);
+            }
+        }
+
+        // Apply sorting
+        switch (sort) {
+            case "title-asc":
+                q = q.order("title", { ascending: true });
+                break;
+            case "title-desc":
+                q = q.order("title", { ascending: false });
+                break;
+            case "author-asc":
+                q = q.order("author", { ascending: true });
+                break;
+            case "author-desc":
+                q = q.order("author", { ascending: false });
+                break;
+            case "publisher-asc":
+                q = q.order("publisher", { ascending: true });
+                break;
+            case "publisher-desc":
+                q = q.order("publisher", { ascending: false });
+                break;
+            case "publish-date-asc":
+                q = q.order("publish_date", { ascending: true, nullsFirst: false });
+                break;
+            case "publish-date-desc":
+                q = q.order("publish_date", { ascending: false, nullsFirst: false });
+                break;
+            case "relevance":
+            default:
+                q = q.order("title", { ascending: true });
+                break;
+        }
+
+        // Add range for pagination
+        const from = (page - 1) * limit;
+        const to = from + limit - 1;
+        q = q.range(from, to);
+
+        const { data, error, count } = await q;
+        if (error) {
+            console.error("Failed to load books:", error);
+            return NextResponse.json({ error: error.message }, { status: 500 });
+        }
+
+        const formattedData = (data as any[])?.map(book => ({
+            ...book,
+            isbn: book.isbn || (book.id ? book.id.substring(0, 8).toUpperCase() : null),
+            types: book.book_types?.map((bt: any) => bt.types).filter(Boolean) || [],
+            book_types: undefined
+        }));
+
+        return NextResponse.json({
+            books: formattedData ?? [],
+            total: count ?? 0,
+            page,
+            limit
+        });
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return NextResponse.json({ error: message }, { status: 500 });
+    }
+}
+
+export async function POST(request: Request) {
+    try {
+        const user = await requireAuth();
+        if (!user || (user.role !== "admin" && user.role !== "editor")) {
+            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+        }
+
+        const payload = await request.json();
+        
+        // Extract types string array
+        const types = Array.isArray(payload.types) ? payload.types : [];
+        delete payload.types;
+        
+        const supabase = getSupabaseAdmin();
+        const { data, error } = await supabase
+            .from("books")
+            .insert(payload)
+            .select()
+            .single();
+
+        if (error) {
+            return NextResponse.json({ error: error.message }, { status: 500 });
+        }
+
+        if (data && types.length > 0) {
+            await syncBookTypes(supabase, data.id, types);
+        }
+
+        if (data) {
+            await writeAuditLog(user.id, 'CREATE', 'books', data.id, null, data);
+        }
+
+        return NextResponse.json(data, { status: 201 });
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return NextResponse.json({ error: message }, { status: 500 });
+    }
+}

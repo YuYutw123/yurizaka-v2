@@ -1,0 +1,108 @@
+import { NextResponse } from "next/server";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { requireAuth } from "@/server/requireAuth";
+
+type Params = { params: Promise<{ id: string }> };
+
+// PATCH /api/book-lists/[id] — 更新書單（name, description, is_public）
+export async function PATCH(request: Request, { params }: Params) {
+    try {
+        const user = await requireAuth();
+        if (!user?.id) {
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+
+        const { id } = await params;
+        const body = await request.json().catch(() => ({}));
+        const { name, description, is_public } = body as {
+            name?: string;
+            description?: string;
+            is_public?: boolean;
+        };
+
+        const supabase = getSupabaseAdmin();
+
+        // 確認此書單屬於此使用者
+        const { data: existing, error: checkError } = await supabase
+            .from("user_book_lists")
+            .select("id")
+            .eq("id", id)
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (checkError) {
+            return NextResponse.json({ error: checkError.message }, { status: 500 });
+        }
+        if (!existing) {
+            return NextResponse.json({ message: "Not found" }, { status: 404 });
+        }
+
+        const updates: Record<string, unknown> = {};
+        if (name !== undefined) updates.name = name.trim();
+        if (description !== undefined) updates.description = description?.trim() ?? null;
+        if (is_public !== undefined) updates.is_public = is_public;
+
+        const { data, error } = await supabase
+            .from("user_book_lists")
+            .update(updates)
+            .eq("id", id)
+            .select("id, name, description, is_public, share_token, created_at, updated_at")
+            .single();
+
+        if (error) {
+            return NextResponse.json({ error: error.message }, { status: 500 });
+        }
+
+        return NextResponse.json({
+            ...data,
+            share_slug: (data as any).share_token.substring(0, 8).toUpperCase(),
+        });
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return NextResponse.json({ error: message }, { status: 500 });
+    }
+}
+
+// DELETE /api/book-lists/[id] — 刪除書單（關聯書籍的 list_id 設為 null）
+export async function DELETE(_request: Request, { params }: Params) {
+    try {
+        const user = await requireAuth();
+        if (!user?.id) {
+            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+
+        const { id } = await params;
+        const supabase = getSupabaseAdmin();
+
+        // 確認此書單屬於此使用者
+        const { data: existing, error: checkError } = await supabase
+            .from("user_book_lists")
+            .select("id")
+            .eq("id", id)
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (checkError) {
+            return NextResponse.json({ error: checkError.message }, { status: 500 });
+        }
+        if (!existing) {
+            return NextResponse.json({ message: "Not found" }, { status: 404 });
+        }
+
+        // junction table 的項目會透過 ON DELETE CASCADE 自動清除
+
+        const { error } = await supabase
+            .from("user_book_lists")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+            return NextResponse.json({ error: error.message }, { status: 500 });
+        }
+
+        return NextResponse.json({ success: true });
+    } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return NextResponse.json({ error: message }, { status: 500 });
+    }
+}

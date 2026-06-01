@@ -1,0 +1,163 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap");
+@import "tailwindcss";
+
+/* 設定全局字體變數 */
+:root {
+    --font-noto-sans-tc: "Noto Sans TC", sans-serif;
+    text-autospace: normal;
+}
+
+@font-face {
+    font-family: "Chenyu";
+    src: url("/fonts/ChenYuluoyan-2.0-Thin.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@theme {
+    /* 定義字體變數 */
+    --font-notoTC: "Noto Sans TC", sans-serif;
+    --font-chenyu: "Chenyu", sans-serif;
+}
+
+html,
+body {
+    scroll-behavior: smooth;
+    padding: 0;
+    margin: 0;
+    line-height: 1.6;
+    font-family: var(--font-noto-sans-tc);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: var(--color-pale-900);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+.spoiler {
+    background-color: var(--color-pale-300);
+    color: transparent;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    padding: 0 5px 0 5px;
+}
+
+.spoiler:hover {
+    color: inherit;
+    background-color: var(--color-pale-50);
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(-10px) translateX(0);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: translateY(100vh) translateX(10px);
+        opacity: 0.2;
+    }
+}
+
+.animate-fall {
+    position: absolute;
+    top: 0;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes rain {
+    0% {
+        transform: translateY(-10vh);
+        opacity: 0.4;
+    }
+
+    100% {
+        transform: translateY(110vh);
+        opacity: 0.8;
+    }
+}
+
+.animate-rain {
+    animation-name: rain;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes petalFall {
+    0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: translateY(50vh) translateX(15px) rotate(180deg);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translateY(105vh) translateX(-15px) rotate(360deg);
+        opacity: 0.6;
+    }
+}
+
+.animate-petalFall {
+    animation: petalFall linear infinite;
+}
+
+@theme {
+    --color-pale-50: #ECF4FF;
+    --color-pale-100: #DCE4F5;
+    --color-pale-200: #B9C7E2;
+    --color-pale-300: #94A8D0;
+    --color-pale-400: #748DC0;
+    --color-pale-500: #5F7CB7;
+    --color-pale-600: #5474B4;
+    --color-pale-700: #44639F;
+    --color-pale-800: #3A5890;
+    --color-pale-900: #2C4B80;
+}
+
+@theme {
+    --color-pinky-50: #fdf2f8;
+    --color-pinky-100: #fce7f3;
+    --color-pinky-200: #fbcfe8;
+    --color-pinky-300: #f9a8d4;
+    --color-pinky-400: #f472b6;
+    --color-pinky-500: #ec4899;
+    --color-pinky-600: #db2777;
+    --color-pinky-700: #be185d;
+    --color-pinky-800: #9d174d;
+    --color-pinky-900: #831843;
+}
+
+@theme {
+    --color-brand-bg: #fff6fb;
+    --color-brand-border: #f3d5e4;
+    --color-brand-text: #2d1c26;
+    --color-brand-muted: #6b5462;
+    --color-brand-soft: #a48a99;
+    --color-brand-line: #f9eef4;
+}
+
+/* 隱藏滾動條 utility */
+.scrollbar-none {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+.scrollbar-none::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+}
