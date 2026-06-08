@@ -226,7 +226,7 @@ export default function WorklistPage() {
             {/* ── Hero */}
             <PageHero title={wlStr.pageTitle} description={wlStr.pageDesc} />
 
-            <div className="mx-auto max-w-5xl px-4 sm:px-8 py-10">
+            <div className="mx-auto max-w-5xl px-4 sm:px-8 py-4">
                 {typesLoading ? (
                     <Center className="rounded-3xl px-6 py-10 text-[#1e1220]">
                         <Loader size="lg" color="rgba(255, 171, 227, 1)" />
@@ -260,24 +260,24 @@ export default function WorklistPage() {
                                             isLoading={booksLoading}
                                             columns={activeColumns}
                                         />
-                                         {totalBooks > 0 && !booksLoading && (
-                                             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 px-2">
-                                                 <Text size="sm" c="#6b5462" className="font-medium order-2 sm:order-1">
-                                                     {wlStr.pageInfo(((page - 1) * booksPerPage) + 1, Math.min(page * booksPerPage, totalBooks), totalBooks)}
-                                                 </Text>
-                                                 {totalBooks > booksPerPage && (
-                                                     <div className="order-1 sm:order-2">
-                                                         <Pagination
-                                                             value={page}
-                                                             onChange={setPage}
-                                                             total={Math.ceil(totalBooks / booksPerPage)}
-                                                             siblings={1}
-                                                             color="pink"
-                                                         />
-                                                     </div>
-                                                 )}
-                                             </div>
-                                         )}
+                                        {totalBooks > 0 && !booksLoading && (
+                                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 px-2">
+                                                <Text size="sm" c="#6b5462" className="font-medium order-2 sm:order-1">
+                                                    {wlStr.pageInfo(((page - 1) * booksPerPage) + 1, Math.min(page * booksPerPage, totalBooks), totalBooks)}
+                                                </Text>
+                                                {totalBooks > booksPerPage && (
+                                                    <div className="order-1 sm:order-2">
+                                                        <Pagination
+                                                            value={page}
+                                                            onChange={setPage}
+                                                            total={Math.ceil(totalBooks / booksPerPage)}
+                                                            siblings={1}
+                                                            color="pink"
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
                                     </>
                                 ) : (
                                     <EmptyState message={searchQuery.trim() ? wlStr.noResults : wlStr.emptyCategory} className="mt-4" />

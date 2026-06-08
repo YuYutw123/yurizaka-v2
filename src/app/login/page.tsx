@@ -41,48 +41,11 @@ export default function LoginPage() {
         };
     }, [router]);
 
-    function isLocalOrPrivateHost(hostname: string) {
-        const host = hostname.toLowerCase();
-        if (host === "localhost" || host === "127.0.0.1" || host === "::1") return true;
-
-        // Basic RFC1918 / CGNAT IPv4 checks (only when hostname is an IP literal).
-        const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-        if (!m) return false;
-        const [a, b] = [Number(m[1]), Number(m[2])];
-        if ([a, b].some((n) => Number.isNaN(n))) return false;
-
-        // 10.0.0.0/8
-        if (a === 10) return true;
-        // 172.16.0.0/12
-        if (a === 172 && b >= 16 && b <= 31) return true;
-        // 192.168.0.0/16
-        if (a === 192 && b === 168) return true;
-        // 100.64.0.0/10 (carrier-grade NAT)
-        if (a === 100 && b >= 64 && b <= 127) return true;
-
-        return false;
-    }
-
-    function getSafePublicOrigin() {
-        const env = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-        if (env) {
-            try {
-                const u = new URL(env);
-                if (u.protocol === "https:" && !isLocalOrPrivateHost(u.hostname)) {
-                    return u.origin;
-                }
-            } catch {
-                // ignore invalid env
-            }
-        }
-        return window.location.origin;
-    }
-
     async function handleGoogleLogin() {
         setError("");
         setIsSubmitting(true);
         try {
-            const baseUrl = getSafePublicOrigin();
+            const baseUrl = typeof window !== "undefined" ? window.location.origin : (process.env.NEXT_PUBLIC_SITE_URL || "");
             const redirectTo = `${baseUrl.replace(/\/$/, "")}/auth/callback`;
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: "google",

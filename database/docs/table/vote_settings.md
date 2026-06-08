@@ -1,0 +1,37 @@
+# Table: vote_settings
+
+**說明：** 投票活動主設定表
+**Engine：** N/A
+**字元集：** UTF8
+**定序：** default
+
+| 欄位名稱 | 型別 | Null | Key | Default | 字元集 | 定序 | 備註 |
+|---|---|---|---|---|---|---|---|
+| id | uuid | NO | PK | gen_random_uuid() |  |  | 設定 ID |
+| created_at | timestamp with time zone | NO |  | now() |  |  | 建立時間 |
+| updated_at | timestamp with time zone | NO |  | now() |  |  | 更新時間 |
+| title | text | YES |  |  | UTF8 | default | 投票活動標題 |
+| description | text | YES |  |  | UTF8 | default | 投票活動說明與規則 |
+| start_time | timestamp with time zone | YES |  |  |  |  | 活動開始時間 |
+| end_time | timestamp with time zone | YES |  |  |  |  | 活動截止時間 |
+
+## 索引
+
+| 索引名稱 | 欄位 | 類型 |
+|---|---|---|
+| vote_settings_pkey | id | PRIMARY KEY |
+
+## 定義
+
+```sql
+CREATE TABLE public.vote_settings (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  title text,
+  description text,
+  start_time timestamp with time zone,
+  end_time timestamp with time zone,
+  CONSTRAINT vote_settings_pkey PRIMARY KEY (id)
+);
+```

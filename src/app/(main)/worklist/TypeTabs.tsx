@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import { worklist as wlStr } from "@/lib/strings";
 
 type TypeTabsProps = {
@@ -13,6 +13,36 @@ type TypeTabsProps = {
 
 export default function TypeTabs({ types, selected, onSelectType, onKeyDown, tabButtonsRef }: TypeTabsProps) {
     const tabsRef = useRef<HTMLDivElement | null>(null);
+    const hasScrolledRef = useRef(false);
+
+    useEffect(() => {
+        if (hasScrolledRef.current) return;
+        if (!selected || types.length === 0 || !tabsRef.current) return;
+
+        const index = types.findIndex((t) => t.type === selected);
+        if (index === -1) return;
+
+        const container = tabsRef.current;
+        const btn = tabButtonsRef.current[index];
+        if (!btn) return;
+
+        const handle = requestAnimationFrame(() => {
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = btn.getBoundingClientRect();
+
+            // Only proceed if elements are actually laid out (non-zero width)
+            if (btnRect.width === 0 || containerRect.width === 0) return;
+
+            // Check if the tab button is fully within the visible area of the scroll container
+            const isVisible = btnRect.left >= containerRect.left && btnRect.right <= containerRect.right;
+            if (!isVisible) {
+                btn.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+            }
+            hasScrolledRef.current = true;
+        });
+
+        return () => cancelAnimationFrame(handle);
+    }, [selected, types, tabButtonsRef]);
 
     function scrollButtonIntoView(index: number) {
         const btn = tabButtonsRef.current[index];

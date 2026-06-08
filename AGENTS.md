@@ -1,172 +1,165 @@
-# AGENTS.md — 百合坂 v2 開發規範
+# AGENTS.md — Yurizaka v2 Development Specifications
 
-> 本文件為 AI Agent 協助開發時的強制遵循規範。  
-> 所有元件建立、修改、重構都應嚴格依照此文件執行。
+> This document is a mandatory specification to be followed by AI Agents assisting in development.  
+> All component creation, modification, and refactoring must be executed strictly in accordance with this document.
 
 ---
 
-## 1. 技術棧概覽
+## 1. Tech Stack Overview
 
-| 層次 | 技術 |
+| Layer | Technology |
 |---|---|
 | Framework | Next.js 15 App Router |
-| 語言 | TypeScript（嚴格模式） |
-| 樣式 | Tailwind CSS v4 + Vanilla CSS（搭配使用） |
-| UI Library | Mantine v7（僅 UI 元件；圖示用 Tabler Icons） |
-| 圖示補充 | Material UI Icons（`@mui/icons-material`） |
-| 資料庫 | Supabase（PostgreSQL） |
-| 字串管理 | 集中於 `src/lib/strings.ts` |
+| Language | TypeScript (Strict Mode) |
+| Styling | Tailwind CSS v4 + Vanilla CSS (Used in combination) |
+| UI Library | Mantine v7 (UI components only; use Tabler Icons for icons) |
+| Supplementary Icons | Material UI Icons (`@mui/icons-material`) |
+| Database | Supabase (PostgreSQL) |
+| String Management | Centralized in `src/lib/strings.ts` |
 
 ---
 
-## 2. 元件命名規則
+## 2. Component Naming Conventions
 
-### 2.1 檔案命名
+### 2.1 File Naming
 
-| 類型 | 格式 | 例子 |
+| Type | Format | Example |
 |---|---|---|
-| **頁面元件** | `PascalCase` + `Page` 後綴 | `WorklistPage`, `ExplorePage` |
-| **Feature 元件** | 功能區域 + 名詞（無後綴） | `WorklistBooks`, `WorklistToolbar`, `TypeTabs` |
-| **通用 UI 元件** | 語意名詞，放在 `components/ui/` | `PageHero`, `EmptyState`, `ViewToggle` |
-| **Dashboard 元件** | `Dashboard` 前綴 | `DashboardShell`, `DashboardBlogManager` |
-| **Loading/Route 工具** | 功能描述式 | `RouteLoadingProvider`, `DashboardLoadingViewport` |
-| **Server Components** | 無後綴（預設為 server） | `BookDetailPage`, `SystemPage` |
-| **Client Components** | 無 `Client` 後綴（`"use client"` directive 已表明） | `WorklistBooks`, `BookRatingsSection` |
+| **Page Components** | `PascalCase` + `Page` suffix | `WorklistPage`, `ExplorePage` |
+| **Feature Components** | Feature Area + Noun (No suffix) | `WorklistBooks`, `WorklistToolbar`, `TypeTabs` |
+| **Common UI Components** | Semantic noun, placed in `components/ui/` | `PageHero`, `EmptyState`, `ViewToggle` |
+| **Dashboard Components** | `Dashboard` prefix | `DashboardShell`, `DashboardBlogManager` |
+| **Loading/Route Utilities** | Descriptive function name | `RouteLoadingProvider`, `DashboardLoadingViewport` |
+| **Server Components** | No suffix (default is server component) | `BookDetailPage`, `SystemPage` |
+| **Client Components** | No `Client` suffix (`"use client"` directive is sufficient) | `WorklistBooks`, `BookRatingsSection` |
 
-> ⚠️ 例外：`SharedBooklistClient.tsx` 有歷史遺留的 `Client` 後綴，新建元件**不應**仿照此模式。
+> ⚠️ Exception: `SharedBooklistClient.tsx` has a legacy `Client` suffix. New components should **not** follow this pattern.
 
-### 2.2 元件資料夾結構
+### 2.2 Component Directory Structure
 
 ```
 src/
-├── app/                        # Next.js App Router 路由
-│   ├── (main)/                 # 公開前台路由
+├── app/                        # Next.js App Router routing
+│   ├── (main)/                 # Public frontend routes
 │   ├── api/                    # API Routes
 │   ├── auth/                   # OAuth callback
-│   ├── booklist/               # 公開書單分享
-│   ├── dashboard/              # 後台管理
-│   ├── login/                  # 登入
-│   └── settings/               # 個人設定
+│   ├── booklist/               # Public booklist sharing
+│   ├── dashboard/              # Admin dashboard
+│   ├── login/                  # Login
+│   └── settings/               # User settings
 ├── components/
-│   ├── ui/                     # ← 純 UI、無業務邏輯的通用元件
-│   ├── books/                  # 書籍相關元件
-│   ├── dashboard/              # 後台管理元件
-│   ├── home/                   # 首頁元件
-│   ├── posts/                  # 文章相關元件
-│   ├── utils/                  # 路由/Loading 工具元件
+│   ├── ui/                     # ← Pure UI, generic components without business logic
+│   ├── books/                  # Book-related components
+│   ├── dashboard/              # Admin dashboard components
+│   ├── home/                   # Homepage components
+│   ├── posts/                  # Article/post-related components
+│   ├── utils/                  # Routing/loading utility components
 │   └── providers/              # Context Providers
 ├── lib/
-│   ├── strings.ts              # ← 所有 UI 字串，必須集中在此
-│   ├── utils.ts                # ← 純函式（formatDate、timeAgo 等）
-│   └── repositories/           # 資料存取層
+│   ├── strings.ts              # ← All UI strings must be centralized here
+│   ├── utils.ts                # ← Pure helper functions (formatDate, timeAgo, etc.)
+│   └── repositories/           # Data access layer (repositories)
 ├── styles/
-│   ├── globals.css             # 全站基礎樣式與 @theme 設計 token
-│   ├── markdown.module.css     # Markdown 渲染樣式（CSS Module）
-│   └── admonition.module.css   # Admonition block 樣式（CSS Module）
-└── types/                      # 全域 TypeScript 型別
+│   ├── globals.css             # Site-wide base styles and @theme design tokens
+│   ├── markdown.module.css     # Markdown rendering styles (CSS Module)
+│   └── admonition.module.css   # Admonition block styles (CSS Module)
+└── types/                      # Global TypeScript types
 ```
 
 ---
 
-## 3. CSS 樣式規則
+## 3. CSS Styling Rules
 
-### 3.1 主題設計 Token（Design Tokens）
+### 3.1 Theme Design Tokens
 
-本專案的**品牌色系**為「粉棕（Pink-Brown）」：
+The **brand color scheme** of this project is "Pink-Brown":
 
-| Token | 值 | 用途 |
+| Token | Value | Purpose |
 |---|---|---|
-| 頁面背景 | `#fff6fb` / `bg-gradient-to-b from-[#fff6fb] to-white` | 所有公開頁面背景 |
-| 邊框色 | `#f3d5e4` | 卡片、分隔線、輸入框邊框 |
-| 主文字 | `#2d1c26` | 標題、主要文字 |
-| 次要文字 | `#6b5462` | 說明文字、meta 資訊 |
-| 淡化文字 | `#a48a99` | placeholder、時間戳、輔助說明 |
-| 超淡分隔 | `#f9eef4` | 表格行分隔線 |
-| 強調粉紅 | `#f472b6` / `#db2777` | hover 狀態、互動元素 |
-| 主按鈕粉 | `#ec4899` | active tab、分頁選中 |
+| Page Background | `#fff6fb` / `bg-gradient-to-b from-[#fff6fb] to-white` | Background for all public pages |
+| Border Color | `#f3d5e4` | Border for cards, dividers, and input fields |
+| Main Text | `#2d1c26` | Titles and primary text |
+| Secondary Text | `#6b5462` | Descriptive text and metadata info |
+| Muted Text | `#a48a99` | Placeholders, timestamps, and helper descriptions |
+| Ultra-light Divider | `#f9eef4` | Table row dividers |
+| Accent Pink | `#f472b6` / `#db2777` | Hover states and interactive elements |
+| Primary Button Pink | `#ec4899` | Active tabs and selected pagination elements |
 
-> ⚠️ 禁止使用純紅 / 純藍 / 純綠等與品牌不符的顏色作為主要 UI 元素色。
+> ⚠️ Do not use pure colors (pure red, blue, green, etc.) that do not align with the brand.
 
-### 3.2 CSS 使用場合規範
+### 3.2 CSS Usage Guidelines
 
-| 場合 | 使用方式 | 範例 |
+| Context | Usage | Example |
 |---|---|---|
-| **元件間距、排版** | Tailwind utility class | `flex gap-4 rounded-2xl border border-[#f3d5e4]` |
-| **Mantine 元件覆蓋** | 集中在 feature 的 `.css` 檔案（如 `worklist.css`） | `.mantine-Table-th { color: #6b5462 !important; }` |
-| **Markdown 內容樣式** | CSS Module（`markdown.module.css`） | `styles.markdown` class |
-| **全站動畫 / 字體** | `globals.css` | `@keyframes petalFall`, `@font-face` |
-| **元件特定複雜樣式** | 與元件同目錄的 `.css` 檔 | `worklist.css` 放在 `worklist/` 目錄 |
+| **Spacing & Layout** | Tailwind utility classes | `flex gap-4 rounded-2xl border border-[#f3d5e4]` |
+| **Mantine Overrides** | Centralized in feature `.css` files (e.g. `worklist.css`) | `.mantine-Table-th { color: #6b5462 !important; }` |
+| **Markdown Content** | CSS Modules (`markdown.module.css`) | `styles.markdown` class |
+| **Global Animations / Fonts** | `globals.css` | `@keyframes petalFall`, `@font-face` |
+| **Complex Component Styling** | `.css` files in the component directory | `worklist.css` located in the `worklist/` directory |
 
-> ✅ **優先用 Tailwind class。** 只有在 Tailwind 無法覆蓋（如 Mantine 元件內部 class）或動畫需要 keyframes 時，才寫自訂 CSS。
+> ✅ **Prefer Tailwind classes.** Only write custom CSS when Tailwind cannot override internal styles (e.g., Mantine internal classes) or for custom keyframe animations.
 
-### 3.3 卡片/容器標準樣式
+### 3.3 Card/Container Standard Styling
 
-所有卡片容器應遵循此基礎組合，可依需求增加：
+All card containers should follow this base styling, extending as needed:
 
 ```
 rounded-2xl border border-[#f3d5e4] bg-white shadow-sm
 hover:shadow-md hover:border-pink-300 transition duration-200
 ```
 
-### 3.4 背景光暈裝飾（Blur Orbs）
+### 3.4 Page Hero Styling
 
-頁面 Hero 區域標準裝飾，複製到 `PageHero` 元件後應從此使用：
+All hero sections must use the unified, simplified styling. The standard `PageHero` component provides a clean layout without background blur orbs or heavy borders.
 
-```tsx
-<div className="absolute inset-0 pointer-events-none">
-  <div className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full bg-pink-100/50 blur-3xl" />
-  <div className="absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-pink-200/30 blur-3xl" />
-</div>
-```
+> ⚠️ **Do not** manually paste custom hero structures on individual pages. Use the `<PageHero>` component to ensure consistency.
 
-> ⚠️ **不要** 在個別頁面手動貼上此結構，應使用 `<PageHero>` 元件。
+### 3.5 Prohibited Actions
 
-### 3.5 禁止行為
-
-- ❌ 不使用 inline `style={{ color: '...' }}` 設定靜態顏色（除非有計算值）
-- ❌ 不在全局 `globals.css` 加入 feature-specific 樣式
-- ❌ 不為新元件使用 `tailwind.config.js` 以外的陌生色碼，應優先用品牌 Token
-- ❌ 不重複貼上「書本 SVG 佔位圖」，應使用 `<BookCoverPlaceholder>` 元件
+- ❌ Do not use inline `style={{ color: '...' }}` for static colors (unless it is a dynamic calculated value).
+- ❌ Do not add feature-specific styles directly to `globals.css`.
+- ❌ Do not use random color codes outside `tailwind.config.js`; prioritize Brand Design Tokens.
+- ❌ Do not duplicate book cover SVG placeholders; use `<BookCoverPlaceholder>`.
 
 ---
 
-## 4. 字串管理規則
+## 4. String Management Rules
 
-### 4.1 所有 UI 文字必須集中於 `src/lib/strings.ts`
+### 4.1 All UI text must be centralized in `src/lib/strings.ts`
 
-**禁止**在元件中直接寫 hardcoded 中文字串。
+**Hardcoded Chinese string literals in components are strictly prohibited.**
 
 ```tsx
-// ❌ 錯誤
+// ❌ Incorrect
 <p>沒有符合搜尋條件的書籍。</p>
 
-// ✅ 正確
+// ✅ Correct
 import { worklist as wlStr } from "@/lib/strings";
 <p>{wlStr.noResults}</p>
 ```
 
-### 4.2 Export 命名規則
+### 4.2 Export Naming Conventions
 
-每個 `export const` 代表一個功能區塊，命名使用**全小寫英文**：
+Each `export const` represents a functional block, named in lowercase English:
 
-| Export 名稱 | 對應功能 |
+| Export Name | Target Module / Function |
 |---|---|
-| `site` | 全站名稱 |
-| `nav` | 導覽列 |
-| `footer` | 頁尾 |
-| `auth` | 登入/登出 |
-| `settings` | 個人設定 |
-| `bookmarks` | 我的收藏/書單 |
-| `worklist` | 作品列表頁 |
-| `sharedBooklist` | 公開書單分享頁（歷史遺留，考慮改名為 `booklist`） |
-| `dashboard` | 後台管理 |
-| `books` | 書籍詳情/評論 |
-| `posts` | 文章相關 |
-| `systemPage` | 系統頁面（隱私/條款/關於） |
-| `notFound` | 404 頁面 |
-| `common` | 通用按鈕/提示文字 |
+| `site` | Global site name |
+| `nav` | Navigation bar |
+| `footer` | Page footer |
+| `auth` | Login/Logout |
+| `settings` | User settings |
+| `bookmarks` | My Bookmarks/Booklists |
+| `worklist` | Worklist page |
+| `sharedBooklist` | Public shared booklist page (legacy name, consider renaming to `booklist` later) |
+| `dashboard` | Admin dashboard |
+| `books` | Book details and ratings/comments |
+| `posts` | Article/Blog posts |
+| `systemPage` | System pages (privacy policy, terms of service, about page) |
+| `notFound` | 404 page |
+| `common` | General button labels and common prompt messages |
 
-### 4.3 Import 別名慣例
+### 4.3 Import Alias Convention
 
 ```tsx
 import { worklist as wlStr } from "@/lib/strings";
@@ -177,94 +170,102 @@ import { sharedBooklist as sbStr } from "@/lib/strings";
 
 ---
 
-## 5. TypeScript 規則
+## 5. TypeScript Rules
 
-### 5.1 型別宣告位置
+### 5.1 Type Declaration Locations
 
-| 型別範圍 | 放置位置 |
+| Scope | Placement |
 |---|---|
-| 全域跨模組型別 | `src/types/` 目錄 |
-| Feature-specific 型別 | 與 feature 同目錄的 `types.ts` |
-| 僅在單一元件使用的介面 | 在元件檔案內 local 宣告 |
+| Global cross-module types | `src/types/` directory |
+| Feature-specific types | `types.ts` in the respective feature directory |
+| Component-scoped interfaces | Declared locally within the component file |
 
-### 5.2 禁止行為
+### 5.2 Prohibited Actions
 
-- ❌ 不使用 `any`（除非有明確理由並加上 `// eslint-disable` 說明）
-- ❌ 不省略函式的回傳型別（除非 TypeScript 能明確推導）
-- ❌ Props 型別使用 `interface` 而非 `type`（涉及繼承時）
+- ❌ Do not use `any` (unless explicitly justified with an `// eslint-disable` comment).
+- ❌ Do not omit function return types (unless they can be clearly and unambiguously inferred by TypeScript).
+- ❌ Use `interface` instead of `type` for component Props (when inheritance is involved).
 
 ---
 
-## 6. 可複用元件清單（`components/ui/`）
+## 6. Reusable Components List (`components/ui/`)
 
-建立新頁面/功能前，**先確認是否已有以下元件可用**：
+Before building a new page or feature, **always check if the following reusable components are available**:
 
-| 元件 | Props 簡述 | 取代的 inline 模式 |
+| Component | Props Summary | Inline pattern to replace |
 |---|---|---|
-| `PageHero` | `title`, `description`, `maxWidth?` | Hero section + blur orbs |
-| `EmptyState` | `message`, `icon?` | dashed border 空提示框 |
-| `BookCoverPlaceholder` | `size?` | 書本 SVG 佔位圖 |
-| `ViewToggle` | `value: "grid"\|"list"`, `onChange` | grid/list 切換按鈕 |
-| `SectionHeading` | `children`, `rightSlot?` | 帶粉條的 h2 區塊標題 |
+| `PageHero` | `title`, `description`, `maxWidth?`, `children?` | Clean hero section header |
+| `EmptyState` | `message`, `icon?` | Dashed border empty state prompt box |
+| `BookCoverPlaceholder` | `size?` | SVG book cover placeholder |
+| `ViewToggle` | `value: "grid"\|"list"`, `onChange` | Grid/List view toggle buttons |
+| `SectionHeading` | `children`, `rightSlot?` | H2 section header with a pink accent line |
 
 ---
 
-## 7. 函式工具庫 `src/lib/utils.ts`
+## 7. Utility Library `src/lib/utils.ts`
 
-以下純函式應從 `lib/utils.ts` 匯入，**不要在各元件各自定義**：
+The following pure functions must be imported from `lib/utils.ts`, **do not redefine them locally in components**:
 
 ```tsx
 import { formatDate, timeAgo } from "@/lib/utils";
 ```
 
-| 函式 | 說明 |
+| Function | Description |
 |---|---|
-| `formatDate(value: string \| null)` | 將日期字串格式化為 `zh-TW` 本地化日期 |
-| `timeAgo(dateStr: string)` | 將時間戳轉為「X 分鐘前」等相對時間描述 |
+| `formatDate(value: string \| null)` | Formats date strings to `zh-TW` localized date format |
+| `timeAgo(dateStr: string)` | Converts timestamp to relative time description (e.g. "X minutes ago") |
 
 ---
 
-## 8. Server vs. Client Component 規則
+## 8. Server vs. Client Component Rules
 
-- **預設為 Server Component**，有以下需求時才加 `"use client"`：
-  - 使用 `useState` / `useEffect` / `useRef`
-  - 使用 event handlers（`onClick`, `onChange` 等）
-  - 使用 browser API（`localStorage`, `window` 等）
-- **資料抓取優先在 Server Component 完成**，再透過 props 傳給 Client Component
-- Server Component 中可直接呼叫 `getSupabaseAdmin()` 存取資料庫
-
----
-
-## 9. Git / 提交規範
-
-- 提交訊息格式：`<type>: <說明>`
-- type 選項：`feat`, `fix`, `refactor`, `style`, `docs`, `chore`
-- 範例：`refactor: 提取 EmptyState 通用元件`、`fix: 修正 worklist loading 閃爍`
+- **Default to Server Components**. Only add the `"use client"` directive when:
+  - Using hooks such as `useState`, `useEffect`, or `useRef`.
+  - Handling DOM events (`onClick`, `onChange`, etc.).
+  - Using client-side APIs (`localStorage`, `window`, etc.).
+- **Prioritize data fetching in Server Components**, then pass it to Client Components as props.
+- You can call `getSupabaseAdmin()` directly inside Server Components to query the database.
 
 ---
 
-## 10. 禁止操作清單
+## 9. Git / Commit Guidelines
 
-| 禁止 | 原因 |
+- Commit message format: `<type>: <description>`
+- Choices for `<type>`: `feat`, `fix`, `refactor`, `style`, `docs`, `chore`
+- Examples: `refactor: extract EmptyState common component`, `fix: resolve flashing loading state in worklist`
+
+---
+
+## 10. Prohibited Operations List
+
+| Prohibited Action | Reason |
 |---|---|
-| 在元件中直接寫硬編碼中文字串 | 所有字串必須集中於 `strings.ts` |
-| 在不同元件各自複製相同 SVG/結構 | 提取為 `components/ui/` 通用元件 |
-| 在 `globals.css` 寫 feature 樣式 | 應在 feature 目錄放置對應 `.css` |
-| 在多個檔案各自定義 `formatDate` | 集中至 `lib/utils.ts` |
-| 新增元件到 `components/` 根目錄 | 應放入對應子目錄（`ui/`, `books/` 等） |
-| 使用 `Client` 後綴命名 Client Component | Next.js `"use client"` directive 已足夠標識 |
+| Using hardcoded Chinese string literals inside components | All strings must be centralized in `strings.ts` |
+| Duplicating SVG icons/structures in different components | Extract them as common components under `components/ui/` |
+| Adding feature-specific styles directly to `globals.css` | Place styles in a dedicated `.css` file inside the feature directory |
+| Defining `formatDate` helper in multiple files | Import it from the centralized `lib/utils.ts` helper |
+| Placing new components directly under the `components/` root | Organize them into subdirectories (e.g. `ui/`, `books/`, etc.) |
+| Naming Client Components with a `Client` suffix | The Next.js `"use client"` directive is sufficient for identification |
 
 ---
 
-## 11. 後台管理操作稽核紀錄 (Audit Log) 規範
+## 11. Audit Log Specifications for Administrative Actions (CUD)
 
-- **強制記錄 CUD 操作**：未來任何後台管理功能新增的 CUD (Create, Update, Delete) 操作，皆**必須**呼叫 `writeAuditLog` 寫入稽核日誌。
-- **支援還原功能 (Rollback)**：寫入日誌時，必須精確記錄 `before_data` (操作前的完整資料) 與 `after_data` (操作後的完整資料)，以確保「還原功能」能夠正常運作。
-- **統一介面**：日誌的寫入與還原邏輯必須集中實作於 `src/lib/auditLogger.ts`。
+- **Mandatory CUD logging**: Any administrative action involving CUD (Create, Update, Delete) operations **must** call `writeAuditLog` to write to the audit log.
+- **Rollback support**: When writing logs, you must precisely record `before_data` (complete state before the action) and `after_data` (complete state after the action) to ensure the rollback feature functions correctly.
+- **Unified interface**: All audit log write and rollback logic must be centralized in `src/lib/auditLogger.ts`.
 
 ---
 
-## 12. 異步操作與載入狀態 (Loading Status) 規範
+## 12. Asynchronous Operations and Loading Status Rules
 
-- **API 呼叫強制載入動畫**：所有在前端（Client Component）進行的 API 呼叫（如資料載入、表單提交、資料 CUD、收藏狀態切換等），皆**必須**加上載入狀態（如 Mantine 的 `Loader` 元件、按鈕的 `loading` 屬性或轉圈圈動畫），以確保良好的使用者體驗。
-- **防止重複操作**：在 API 呼叫進行期間，必須禁用（`disabled`）提交按鈕或觸發點，避免使用者因為延遲而重複點擊發送多次請求。
+- **Mandatory loading animations for API calls**: All API requests initiated on the client side (such as data fetching, form submissions, CUD operations, bookmark toggles, etc.) **must** display a loading indicator (e.g., Mantine's `Loader`, button loading state, or spinner) to ensure a high-quality user experience.
+- **Prevent duplicate submissions**: Buttons or click targets must be disabled (`disabled`) while an API call is in progress to prevent users from submitting multiple concurrent requests.
+
+---
+
+## 13. RWD (Responsive Web Design) Rules
+
+- **Mobile-First Consideration**: All new components and pages must be fully responsive and optimized for mobile screens.
+- **Table Constraints**: Data tables (such as Mantine `<Table>`) must not compress and break the layout on small screens. Always wrap them in a horizontal scroll container (e.g., `<div className="relative overflow-x-auto">`) and set a minimum width (e.g., `style={{ minWidth: 800 }}`) on the table itself to maintain readability.
+- **Flex/Grid Wrapping**: Use responsive Tailwind classes (e.g., `flex-col sm:flex-row` or `grid-cols-1 sm:grid-cols-2`) for forms, toolbars, and card layouts to ensure UI elements stack cleanly on narrow viewports.

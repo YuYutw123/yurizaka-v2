@@ -2,11 +2,12 @@
 
 // 1. 引入 HoverCard 元件
 import Link from "next/link";
-import { Badge, Box, Card, Center, Group, HoverCard, Image, Loader, SimpleGrid, Stack, Table, Text } from "@mantine/core";
+import { Badge, Box, Card, Center, Group, HoverCard, Image, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import type { BookRecord, SortOption } from "@/types/book";
 import BookmarkButton from "@/components/books/BookmarkButton";
 import { worklist as wlStr } from "@/lib/strings";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
+import TableLoadingOverlay from "@/components/ui/TableLoadingOverlay";
 
 const EDITION_BADGE_COLORS = ["pink", "violet", "grape", "blue", "cyan", "teal", "green", "yellow", "orange", "red", "gray"] as const;
 
@@ -142,8 +143,11 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
     if (viewMode === "grid") {
         if (isLoading) {
             return (
-                <Center py="xl">
-                    <Loader color="pink" />
+                <Center py="xl" className="min-h-[200px]">
+                    <div className="flex flex-col items-center gap-2 text-center">
+                        <span className="h-10 w-10 animate-spin rounded-full border-4 border-pink-200 border-t-pink-500" />
+                        <p className="text-sm font-semibold text-pink-600">跑跑跑...</p>
+                    </div>
                 </Center>
             );
         }
@@ -181,8 +185,19 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
 
     return (
         <div className="rounded-2xl border border-[#f3d5e4] bg-white shadow-sm overflow-hidden p-2 sm:p-4">
+            {!isLoading && books.length > 0 && (
+                <div className="mb-3 flex sm:hidden items-center justify-center gap-2 text-xs text-[#6b5462]">
+                    <span className="inline-flex h-5 items-center rounded-full border border-[#f3d5e4] bg-pink-50/50 px-2.5 font-semibold text-pink-600 shadow-sm">
+                        {wlStr.scrollHint}
+                    </span>
+                    <span>{wlStr.tableScrollHint}</span>
+                    <span aria-hidden="true" className="tracking-widest text-[#c9a8b8]">
+                        ← →
+                    </span>
+                </div>
+            )}
             <Table.ScrollContainer minWidth={500}>
-                <div className="relative">
+                <div className="relative min-h-[200px]">
                     <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover>
                         <Table.Thead>
                             <Table.Tr>
@@ -226,15 +241,7 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody className={isLoading && books.length > 0 ? "opacity-40 pointer-events-none transition-opacity duration-200" : ""}>
-                            {books.length === 0 && isLoading ? (
-                                <Table.Tr>
-                                    <Table.Td colSpan={displayCols.length + 2}>
-                                        <Center py="xl" style={{ height: 200 }}>
-                                            <Loader color="pink" size="md" />
-                                        </Center>
-                                    </Table.Td>
-                                </Table.Tr>
-                            ) : books.map((book, index) => (
+                            {books.map((book, index) => (
                                 <Table.Tr key={`${book.title ?? "book"}-${index}`}>
                                     <Table.Td>
                                         {book.image_url ? (
@@ -351,12 +358,7 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                             ))}
                         </Table.Tbody>
                     </Table>
-
-                    {isLoading && books.length > 0 && (
-                        <div className="absolute inset-x-0 bottom-0 top-[48px] flex items-center justify-center bg-white/40 backdrop-blur-[0.5px] z-10">
-                            <Loader color="pink" size="md" />
-                        </div>
-                    )}
+                    <TableLoadingOverlay visible={!!isLoading} />
                 </div>
             </Table.ScrollContainer >
         </div>

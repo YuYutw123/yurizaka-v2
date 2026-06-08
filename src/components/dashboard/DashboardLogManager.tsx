@@ -123,7 +123,7 @@ export default function DashboardLogManager() {
                             {dashStr.logs.noLogs}
                         </div>
                     ) : (
-                        <Table verticalSpacing="sm" highlightOnHover>
+                        <Table verticalSpacing="sm" highlightOnHover style={{ minWidth: 1000 }}>
                             <Table.Thead>
                                 <Table.Tr>
                                     <Table.Th>{dashStr.logs.tableHeaders.time}</Table.Th>

@@ -244,7 +244,7 @@ export default function DashboardUserManager() {
                             />
                         </div>
                         <div className="relative overflow-x-auto">
-                            <Table verticalSpacing="sm" highlightOnHover>
+                            <Table verticalSpacing="sm" highlightOnHover style={{ minWidth: 800 }}>
                                 <Table.Thead>
                                     <Table.Tr>
                                         <Table.Th>{dashStr.users.tableHeaders.account}</Table.Th>
@@ -327,7 +327,7 @@ export default function DashboardUserManager() {
                             />
                         </div>
                         <div className="relative overflow-x-auto">
-                            <Table verticalSpacing="sm" highlightOnHover>
+                            <Table verticalSpacing="sm" highlightOnHover style={{ minWidth: 800 }}>
                                 <Table.Thead>
                                     <Table.Tr>
                                         <Table.Th>{dashStr.users.commentsHeaders.author}</Table.Th>
@@ -404,7 +404,7 @@ export default function DashboardUserManager() {
                             />
                         </div>
                         <div className="relative overflow-x-auto">
-                            <Table verticalSpacing="sm" highlightOnHover>
+                            <Table verticalSpacing="sm" highlightOnHover style={{ minWidth: 800 }}>
                                 <Table.Thead>
                                     <Table.Tr>
                                         <Table.Th>{dashStr.users.booklistsHeaders.author}</Table.Th>

@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/utils";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import EmptyState from "@/components/ui/EmptyState";
 import ViewToggle from "@/components/ui/ViewToggle";
+import PageHero from "@/components/ui/PageHero";
 
 interface SharedBook {
     id: string;
@@ -222,35 +223,30 @@ export default function SharedBooklistClient({ list, books }: Props) {
     return (
         <main className="min-h-screen bg-gradient-to-b from-[#fff0f7] via-[#fdf6fb] to-white">
             {/* ── Hero */}
-            <div className="relative overflow-hidden">
-                <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-pink-100/40 blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-12 -left-12 w-72 h-72 rounded-full bg-pink-200/30 blur-3xl pointer-events-none" />
-                <div className="relative mx-auto max-w-4xl px-4 sm:px-8 pt-12">
-                    <Link href="/explore" className="inline-flex items-center gap-1.5 text-xs text-pink-500 hover:text-pink-700 transition mb-8 group">
-                        <svg className="w-3.5 h-3.5 transition group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <PageHero
+                title={list.name}
+                description={list.description ? <p className="text-[#6b5462] text-base leading-relaxed mb-4 max-w-lg">{list.description}</p> : undefined}
+                maxWidth="4xl"
+            >
+                <Link href="/explore" className="inline-flex items-center gap-1.5 text-xs text-pink-500 hover:text-pink-700 transition mb-6 group">
+                    <svg className="w-3.5 h-3.5 transition group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                    {sbStr.backLink}
+                </Link>
+                <div className="mb-4">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-600">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h13c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4 6H8V6h7v2zm3 4H8v-2h10v2zm-3 4H8v-2h7v2z" />
                         </svg>
-                        {sbStr.backLink}
-                    </Link>
+                        {sbStr.listShareBadge}
+                    </div>
                 </div>
-                <div className="relative mx-auto max-w-4xl px-4 sm:px-8 pb-10">
+            </PageHero>
 
-                    <div className="flex flex-col md:flex-row md:items-end gap-8">
-                        <div className="flex-1">
-                            <div className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-600 mb-4">
-                                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M19 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h13c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4 6H8V6h7v2zm3 4H8v-2h10v2zm-3 4H8v-2h7v2z" />
-                                </svg>
-                                {sbStr.listShareBadge}
-                            </div>
-                            <h1 className="text-3xl sm:text-4xl font-bold text-[#2d1c26] leading-tight mb-3">
-                                {list.name}
-                            </h1>
-                            {list.description && (
-                                <p className="text-[#6b5462] text-base leading-relaxed mb-4 max-w-lg">
-                                    {list.description}
-                                </p>
-                            )}
+            <div className="relative mx-auto max-w-4xl px-4 sm:px-8 pb-8">
+                <div className="flex flex-col md:flex-row md:items-end gap-8">
+                    <div className="flex-1">
                             <div className="flex flex-wrap items-center gap-4 text-sm text-[#a48a99]">
                                 {list.author && (
                                     <>
@@ -288,7 +284,6 @@ export default function SharedBooklistClient({ list, books }: Props) {
                         )}
                     </div>
                 </div>
-            </div>
 
             {/* ── 書籍列表 */}
             <div className="mx-auto max-w-4xl px-4 sm:px-8 pb-16">

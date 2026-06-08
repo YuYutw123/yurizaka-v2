@@ -432,7 +432,7 @@ export default function DashboardBookManager() {
                                     {dashStr.books.noBooks}
                                 </div>
                             ) : (
-                                <Table verticalSpacing="sm" highlightOnHover>
+                                <Table verticalSpacing="sm" highlightOnHover style={{ minWidth: 800 }}>
                                     <Table.Thead>
                                         <Table.Tr>
                                             <Table.Th>{dashStr.books.columns.title}</Table.Th>
@@ -687,7 +687,7 @@ export default function DashboardBookManager() {
                                     collisionDetection={closestCenter}
                                     onDragEnd={handleDragEnd}
                                 >
-                                    <Table verticalSpacing="sm">
+                                    <Table verticalSpacing="sm" style={{ minWidth: 800 }}>
                                         <Table.Thead>
                                             <Table.Tr>
                                                 <Table.Th style={{ width: 40 }} />

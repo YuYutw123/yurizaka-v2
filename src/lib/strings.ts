@@ -191,6 +191,7 @@ export const worklist = {
   scrollHint: "左右滑動",
   scrollHintMore: "選取更多分類",
   scrollTabsLabel: "分類滾動清單",
+  tableScrollHint: "滑動表格以檢視更多欄位",
   // 視圖切換
   viewGrid: "Grid View",
   viewList: "List View",
@@ -659,6 +660,8 @@ export const homeFeed = {
   eventDescPlaceholder: "活動內容待更新",
   paginationPerPage: "每頁",
   paginationSuffix: "筆",
+  newBooksTitle: "近期新作品",
+  moreBooks: "看更多作品",
 } as const;
 
 // ────────────────────────────────────────────────
@@ -688,3 +691,36 @@ export const common = {
   noData: "目前沒有資料。",
   noCover: "無封面",
 } as const;
+
+// ────────────────────────────────────────────────
+// 探索頁面（Explore Page）
+// ────────────────────────────────────────────────
+export const explore = {
+  metaTitle: "探索 — 百合坂",
+  metaDesc: "探索其他讀者的公開書單與最新評論",
+  pageTitle: "探索",
+  pageDesc: "發現其他讀者的公開書單，閱讀最新評論",
+  publicLists: "公開書單",
+  listsCount: (n: number) => `${n} 個書單`,
+  noLists: "目前還沒有公開書單",
+  latestComments: "最新評論",
+  commentsCount: (n: number) => `最近 ${n} 筆`,
+  noComments: "目前還沒有評論",
+  tabSearch: "搜尋",
+  anonymous: "匿名",
+  booksUnit: "本",
+  defaultReader: "讀者",
+  searchPlaceholder: "搜尋文章、書籍、活動等資訊...",
+  clearSearch: "清除搜尋",
+  searchResultsTitle: "搜尋結果",
+  searchEmpty: "沒有找到符合的資訊。",
+  tabAll: "全部",
+  tabBooks: "書籍",
+  tabArticles: "文章",
+  tabEvents: "活動",
+  booksCount: (n: number) => `書籍 (${n})`,
+  articlesCount: (n: number) => `文章 (${n})`,
+  eventsCount: (n: number) => `活動 (${n})`,
+  moreInfo: "查看詳情",
+} as const;
+
