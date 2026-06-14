@@ -49,15 +49,14 @@ export async function PUT(
 
         const { id } = await params;
         const payload = await request.json();
-        
+
         // Extract types
         const types = Array.isArray(payload.types) ? payload.types : [];
         delete payload.types;
-        
-        // Extract relations
-        const relations = Array.isArray(payload.book_relations) ? payload.book_relations : [];
-        delete payload.book_relations;
-        delete payload.related_isbns;
+
+        if (!payload.isbn || payload.isbn.trim() === "") {
+            payload.isbn = null;
+        }
 
         // Remove id and timestamps from payload to avoid overriding
         delete payload.id;
@@ -86,8 +85,6 @@ export async function PUT(
 
         if (data) {
             await syncBookTypes(supabase, data.id, types);
-            const { syncBookRelations } = await import('@/lib/typesHelper');
-            await syncBookRelations(supabase, data.id, relations);
             await writeAuditLog(user.id, 'UPDATE', 'books', data.id, beforeData, data);
         }
 

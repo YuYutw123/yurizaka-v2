@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import BookRatingsSection from "@/components/books/BookRatingsSection";
 import BookmarkButton from "@/components/books/BookmarkButton";
+import BookSeriesSection from "@/components/books/BookSeriesSection";
 import { books as booksStr, systemPage as spStr, nav as navStr } from "@/lib/strings";
 
 import { formatDate } from "@/lib/utils";
@@ -29,11 +30,7 @@ type BookRow = {
     rating_count: number | null;
     description: string | null;
     series_name: string | null;
-    series_order: string | null;
-    book_relations: {
-        relation_type: string;
-        target_book: { id: string; title: string; isbn: string; image_url: string; };
-    }[];
+    series_comment: string | null;
 };
 
 type PageProps = {
@@ -46,7 +43,7 @@ async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
 
     let query = supabase
         .from("books")
-        .select("id, title, alt_titles, author, publisher, publish_date, publish_place, language, edition, binding, rating, isbn, image_url, status, book_types(types(id, name)), related_links, rating_avg, rating_count, description, series_name, series_order, book_relations!source_book_id(relation_type, target_book:books!target_book_id(id, title, isbn, image_url))")
+        .select("id, title, alt_titles, author, publisher, publish_date, publish_place, language, edition, binding, rating, isbn, image_url, status, book_types(types(id, name)), related_links, rating_avg, rating_count, description, series_name, series_comment")
         .is("deleted_at", null);
 
     if (isToken) {
@@ -107,9 +104,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function BookDetailPage({ params }: PageProps) {
     const { isbn } = await params;
     const book = await fetchBook(isbn);
+    const supabase = getSupabaseAdmin();
 
     if (!book) {
         notFound();
+    }
+
+    let seriesBooks: any[] = [];
+    if (book.series_name) {
+        const { data } = await supabase
+            .from("books")
+            .select("id, title, isbn, image_url, series_comment")
+            .eq("series_name", book.series_name)
+            .is("deleted_at", null)
+            .order("series_comment", { ascending: true });
+        if (data) seriesBooks = data;
     }
 
     const typeNames = book.book_types?.map(bt => {
@@ -136,7 +145,7 @@ export default async function BookDetailPage({ params }: PageProps) {
     return (
         <main className="min-h-screen bg-white md:bg-[#f7eef4] px-4 md:px-6 py-12 md:px-24">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-            <div className="mx-auto w-full max-w-5xl">
+            <div className="mx-auto w-full max-w-5xl space-y-6">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                     <nav className="text-sm text-[#6b5462]" aria-label="Breadcrumb">
                         <ol className="flex flex-wrap items-center gap-2">
@@ -221,32 +230,7 @@ export default async function BookDetailPage({ params }: PageProps) {
                             {book.edition && <div>{booksStr.edition}：{book.edition}</div>}
                             {book.binding && <div>{booksStr.binding}：{book.binding}</div>}
                             {book.rating && <div>{booksStr.rating}：{book.rating}</div>}
-                            {book.series_name && <div>{booksStr.seriesName}：{book.series_name} {book.series_order && `(${book.series_order})`}</div>}
                             <div>ISBN：{book.isbn && book.isbn.length >= 10 ? book.isbn : "—"}</div>
-                            {book.book_relations && book.book_relations.length > 0 && (
-                                <div className="sm:col-span-2 pt-2 border-t border-pink-50">
-                                    <div className="font-medium text-[#2d1c26] mb-2">{booksStr.bookRelations}：</div>
-                                    <div className="flex flex-col gap-2">
-                                        {book.book_relations.map((rel, idx) => {
-                                            if (!rel.target_book) return null;
-                                            const typeLabel = booksStr.relationTypes[rel.relation_type as keyof typeof booksStr.relationTypes] || rel.relation_type;
-                                            return (
-                                                <Link href={`/books/${rel.target_book.isbn}`} key={idx} className="flex items-center gap-3 p-2 rounded-lg hover:bg-pink-50 transition border border-transparent hover:border-pink-100">
-                                                    {rel.target_book.image_url ? (
-                                                        <img src={rel.target_book.image_url} alt={rel.target_book.title} className="w-8 h-12 object-cover rounded shadow-sm" />
-                                                    ) : (
-                                                        <div className="w-8 h-12 bg-pink-100 rounded flex items-center justify-center text-xs text-pink-300">無</div>
-                                                    )}
-                                                    <div className="flex flex-col">
-                                                        <span className="text-xs text-pink-500 font-medium">{typeLabel}</span>
-                                                        <span className="text-sm font-semibold text-[#2d1c26] hover:text-pink-600 line-clamp-1">{rel.target_book.title}</span>
-                                                    </div>
-                                                </Link>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
                         </div>
 
                         {book.description && (
@@ -281,6 +265,10 @@ export default async function BookDetailPage({ params }: PageProps) {
                         )}
                     </div>
                 </section>
+
+                <BookSeriesSection
+                    seriesBooks={seriesBooks}
+                />
 
                 <BookRatingsSection bookId={book.id} />
             </div>

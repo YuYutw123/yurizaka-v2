@@ -106,16 +106,15 @@ export async function POST(request: Request) {
         }
 
         const payload = await request.json();
-        
+
         // Extract types string array
         const types = Array.isArray(payload.types) ? payload.types : [];
         delete payload.types;
 
-        // Extract book_relations
-        const relations = Array.isArray(payload.book_relations) ? payload.book_relations : [];
-        delete payload.book_relations;
-        delete payload.related_isbns;
-        
+        if (!payload.isbn || payload.isbn.trim() === "") {
+            payload.isbn = null;
+        }
+
         const supabase = getSupabaseAdmin();
         const { data, error } = await supabase
             .from("books")
@@ -127,15 +126,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: error.message }, { status: 500 });
         }
 
-        if (data && types.length > 0) {
-            await syncBookTypes(supabase, data.id, types);
-        }
-        if (data && relations.length > 0) {
-            const { syncBookRelations } = await import('@/lib/typesHelper');
-            await syncBookRelations(supabase, data.id, relations);
-        }
-
         if (data) {
+            await syncBookTypes(supabase, data.id, types);
             await writeAuditLog(user.id, 'CREATE', 'books', data.id, null, data);
         }
 

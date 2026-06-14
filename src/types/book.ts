@@ -25,8 +25,7 @@ export type BookRecord = {
     description?: string | null;
     alt_titles?: string[];
     series_name?: string | null;
-    series_order?: string | null;
-    book_relations?: BookRelation[];
+    series_comment?: string | null;
     created_at?: string;
     updated_at?: string;
 };

@@ -21,6 +21,7 @@ import {
 import { useDebouncedValue } from "@mantine/hooks";
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CategoryRoundedIcon from "@mui/icons-material/CategoryRounded";
@@ -509,6 +510,14 @@ export default function DashboardBookManager() {
                                                             </ActionIcon>
                                                         </Menu.Target>
                                                         <Menu.Dropdown>
+                                                            <Menu.Item
+                                                                leftSection={<VisibilityRoundedIcon fontSize="small" />}
+                                                                component="a"
+                                                                href={`/books/${book.isbn || (book.id ? book.id.split('-')[0] : '')}`}
+                                                                target="_blank"
+                                                            >
+                                                                {dashStr.books.viewBookPage}
+                                                            </Menu.Item>
                                                             <Menu.Item
                                                                 leftSection={<EditRoundedIcon fontSize="small" />}
                                                                 component={Link}

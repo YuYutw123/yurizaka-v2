@@ -7,16 +7,23 @@ export default async function EditBookPage(
 ) {
     const { id } = await params;
     const supabase = getSupabaseAdmin();
-    
+
     const { data: book, error } = await supabase
         .from("books")
-        .select("*")
+        .select(`
+            *,
+            book_types(types(name))
+        `)
         .eq("id", id)
         .is("deleted_at", null)
         .single();
 
     if (error || !book) {
         notFound();
+    }
+
+    if (book.book_types) {
+        book.types = book.book_types.map((bt: any) => bt.types?.name).filter(Boolean);
     }
 
     return <BookForm book={book} />;
