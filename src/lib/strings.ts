@@ -27,6 +27,8 @@
 export const site = {
   name: "百合坂",
   nameRomaji: "YURIZAKA",
+  title: "百合坂 - 臺灣百合作品資訊整合平台",
+  description: "百合坂（Yurizaka） 是致力於整理與推廣臺灣百合作品的非營利網站，成立於 2025 年。最初以 Google Sheet 形式對外公開資料，後逐步建置成目前的網站，期望能提供臺灣出版之正版百合作品更清晰且統一的資訊資源。",
 } as const;
 
 // ────────────────────────────────────────────────
@@ -70,10 +72,18 @@ export const footer = {
 export const auth = {
   login: "登入",
   logout: "登出",
+  githubLogin: "使用 Github 登入",
+  googleLogin: "使用 Google 登入",
   loginWithGoogle: "使用 Google 登入",
-  loginTitle: "登入",
   googleLoginFailed: "Google 登入失敗",
-  logoutFailed: "Logout failed",
+  loginTitle: "登入",
+  loggingIn: "登入中...",
+  loginFailed: "登入失敗",
+  logoutFailed: "登出失敗",
+  adminOnly: "僅限管理員存取",
+  adminOnlyDesc: "您沒有權限訪問此頁面，請使用管理員帳號登入。",
+  backToHome: "返回首頁",
+  loginWelcome: "歡迎登入百合坂，管理您的收藏與設定",
 } as const;
 
 // ────────────────────────────────────────────────
@@ -166,12 +176,20 @@ export const worklist = {
   tableHeaders: {
     cover: "封面",
     title: "書名",
-    edition: "版本",
+    titlePrefix: "書名 / 作者 / 出版社",
+    searchButton: "搜尋",
     author: "作者",
     publisher: "出版社",
     publishDate: "出版日",
+    rating: "分級",
+    edition: "版本",
     bookmark: "收藏",
   },
+
+  // Metadata & UI
+  metaTitle: "作品列表 — 百合坂",
+  metaDesc: "瀏覽百合坂收錄的臺灣百合漫畫、輕小說等作品，支援依類型篩選、搜尋書名或作者，以及排序功能。",
+  loadingPlaceholder: "跑跑跑...",
   // 書籍卡片
   unknownTitle: "未命名作品",
   authorPrefix: (name: string) => `作者：${name}`,
@@ -212,6 +230,9 @@ export const booklist = {
   noCover: "無封面",
   footerBy: "由",
   footerService: "提供書單分享服務",
+  notFound: "書單不存在 — 百合坂",
+  metaTitle: (name: string) => `${name} — 百合坂書單`,
+  metaDesc: (length: number) => `${length} 本精選書籍`,
 } as const;
 
 // ────────────────────────────────────────────────
@@ -225,7 +246,8 @@ export const dashboard = {
   articleCountDesc: "已發布",
   draftCount: "草稿數",
   draftCountDesc: "待審核",
-
+  quickNavTitle: "快速導覽",
+  quickNavDesc: "點擊下方連結快速進入各管理功能",
   sidebar: {
     dashboardTitle: "Dashboard",
     myBookmarks: "我的收藏",
@@ -311,6 +333,24 @@ export const dashboard = {
     noDesc: "無描述",
   },
 
+  systemPage: {
+    title: "系統頁面",
+    desc: "管理「關於我們」、「隱私政策」、「免責聲明」等固定頁面的內容。",
+    about: "關於我們",
+    aboutDesc: "網站介紹、與聯絡方式",
+    privacy: "隱私政策",
+    privacyDesc: "個人資料蒐集與使用說明",
+    terms: "免責聲明",
+    termsDesc: "資訊準確性與責任範圍",
+    statusPublished: "已發佈",
+    statusDraft: "草稿",
+    lastUpdatedPrefix: (date: string) => `最後更新：${date}`,
+    notCreatedWarning: "⚠ 尚未建立（請先執行 SQL 初始化）",
+    editContent: "編輯內容",
+    addArticleWithSlug: (slug: string) => `+ 新增文章（設定 slug: ${slug}）`,
+    preview: "預覽"
+  },
+
   // 系統日誌 (Log Manager)
   logs: {
     pageTitle: "系統日誌",
@@ -332,7 +372,8 @@ export const dashboard = {
     detailsTitle: "日誌詳情",
     beforeData: "變更前 (Before Data)",
     afterData: "變更後 (After Data)",
-    none: "無",
+    diffData: "差異比對 (Diff)",
+    none: "無資料",
     confirmRollback: "確定要還原此操作嗎？這可能會覆寫當前的資料。",
     rollbackSuccess: "還原成功",
     rollbackFailed: "還原失敗",
@@ -389,6 +430,21 @@ export const dashboard = {
     descriptionPlaceholder: "書籍簡介…",
     altTitlesLabel: "別名 (多個請用逗號分隔)",
     altTitlesPlaceholder: "原文名、翻譯名…",
+    seriesName: "系列作名稱",
+    seriesNamePlaceholder: "例如：魔法少女小圓",
+    seriesOrder: "系列順序",
+    seriesOrderPlaceholder: "例如：上、下、Vol. 1",
+    bookRelations: "關聯書籍",
+    addRelation: "新增關聯",
+    relationType: "關聯類型",
+    targetIsbn: "目標 ISBN",
+    relationOptions: {
+      prequel: "前傳",
+      sequel: "後傳",
+      spinoff: "外傳",
+      similar: "相似",
+      other: "其他",
+    },
     sortOptions: {
       dateDesc: "最新出版",
       dateAsc: "最舊出版",
@@ -433,6 +489,19 @@ export const dashboard = {
       comment: "備註",
       edition: "版本",
       type: "類型",
+      order: "順序",
+      listLabel: "列標籤",
+      actions: "操作",
+    },
+    columnsDetailed: {
+      date: "出版日期 (date)",
+      title: "書名 (title)",
+      author: "作者 (author)",
+      publisher: "出版社/平台 (publisher)",
+      status: "狀態 (status)",
+      comment: "備註 (comment)",
+      edition: "版本 (edition)",
+      type: "類型 (type)",
     },
   },
 
@@ -447,6 +516,10 @@ export const dashboard = {
     sortLabel: "排序",
     statusLabel: "狀態",
     addArticle: "新增文章",
+    editArticle: "編輯文章",
+    editingPrefix: (title: string) => `正在編輯：${title}`,
+    newArticleTitle: "新增文章",
+    newArticleDesc: "建立新的 Blog 文章內容。",
     noArticles: "目前找不到符合條件的文章。",
     draft: "草稿",
     viewFront: "查看前台",
@@ -467,6 +540,13 @@ export const dashboard = {
       all: "全部",
       published: "已發佈",
       draft: "草稿",
+    },
+    columns: {
+      title: "標題",
+      category: "分類",
+      status: "狀態",
+      date: "發佈日期",
+      actions: "操作",
     },
   },
 
@@ -526,6 +606,10 @@ export const dashboard = {
     reorderFailed: "排序儲存失敗",
     close: "關閉",
     dragSortLabel: (title: string) => `拖曳排序 ${title}`,
+    editCarousel: "編輯輪播",
+    editingPrefix: (title: string) => `正在編輯：${title}`,
+    newCarouselTitle: "新增輪播",
+    newCarouselDesc: "建立新的 Carousel 圖片。",
     previewLabel: (title: string) => `放大預覽 ${title}`,
   },
 
@@ -583,6 +667,34 @@ export const books = {
   noCover: "無封面",
   descriptionTitle: "作品簡介",
 
+  // 書籍頁面
+  bookNotFound: "書籍不存在 — 百合坂",
+  unknownTitle: "未知書名",
+  unnamedBook: "未命名作品",
+  metaTitle: (title: string) => `${title} — 百合坂`,
+  metaDesc: (title: string, parts: string[]) => parts.length > 0 ? `${title}。${parts.join("　")}。百合坂作品資訊。` : `${title} — 百合坂百合作品資訊平台`,
+  author: "作者",
+  publisher: "出版社",
+  publishDate: "出版日",
+  publishPlace: "出版地",
+  edition: "版本",
+  binding: "裝訂",
+  rating: "分級",
+  seriesName: "系列作",
+  bookRelations: "相關書籍",
+  relationTypes: {
+    prequel: "前傳",
+    sequel: "後傳",
+    spinoff: "外傳",
+    similar: "相似",
+    other: "其他",
+  },
+  relatedLinks: "相關連結",
+  recommendCount: (n: number) => `${n} 人推薦！`,
+  unknownData: "—",
+  siteName: "百合坂",
+  aliasPrefix: "別名",
+
   // 評論區
   ratings: {
     sectionTitle: "讀者評論區",
@@ -631,6 +743,10 @@ export const posts = {
   unlockFailed: "解鎖失敗，請稍後再試。",
   // 更新日期
   updatedAt: (date: string) => `更新於${date}`,
+  // 頁面字串
+  recommendedBooks: "推薦書籍",
+  viewMore: "查看更多",
+  defaultType: "Blog",
 } as const;
 
 // ────────────────────────────────────────────────
@@ -640,6 +756,12 @@ export const systemPage = {
   breadcrumbHome: "首頁",
   breadcrumbLabel: "Breadcrumb",
   updatedAt: (dateStr: string) => `更新於 ${dateStr}`,
+  aboutTitle: "關於我們",
+  aboutDesc: "百合坂（Yurizaka）是致力於整理與推廣臺灣百合作品的非營利網站，成立於 2025 年。",
+  privacyTitle: "隱私政策",
+  privacyDesc: "百合坂網站的隱私政策，說明我們如何蒐集、使用與保護您的個人資料。",
+  termsTitle: "免責聲明",
+  termsDesc: "百合坂網站免責聲明，說明本站提供資訊的性質與使用限制。",
 } as const;
 
 // ────────────────────────────────────────────────
@@ -662,6 +784,21 @@ export const homeFeed = {
   paginationSuffix: "筆",
   newBooksTitle: "近期新作品",
   moreBooks: "看更多作品",
+} as const;
+
+// ────────────────────────────────────────────────
+// 18+ 警告 (Age Verification)
+// ────────────────────────────────────────────────
+export const ageVerification = {
+  title: "成年內容警示",
+  descPrefix: "本網站可能包含限制級內容，僅適合",
+  descHighlight: " 18 歲以上 ",
+  descSuffix: "人士瀏覽。",
+  descSub: "請您務必確認已達到當地法律規定的成年年齡。",
+  confirm: "我已滿 18 歲，確認進入",
+  cancel: "我還未成年，離開",
+  hint: "點擊「確認進入」即代表您同意本網站的相關條款與規定。",
+  cancelAlert: "很抱歉，本網站部分內容可能不適合未成年人觀看。",
 } as const;
 
 // ────────────────────────────────────────────────
@@ -721,6 +858,14 @@ export const explore = {
   booksCount: (n: number) => `書籍 (${n})`,
   articlesCount: (n: number) => `文章 (${n})`,
   eventsCount: (n: number) => `活動 (${n})`,
+  totalResults: (n: number) => `共 ${n} 筆`,
+  unknownBook: "未知作品",
+  authorPrefix: (author: string) => `作者：${author}`,
+  publisherPrefix: (publisher: string) => `出版社：${publisher}`,
+  unknownArticle: "未命名文章",
+  defaultEvent: "活動",
+  unknownEvent: "未命名活動",
+  emptyList: "空書單",
   moreInfo: "查看詳情",
 } as const;
 

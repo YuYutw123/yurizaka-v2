@@ -54,6 +54,11 @@ export async function PUT(
         const types = Array.isArray(payload.types) ? payload.types : [];
         delete payload.types;
         
+        // Extract relations
+        const relations = Array.isArray(payload.book_relations) ? payload.book_relations : [];
+        delete payload.book_relations;
+        delete payload.related_isbns;
+
         // Remove id and timestamps from payload to avoid overriding
         delete payload.id;
         delete payload.created_at;
@@ -81,6 +86,8 @@ export async function PUT(
 
         if (data) {
             await syncBookTypes(supabase, data.id, types);
+            const { syncBookRelations } = await import('@/lib/typesHelper');
+            await syncBookRelations(supabase, data.id, relations);
             await writeAuditLog(user.id, 'UPDATE', 'books', data.id, beforeData, data);
         }
 

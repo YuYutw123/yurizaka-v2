@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { generateSystemPageMetadata, SystemPage } from "@/components/SystemPage";
+import { systemPage } from "@/lib/strings";
 
 export async function generateMetadata(): Promise<Metadata> {
     return generateSystemPageMetadata({
         slug: "terms",
-        title: "免責聲明",
-        description: "百合坂網站免責聲明，說明本站提供資訊的性質與使用限制。",
+        title: systemPage.termsTitle,
+        description: systemPage.termsDesc,
     });
 }
 
 export default function TermsPage() {
-    return <SystemPage slug="terms" fallbackTitle="免責聲明" />;
+    return <SystemPage slug="terms" fallbackTitle={systemPage.termsTitle} />;
 }

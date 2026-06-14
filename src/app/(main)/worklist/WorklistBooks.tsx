@@ -146,7 +146,7 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                 <Center py="xl" className="min-h-[200px]">
                     <div className="flex flex-col items-center gap-2 text-center">
                         <span className="h-10 w-10 animate-spin rounded-full border-4 border-pink-200 border-t-pink-500" />
-                        <p className="text-sm font-semibold text-pink-600">跑跑跑...</p>
+                        <p className="text-sm font-semibold text-pink-600">{wlStr.loadingPlaceholder}</p>
                     </div>
                 </Center>
             );

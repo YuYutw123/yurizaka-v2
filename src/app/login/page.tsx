@@ -79,7 +79,7 @@ export default function LoginPage() {
 
                 <section className="relative w-full max-w-sm rounded-2xl border border-brand-border bg-white/80 backdrop-blur-md p-8 shadow-sm hover:shadow-md transition duration-200">
                     <h1 className="text-center text-2xl font-extrabold text-brand-text tracking-tight">{auth.loginTitle}</h1>
-                    <p className="mt-2 text-center text-xs text-brand-muted">歡迎登入百合坂，管理您的收藏與設定</p>
+                    <p className="mt-2 text-center text-xs text-brand-muted">{auth.loginWelcome}</p>
                     {error && (
                         <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
                             {error}

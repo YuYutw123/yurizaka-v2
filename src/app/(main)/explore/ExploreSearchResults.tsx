@@ -61,7 +61,7 @@ export default function ExploreSearchResults({ books, articles, events, query }:
                 <h2 className="text-base font-bold text-[#2d1c26]">
                     {expStr.searchResultsTitle}：<span className="text-pink-600">「{query}」</span>
                 </h2>
-                <span className="text-xs text-[#a48a99] bg-pink-50 border border-[#f3d5e4] rounded-full px-2.5 py-1">共 {totalResults} 筆</span>
+                <span className="text-xs text-[#a48a99] bg-pink-50 border border-[#f3d5e4] rounded-full px-2.5 py-1">{expStr.totalResults(totalResults)}</span>
             </div>
 
             {/* Mantine Tabs */}
@@ -186,11 +186,11 @@ function BookCard({ book }: { book: SearchBook }) {
             </div>
             <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                 <div>
-                    <h4 className="font-bold text-sm text-brand-text group-hover:text-pink-600 transition truncate">
-                        {book.title || "未知作品"}
+                    <h4 className="text-sm font-semibold text-brand-black line-clamp-1">
+                        {book.title || expStr.unknownBook}
                     </h4>
-                    <p className="text-xs text-brand-muted truncate mt-0.5">作者：{book.author || "—"}</p>
-                    <p className="text-xs text-brand-muted truncate">出版社：{book.publisher || "—"}</p>
+                    <p className="text-xs text-brand-muted truncate mt-0.5">{expStr.authorPrefix(book.author || "—")}</p>
+                    <p className="text-xs text-brand-muted truncate">{expStr.publisherPrefix(book.publisher || "—")}</p>
                 </div>
                 {book.publish_date && (
                     <span className="text-[10px] text-brand-soft">{book.publish_date}</span>
@@ -212,8 +212,8 @@ function ArticleCard({ article }: { article: SearchArticle }) {
                 </div>
             )}
             <div className="flex-1 min-w-0">
-                <h4 className="font-bold text-sm text-brand-text group-hover:text-pink-600 transition truncate">
-                    {article.title || "未命名文章"}
+                <h4 className="font-semibold text-brand-black group-hover:text-pink-600 transition-colors line-clamp-1">
+                    {article.title || expStr.unknownArticle}
                 </h4>
                 {article.description && (
                     <p className="text-xs text-brand-muted line-clamp-1 mt-1 leading-relaxed">{article.description}</p>
@@ -233,8 +233,8 @@ function EventCard({ event }: { event: SearchEvent }) {
     const content = (
         <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1.5">
-                <span className="inline-flex h-5 items-center rounded-full border border-pink-100 bg-pink-50 px-2 py-0.5 text-[10px] font-semibold text-pink-600">
-                    {event.type || "活動"}
+                <span className="text-[10px] font-bold tracking-wider text-pink-600 bg-pink-50 px-2 py-0.5 rounded border border-pink-100">
+                    {event.type || expStr.defaultEvent}
                 </span>
                 {(event.start_time || event.end_time) && (
                     <span className="text-[10px] text-brand-soft">
@@ -243,8 +243,8 @@ function EventCard({ event }: { event: SearchEvent }) {
                     </span>
                 )}
             </div>
-            <h4 className="font-bold text-sm text-brand-text group-hover:text-pink-600 transition">
-                {event.title || "未命名活動"}
+            <h4 className="font-bold text-[#1e1220] group-hover:text-pink-600 transition-colors line-clamp-2">
+                {event.title || expStr.unknownEvent}
             </h4>
             {event.description && (
                 <p className="text-xs text-brand-muted mt-1 leading-relaxed line-clamp-2">{event.description}</p>

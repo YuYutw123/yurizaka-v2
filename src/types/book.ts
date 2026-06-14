@@ -1,3 +1,12 @@
+export type BookRelation = {
+    id?: string;
+    source_book_id?: string;
+    target_book_id?: string;
+    target_isbn?: string; // For form input
+    relation_type: string;
+    target_book?: { id?: string; title: string | null; isbn: string | null; };
+};
+
 export type BookRecord = {
     id?: string;
     isbn: string | null;
@@ -15,6 +24,9 @@ export type BookRecord = {
     status?: string | null;
     description?: string | null;
     alt_titles?: string[];
+    series_name?: string | null;
+    series_order?: string | null;
+    book_relations?: BookRelation[];
     created_at?: string;
     updated_at?: string;
 };

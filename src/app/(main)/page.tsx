@@ -14,9 +14,7 @@ export default async function Page() {
 
     return (
         <main className="flex flex-col min-h-screen">
-            <div className="h-[200px] md:h-[450px] w-full">
-                <Carousel items={carouselItems} />
-            </div>
+            <Carousel items={carouselItems} />
             <HomeShowcase />
         </main>
     );

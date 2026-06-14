@@ -226,7 +226,7 @@ export default function WorklistPage() {
             {/* ── Hero */}
             <PageHero title={wlStr.pageTitle} description={wlStr.pageDesc} />
 
-            <div className="mx-auto max-w-5xl px-4 sm:px-8 py-4">
+            <div className="mx-auto max-w-5xl px-4 sm:px-8 py-4 mb-24">
                 {typesLoading ? (
                     <Center className="rounded-3xl px-6 py-10 text-[#1e1220]">
                         <Loader size="lg" color="rgba(255, 171, 227, 1)" />

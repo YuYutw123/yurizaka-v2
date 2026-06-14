@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { generateSystemPageMetadata, SystemPage } from "@/components/SystemPage";
+import { systemPage } from "@/lib/strings";
 
 export async function generateMetadata(): Promise<Metadata> {
     return generateSystemPageMetadata({
         slug: "privacy",
-        title: "隱私政策",
-        description: "百合坂網站的隱私政策，說明我們如何蒐集、使用與保護您的個人資料。",
+        title: systemPage.privacyTitle,
+        description: systemPage.privacyDesc,
     });
 }
 
 export default function PrivacyPage() {
-    return <SystemPage slug="privacy" fallbackTitle="隱私政策" />;
+    return <SystemPage slug="privacy" fallbackTitle={systemPage.privacyTitle} />;
 }

@@ -34,3 +34,28 @@ export async function syncBookTypes(supabase: SupabaseClient, bookId: string, ty
             .insert(allTypeIds.map(type_id => ({ book_id: bookId, type_id })));
     }
 }
+
+export async function syncBookRelations(supabase: SupabaseClient, source_book_id: string, relations: { target_isbn: string, relation_type: string }[]) {
+    await supabase.from("book_relations").delete().eq("source_book_id", source_book_id);
+    
+    if (!relations || !Array.isArray(relations) || relations.length === 0) return;
+    
+    const isbns = relations.map(r => r.target_isbn).filter(Boolean);
+    const { data: targetBooks } = await supabase.from("books").select("id, isbn").in("isbn", isbns);
+    
+    if (!targetBooks || targetBooks.length === 0) return;
+    
+    const inserts = relations.map(r => {
+        const tb = targetBooks.find(b => b.isbn === r.target_isbn);
+        if (!tb) return null;
+        return {
+            source_book_id,
+            target_book_id: tb.id,
+            relation_type: r.relation_type
+        };
+    }).filter(Boolean);
+    
+    if (inserts.length > 0) {
+        await supabase.from("book_relations").insert(inserts);
+    }
+}

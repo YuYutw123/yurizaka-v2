@@ -35,6 +35,9 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
         image_url: "",
         description: "",
         alt_titles: [],
+        series_name: "",
+        series_order: "",
+        book_relations: [],
     });
 
     useEffect(() => {
@@ -59,6 +62,12 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                 image_url: book.image_url || "",
                 description: book.description || "",
                 alt_titles: book.alt_titles || [],
+                series_name: book.series_name || "",
+                series_order: book.series_order || "",
+                book_relations: book.book_relations?.map(r => ({
+                    target_isbn: r.target_book?.isbn || r.target_isbn || "",
+                    relation_type: r.relation_type || "similar"
+                })) || [],
             });
         }
     }, [book]);
@@ -325,6 +334,73 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                                 handleChange("alt_titles", val ? val.split(",").map(s => s.trim()).filter(Boolean) : []);
                             }}
                         />
+                    </Grid.Col>
+                    <Grid.Col span={{ base: 12, sm: 6 }}>
+                        <TextInput
+                            label={dashStr.books.seriesName}
+                            placeholder={dashStr.books.seriesNamePlaceholder}
+                            value={formData.series_name || ""}
+                            onChange={(e) => handleChange("series_name", e.currentTarget.value)}
+                        />
+                    </Grid.Col>
+                    <Grid.Col span={{ base: 12, sm: 6 }}>
+                        <TextInput
+                            label={dashStr.books.seriesOrder}
+                            placeholder={dashStr.books.seriesOrderPlaceholder}
+                            value={formData.series_order || ""}
+                            onChange={(e) => handleChange("series_order", e.currentTarget.value)}
+                        />
+                    </Grid.Col>
+                    <Grid.Col span={12}>
+                        <div className="border border-pink-100 p-4 rounded-xl space-y-3 bg-pink-50/30">
+                            <div className="flex justify-between items-center">
+                                <label className="text-sm font-medium text-[#2d1c26]">{dashStr.books.bookRelations}</label>
+                                <Button 
+                                    variant="light" size="xs" color="pink" 
+                                    onClick={() => handleChange("book_relations", [...(formData.book_relations || []), { target_isbn: "", relation_type: "similar" }])}
+                                >
+                                    + {dashStr.books.addRelation}
+                                </Button>
+                            </div>
+                            {(formData.book_relations || []).map((rel, index) => (
+                                <div key={index} className="flex gap-2 items-end">
+                                    <TextInput
+                                        className="flex-1"
+                                        label={dashStr.books.targetIsbn}
+                                        value={rel.target_isbn || ""}
+                                        onChange={(e) => {
+                                            const newRels = [...(formData.book_relations || [])];
+                                            newRels[index].target_isbn = e.currentTarget.value;
+                                            handleChange("book_relations", newRels);
+                                        }}
+                                    />
+                                    <Select
+                                        className="w-32"
+                                        label={dashStr.books.relationType}
+                                        value={rel.relation_type}
+                                        onChange={(val) => {
+                                            const newRels = [...(formData.book_relations || [])];
+                                            newRels[index].relation_type = val || "similar";
+                                            handleChange("book_relations", newRels);
+                                        }}
+                                        data={[
+                                            { value: "prequel", label: dashStr.books.relationOptions.prequel },
+                                            { value: "sequel", label: dashStr.books.relationOptions.sequel },
+                                            { value: "spinoff", label: dashStr.books.relationOptions.spinoff },
+                                            { value: "similar", label: dashStr.books.relationOptions.similar },
+                                            { value: "other", label: dashStr.books.relationOptions.other },
+                                        ]}
+                                    />
+                                    <Button color="red" variant="subtle" onClick={() => {
+                                        const newRels = [...(formData.book_relations || [])];
+                                        newRels.splice(index, 1);
+                                        handleChange("book_relations", newRels);
+                                    }}>
+                                        X
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
                     </Grid.Col>
                     <Grid.Col span={12}>
                         <Textarea

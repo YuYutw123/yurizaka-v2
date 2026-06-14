@@ -4,10 +4,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { format } from "date-fns";
-import PaginationControls from "@/components/home/PaginationControls";
+import { Pagination, Table, Badge, Menu, ActionIcon, Text, Group } from "@mantine/core";
 import type { Article } from "@/types/article";
 import type { ArticleSortKey } from "@/lib/repositories/articleRepository";
 import { dashboard as dashStr } from "@/lib/strings";
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
+import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
 
 interface DashboardBlogManagerProps {
     initialArticles: Article[];
@@ -81,31 +86,37 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
 
     return (
         <div className="space-y-8">
-            <div className="mb-12 border-b border-[#f3d5e4] pb-4">
-                <h1 className="text-2xl font-bold text-[#2d1c26]">{dashStr.blog.pageTitle}</h1>
-                <p className="mt-1 text-sm text-[#8c7382]">{dashStr.blog.pageDesc}</p>
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between pb-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-[#2d1c26]">{dashStr.blog.pageTitle}</h1>
+                    <p className="mt-1 text-sm text-[#8c7382]">{dashStr.blog.pageDesc}</p>
+                </div>
+                <Link
+                    href="/dashboard/blog/new"
+                    className="inline-flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 w-fit"
+                >
+                    <AddRoundedIcon fontSize="small" />
+                    <span>{dashStr.blog.addArticle}</span>
+                </Link>
             </div>
 
             <section className="space-y-4">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center md:justify-between">
-                    <div className="flex items-center gap-2 text-sm text-[#6b5462]">
-                        {dashStr.blog.totalCount(total, pageSize)}
-                    </div>
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-                        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
-                            <input
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder={dashStr.blog.searchPlaceholder}
-                                className="rounded-lg border border-[#f3d5e4] px-3 h-[38px] text-sm"
-                            />
-                            <button
-                                type="submit"
-                                className="rounded-lg bg-pink-500 px-3 h-[38px] text-sm font-semibold text-white cursor-pointer hover:bg-pink-600 flex items-center justify-center"
-                            >
-                                {dashStr.blog.search}
-                            </button>
-                        </form>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+                        <input
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            placeholder={dashStr.blog.searchPlaceholder}
+                            className="rounded-lg border border-[#f3d5e4] px-3 h-[38px] text-sm"
+                        />
+                        <button
+                            type="submit"
+                            className="rounded-lg bg-pink-600 px-4 h-[38px] text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 flex items-center justify-center cursor-pointer"
+                        >
+                            {dashStr.blog.search}
+                        </button>
+                    </form>
+                    <div className="flex items-center gap-3">
                         <label className="flex items-center gap-2 text-sm text-[#6b5462]">
                             {dashStr.blog.sortLabel}
                             <select
@@ -134,71 +145,118 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                                 ))}
                             </select>
                         </label>
-                        <Link
-                            href="/dashboard/blog/new"
-                            className="rounded-lg bg-pink-900 px-4 h-[38px] text-sm font-medium text-white flex items-center justify-center"
-                        >
-                            {dashStr.blog.addArticle}
-                        </Link>
                     </div>
                 </div>
 
                 {initialArticles.length === 0 ? (
                     <p className="text-sm text-[#6b5462]">{dashStr.blog.noArticles}</p>
                 ) : (
-                    <div className="space-y-4">
-                        {initialArticles.map((post) => (
-                            <article key={post.id} className="rounded-xl border border-[#f3d5e4] px-4 py-3 text-sm text-[#6b5462]">
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <p className="font-semibold text-[#2d1c26]">{post.title}</p>
-                                    {post.category && (
-                                        <span className="rounded-full bg-pink-50 border border-pink-100 px-2 py-0.5 text-xs text-pink-700 font-semibold">
-                                            {post.category}
-                                        </span>
-                                    )}
-                                    {post.status === "draft" && (
-                                        <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">
-                                            {dashStr.blog.draft}
-                                        </span>
-                                    )}
-                                    {post.readTime && <span className="text-xs text-[#8c7382]">{post.readTime}</span>}
-                                    <span className="text-xs text-[#8c7382]">
-                                        {format(new Date(post.date), "yyyy-MM-dd")}
-                                    </span>
-                                </div>
-                                <p className="mt-2 text-[#6b5462] line-clamp-2">{post.description}</p>
-                                <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#6b5462]">
-                                    <Link href={`/posts/${post.slug}`} className="hover:text-pink-600 transition">
-                                        {dashStr.blog.viewFront}
-                                    </Link>
-                                    <Link href={`/dashboard/blog/${post.id}`} className="hover:text-pink-600 transition">
-                                        {dashStr.blog.edit}
-                                    </Link>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleDelete(post.id, post.title)}
-                                        disabled={deletingId === post.id}
-                                        className="hover:text-rose-600 transition disabled:opacity-50 cursor-pointer"
-                                    >
-                                        {deletingId === post.id ? dashStr.blog.deleting : dashStr.blog.delete}
-                                    </button>
-                                    <span>Tags: {post.tags.join(", ") || dashStr.blog.tagsEmpty}</span>
-                                </div>
-                            </article>
-                        ))}
+                    <div className="rounded-2xl border border-pink-100 bg-white p-4 sm:p-6 shadow-sm">
+                        <div className="relative overflow-x-auto">
+                            <Table verticalSpacing="sm" highlightOnHover style={{ minWidth: 800 }}>
+                                <Table.Thead>
+                                    <Table.Tr>
+                                        <Table.Th>{dashStr.blog.columns.title}</Table.Th>
+                                        <Table.Th>{dashStr.blog.columns.category}</Table.Th>
+                                        <Table.Th>{dashStr.blog.columns.status}</Table.Th>
+                                        <Table.Th>{dashStr.blog.columns.date}</Table.Th>
+                                        <Table.Th className="w-32">{dashStr.blog.columns.actions}</Table.Th>
+                                    </Table.Tr>
+                                </Table.Thead>
+                                <Table.Tbody>
+                                    {initialArticles.map((post) => (
+                                        <Table.Tr key={post.id}>
+                                            <Table.Td>
+                                                <div className="flex flex-col">
+                                                    <Text size="sm" fw={600} c="#2d1c26" lineClamp={1} className="max-w-[200px] md:max-w-[400px]">
+                                                        {post.title}
+                                                    </Text>
+                                                    {post.description && (
+                                                        <Text size="xs" c="#a48a99" lineClamp={1} className="max-w-[200px] md:max-w-[400px]">
+                                                            {post.description}
+                                                        </Text>
+                                                    )}
+                                                </div>
+                                            </Table.Td>
+                                            <Table.Td>
+                                                {post.category ? (
+                                                    <Badge variant="outline" color="pink" size="sm">
+                                                        {post.category}
+                                                    </Badge>
+                                                ) : (
+                                                    <Text size="sm" c="#a48a99">—</Text>
+                                                )}
+                                            </Table.Td>
+                                            <Table.Td>
+                                                {post.status === "draft" ? (
+                                                    <Badge variant="light" color="yellow" size="sm">
+                                                        {dashStr.blog.draft}
+                                                    </Badge>
+                                                ) : (
+                                                    <Badge variant="light" color="green" size="sm">
+                                                        {dashStr.blog.statusOptions.published}
+                                                    </Badge>
+                                                )}
+                                            </Table.Td>
+                                            <Table.Td>
+                                                <Text size="sm" c="#6b5462">
+                                                    {format(new Date(post.date), "yyyy-MM-dd")}
+                                                </Text>
+                                            </Table.Td>
+                                            <Table.Td>
+                                                <Menu position="bottom-end" withArrow>
+                                                    <Menu.Target>
+                                                        <ActionIcon variant="subtle" color="gray" radius="md">
+                                                            <MoreVertRoundedIcon fontSize="small" />
+                                                        </ActionIcon>
+                                                    </Menu.Target>
+                                                    <Menu.Dropdown>
+                                                        <Menu.Item
+                                                            leftSection={<VisibilityRoundedIcon fontSize="small" />}
+                                                            component={Link}
+                                                            href={`/posts/${post.slug}`}
+                                                        >
+                                                            {dashStr.blog.viewFront}
+                                                        </Menu.Item>
+                                                        <Menu.Item
+                                                            leftSection={<EditRoundedIcon fontSize="small" />}
+                                                            component={Link}
+                                                            href={`/dashboard/blog/${post.id}`}
+                                                        >
+                                                            {dashStr.blog.edit}
+                                                        </Menu.Item>
+                                                        <Menu.Item
+                                                            color="red"
+                                                            leftSection={<DeleteRoundedIcon fontSize="small" />}
+                                                            onClick={() => handleDelete(post.id, post.title)}
+                                                            disabled={deletingId === post.id}
+                                                        >
+                                                            {deletingId === post.id ? dashStr.blog.deleting : dashStr.blog.delete}
+                                                        </Menu.Item>
+                                                    </Menu.Dropdown>
+                                                </Menu>
+                                            </Table.Td>
+                                        </Table.Tr>
+                                    ))}
+                                </Table.Tbody>
+                            </Table>
+                        </div>
                     </div>
                 )}
 
-                <PaginationControls
-                    basePath="/dashboard/blog"
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    queryParams={{
-                        search: search || undefined,
-                        sort,
-                        status: statusFilter !== "all" ? statusFilter : undefined,
-                    }}
-                />
+                {totalPages > 1 && (
+                    <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-pink-50 pt-4 sm:flex-row">
+                        <div className="text-sm text-[#a48a99]">
+                            {dashStr.blog.totalCount(total, pageSize)}
+                        </div>
+                        <Pagination
+                            total={totalPages}
+                            value={currentPage}
+                            onChange={(p: number) => updateQuery({ page: p.toString() })}
+                            color="pink"
+                        />
+                    </div>
+                )}
             </section>
         </div>
     );

@@ -110,6 +110,11 @@ export async function POST(request: Request) {
         // Extract types string array
         const types = Array.isArray(payload.types) ? payload.types : [];
         delete payload.types;
+
+        // Extract book_relations
+        const relations = Array.isArray(payload.book_relations) ? payload.book_relations : [];
+        delete payload.book_relations;
+        delete payload.related_isbns;
         
         const supabase = getSupabaseAdmin();
         const { data, error } = await supabase
@@ -124,6 +129,10 @@ export async function POST(request: Request) {
 
         if (data && types.length > 0) {
             await syncBookTypes(supabase, data.id, types);
+        }
+        if (data && relations.length > 0) {
+            const { syncBookRelations } = await import('@/lib/typesHelper');
+            await syncBookRelations(supabase, data.id, relations);
         }
 
         if (data) {

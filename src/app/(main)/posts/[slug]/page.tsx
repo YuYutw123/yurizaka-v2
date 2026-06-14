@@ -14,6 +14,7 @@ import Hero from "@/components/Hero";
 import RouteLoadingOverlay from "@/components/utils/RouteLoadingOverlay";
 import RouteLoadingViewport from "@/components/utils/RouteLoadingViewport";
 import Comments from "@/components/posts/Comment";
+import { site, posts, systemPage } from "@/lib/strings";
 
 type PostPageProps = { params: Promise<{ slug: string }> };
 
@@ -32,17 +33,17 @@ export async function generateMetadata({ params }: PostPageProps) {
         .replace(/\n+/g, " ")
         .trim()
         .slice(0, 150);
-    const description = rawDesc || `${article.title} — 百合坂`;
+        const description = rawDesc || `${article.title} — ${site.name}`;
 
     return {
-        title: `${article.title} — 百合坂`,
+        title: `${article.title} — ${site.name}`,
         description,
         openGraph: {
             title: article.title,
             description,
             type: "article",
             publishedTime: article.date,
-            siteName: "百合坂",
+            siteName: site.name,
             ...(article.thumbnail ? { images: [{ url: article.thumbnail, alt: article.title }] } : {}),
         },
         twitter: {
@@ -84,18 +85,15 @@ export default async function PostPage({ params }: PostPageProps) {
                   const candidates = meta.filter((item) => item.id !== article.id && !item.password);
 
                   const normalize = (value: string) => value.trim().toLowerCase();
-                  const currentTags = new Set(article.tags.map(normalize));
                   const currentCategory = article.categoryId?.trim() ? normalize(article.categoryId) : null;
 
                   const scored = candidates
                       .map((item) => {
-                          const tags = (item.tags ?? []).map(normalize);
-                          const shared = tags.reduce((count, t) => (currentTags.has(t) ? count + 1 : count), 0);
                           const categoryMatch =
                               currentCategory && item.categoryId?.trim()
                                   ? normalize(item.categoryId) === currentCategory
                                   : false;
-                          const score = shared * 2 + (categoryMatch ? 3 : 0);
+                          const score = categoryMatch ? 3 : 0;
                           return { item, score };
                       })
                       .filter(({ score }) => score > 0)
@@ -145,7 +143,7 @@ export default async function PostPage({ params }: PostPageProps) {
                                                 <ol className="flex flex-wrap items-center gap-2">
                                                     <li>
                                                         <Link href="/" className="text-pink-600 hover:text-pink-700">
-                                                            首頁
+                                                            {systemPage.breadcrumbHome}
                                                         </Link>
                                                     </li>
                                                     <li className="text-[#b86a94]">/</li>
@@ -157,23 +155,11 @@ export default async function PostPage({ params }: PostPageProps) {
                                             <div className="flex min-h-8 items-center">
                                                 <h1 className="text-3xl font-semibold text-gray-900 pb-1">{article.title}</h1>
                                             </div>
-                                            <p className="text-xs uppercase text-gray-500">{article.type ?? "Blog"}</p>
+                                            <p className="text-xs uppercase text-gray-500">{article.type ?? posts.defaultType}</p>
                                             <div className="flex text-gray-500">
                                                 <span>{formattedDate}</span>
                                             </div>
-                                            {article.tags.length > 0 && (
-                                                <div className="flex flex-wrap gap-2 text-xs text-[#db2777]">
-                                                    {article.tags.map((tag) => (
-                                                        <Link
-                                                            key={tag}
-                                                            href={`/?${new URLSearchParams({ tag }).toString()}`}
-                                                            className="rounded-full bg-[#fdf2f8] px-3 py-1 transition hover:bg-[#fce7f3]"
-                                                        >
-                                                            #{tag}
-                                                        </Link>
-                                                    ))}
-                                                </div>
-                                            )}
+
                                         </header>
                                         {article.password && !unlocked ? (
                                             <PasswordForm slug={article.slug} />
@@ -202,9 +188,9 @@ export default async function PostPage({ params }: PostPageProps) {
                                                 <div className="hidden lg:block mt-5">
                                                     <div className="rounded-lg border border-[#f3d5e4] bg-white p-4 shadow-sm">
                                                         <div className="flex items-center justify-between mb-3">
-                                                            <h3 className="text-base font-semibold text-[#1e1220]">推薦書籍</h3>
+                                                            <h3 className="text-base font-semibold text-[#1e1220]">{posts.recommendedBooks}</h3>
                                                             <Link href="/worklist" className="text-pink-600 font-semibold text-xs">
-                                                                查看更多
+                                                                {posts.viewMore}
                                                             </Link>
                                                         </div>
                                                         <div className="flex flex-col gap-3">

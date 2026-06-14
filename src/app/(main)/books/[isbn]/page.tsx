@@ -5,8 +5,6 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import BookRatingsSection from "@/components/books/BookRatingsSection";
 import BookmarkButton from "@/components/books/BookmarkButton";
 import { books as booksStr, systemPage as spStr, nav as navStr } from "@/lib/strings";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 
 import { formatDate } from "@/lib/utils";
 
@@ -30,6 +28,12 @@ type BookRow = {
     rating_avg: number | null;
     rating_count: number | null;
     description: string | null;
+    series_name: string | null;
+    series_order: string | null;
+    book_relations: {
+        relation_type: string;
+        target_book: { id: string; title: string; isbn: string; image_url: string; };
+    }[];
 };
 
 type PageProps = {
@@ -42,7 +46,7 @@ async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
 
     let query = supabase
         .from("books")
-        .select("id, title, alt_titles, author, publisher, publish_date, publish_place, language, edition, binding, rating, isbn, image_url, status, book_types(types(id, name)), related_links, rating_avg, rating_count, description")
+        .select("id, title, alt_titles, author, publisher, publish_date, publish_place, language, edition, binding, rating, isbn, image_url, status, book_types(types(id, name)), related_links, rating_avg, rating_count, description, series_name, series_order, book_relations!source_book_id(relation_type, target_book:books!target_book_id(id, title, isbn, image_url))")
         .is("deleted_at", null);
 
     if (isToken) {
@@ -64,29 +68,29 @@ async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { isbn } = await params;
     const book = await fetchBook(isbn);
-    if (!book) return { title: "書籍不存在 — 百合坂" };
+    if (!book) return { title: booksStr.bookNotFound };
 
-    const title = book.title ?? "未知書名";
+    const title = book.title ?? booksStr.unknownTitle;
     const parts = [
-        book.author && `作者：${book.author}`,
-        book.publisher && `出版社：${book.publisher}`,
+        book.author && `${booksStr.author}：${book.author}`,
+        book.publisher && `${booksStr.publisher}：${book.publisher}`,
         book.edition && book.edition,
     ].filter(Boolean);
     const description = book.description
         ? (book.description.length > 150 ? `${book.description.slice(0, 150)}...` : book.description)
         : (parts.length
-            ? `${title}。${parts.join("　")}。百合坂作品資訊。`
-            : `${title} — 百合坂百合作品資訊平台`);
+            ? booksStr.metaDesc(title, parts as string[])
+            : booksStr.metaDesc(title, parts as string[]));
 
     return {
-        title: `${title} — 百合坂`,
+        title: booksStr.metaTitle(title),
         description,
         openGraph: {
             title,
             description,
             type: "book",
             ...(book.image_url ? { images: [{ url: book.image_url, width: 400, alt: title }] } : {}),
-            siteName: "百合坂",
+            siteName: booksStr.siteName,
         },
         twitter: {
             card: "summary",
@@ -149,7 +153,7 @@ export default async function BookDetailPage({ params }: PageProps) {
                             </li>
                             <li className="text-[#b86a94]">/</li>
                             <li className="truncate text-[#1e1220]">
-                                {book.title ?? "未命名作品"}
+                                {book.title ?? booksStr.unnamedBook}
                             </li>
                         </ol>
                     </nav>
@@ -188,17 +192,17 @@ export default async function BookDetailPage({ params }: PageProps) {
                         <div className="flex items-start justify-between gap-4">
                             <div>
                                 <h1 className="text-2xl font-semibold text-[#1e1220]">
-                                    {book.title ?? "未命名作品"}
+                                    {book.title ?? booksStr.unnamedBook}
                                 </h1>
                                 {book.alt_titles && book.alt_titles.length > 0 && (
                                     <p className="mt-1 text-sm text-[#6b5462]">
-                                        別名：{book.alt_titles.join(" / ")}
+                                        {booksStr.aliasPrefix}：{book.alt_titles.join(" / ")}
                                     </p>
                                 )}
                                 {/* 推薦率與評價數 */}
                                 <div className="mt-2.5 flex items-center gap-2 text-sm text-[#6b5462]">
                                     {book.rating_count && book.rating_count > 0 ? (
-                                        <span>{book.rating_count} 人推薦！</span>
+                                        <span>{booksStr.recommendCount(book.rating_count)}</span>
                                     ) : (
                                         <span></span>
                                     )}
@@ -210,14 +214,39 @@ export default async function BookDetailPage({ params }: PageProps) {
                         </div>
 
                         <div className="grid gap-3 text-sm text-[#6b5462] sm:grid-cols-2">
-                            <div>作者：{book.author ?? "—"}</div>
-                            <div>出版社：{book.publisher ?? "—"}</div>
-                            <div>出版日：{book.publish_date ? formatDate(book.publish_date) : "—"}</div>
-                            <div>出版地：{book.publish_place ?? "—"}</div>
-                            <div>版本：{book.edition ?? "—"}</div>
-                            <div>裝訂：{book.binding ?? "—"}</div>
-                            <div>分級：{book.rating ?? "—"}</div>
+                            <div>{booksStr.author}：{book.author ?? booksStr.unknownData}</div>
+                            <div>{booksStr.publisher}：{book.publisher ?? booksStr.unknownData}</div>
+                            <div>{booksStr.publishDate}：{book.publish_date ? formatDate(book.publish_date) : booksStr.unknownData}</div>
+                            {book.publish_place && <div>{booksStr.publishPlace}：{book.publish_place}</div>}
+                            {book.edition && <div>{booksStr.edition}：{book.edition}</div>}
+                            {book.binding && <div>{booksStr.binding}：{book.binding}</div>}
+                            {book.rating && <div>{booksStr.rating}：{book.rating}</div>}
+                            {book.series_name && <div>{booksStr.seriesName}：{book.series_name} {book.series_order && `(${book.series_order})`}</div>}
                             <div>ISBN：{book.isbn && book.isbn.length >= 10 ? book.isbn : "—"}</div>
+                            {book.book_relations && book.book_relations.length > 0 && (
+                                <div className="sm:col-span-2 pt-2 border-t border-pink-50">
+                                    <div className="font-medium text-[#2d1c26] mb-2">{booksStr.bookRelations}：</div>
+                                    <div className="flex flex-col gap-2">
+                                        {book.book_relations.map((rel, idx) => {
+                                            if (!rel.target_book) return null;
+                                            const typeLabel = booksStr.relationTypes[rel.relation_type as keyof typeof booksStr.relationTypes] || rel.relation_type;
+                                            return (
+                                                <Link href={`/books/${rel.target_book.isbn}`} key={idx} className="flex items-center gap-3 p-2 rounded-lg hover:bg-pink-50 transition border border-transparent hover:border-pink-100">
+                                                    {rel.target_book.image_url ? (
+                                                        <img src={rel.target_book.image_url} alt={rel.target_book.title} className="w-8 h-12 object-cover rounded shadow-sm" />
+                                                    ) : (
+                                                        <div className="w-8 h-12 bg-pink-100 rounded flex items-center justify-center text-xs text-pink-300">無</div>
+                                                    )}
+                                                    <div className="flex flex-col">
+                                                        <span className="text-xs text-pink-500 font-medium">{typeLabel}</span>
+                                                        <span className="text-sm font-semibold text-[#2d1c26] hover:text-pink-600 line-clamp-1">{rel.target_book.title}</span>
+                                                    </div>
+                                                </Link>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {book.description && (
@@ -233,7 +262,7 @@ export default async function BookDetailPage({ params }: PageProps) {
 
                         {book.related_links && book.related_links.length > 0 && (
                             <div>
-                                <p className="text-sm font-semibold text-[#1e1220]">相關連結</p>
+                                <p className="text-sm font-semibold text-[#1e1220]">{booksStr.relatedLinks}</p>
                                 <ul className="mt-2 space-y-1 text-sm">
                                     {book.related_links.map((link) => (
                                         <li key={link}>

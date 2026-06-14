@@ -2,14 +2,15 @@ import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
+import { dashboard as dashStr } from "@/lib/strings";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const SYSTEM_SLUGS = [
-    { slug: "about", label: "關於我們", path: "/about", desc: "網站介紹、與聯絡方式" },
-    { slug: "privacy", label: "隱私政策", path: "/privacy", desc: "個人資料蒐集與使用說明" },
-    { slug: "terms", label: "免責聲明", path: "/terms", desc: "資訊準確性與責任範圍" },
+    { slug: "about", label: dashStr.systemPage.about, path: "/about", desc: dashStr.systemPage.aboutDesc },
+    { slug: "privacy", label: dashStr.systemPage.privacy, path: "/privacy", desc: dashStr.systemPage.privacyDesc },
+    { slug: "terms", label: dashStr.systemPage.terms, path: "/terms", desc: dashStr.systemPage.termsDesc },
 ];
 
 async function fetchSystemArticles() {
@@ -29,11 +30,13 @@ export default async function DashboardSystemPage() {
 
     return (
         <div className="space-y-6">
-            <div className="mb-6 border-b border-[#f3d5e4] pb-4">
-                <h1 className="text-2xl font-bold text-[#2d1c26]">系統頁面</h1>
-                <p className="mt-1 text-sm text-[#8c7382]">
-                    管理「關於我們」、「隱私政策」、「免責聲明」等固定頁面的內容。
-                </p>
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between pb-4 border-b border-[#f3d5e4]">
+                <div>
+                    <h1 className="text-2xl font-bold text-[#2d1c26]">{dashStr.systemPage.title}</h1>
+                    <p className="mt-1 text-sm text-[#8c7382]">
+                        {dashStr.systemPage.desc}
+                    </p>
+                </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
@@ -56,18 +59,20 @@ export default async function DashboardSystemPage() {
                                             : "bg-amber-100 text-amber-700"
                                             }`}
                                     >
-                                        {article.status === "published" ? "已發佈" : "草稿"}
+                                        {article.status === "published" ? dashStr.systemPage.statusPublished : dashStr.systemPage.statusDraft}
                                     </span>
                                 )}
                             </div>
 
-                            {article ? (
-                                <p className="text-xs text-[#a48a99]">
-                                    最後更新：{new Date(article.updated_at ?? article.created_at ?? "").toLocaleDateString("zh-TW")}
-                                </p>
-                            ) : (
-                                <p className="text-xs text-red-400">⚠ 尚未建立（請先執行 SQL 初始化）</p>
-                            )}
+                            <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="text-xs text-[#8c7382]">
+                                    {article ? (
+                                        dashStr.systemPage.lastUpdatedPrefix(new Date(article.updated_at ?? article.created_at ?? "").toLocaleDateString("zh-TW"))
+                                    ) : (
+                                        <p className="text-xs text-red-400">{dashStr.systemPage.notCreatedWarning}</p>
+                                    )}
+                                </div>
+                            </div>
 
                             <div className="flex gap-2 mt-auto pt-2 border-t border-pink-100/50">
                                 {article ? (
@@ -76,14 +81,14 @@ export default async function DashboardSystemPage() {
                                         className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-pink-500 px-3 py-2 text-xs font-semibold text-white hover:bg-pink-600 transition"
                                     >
                                         <EditRoundedIcon style={{ fontSize: 14 }} />
-                                        編輯內容
+                                        {dashStr.systemPage.editContent}
                                     </Link>
                                 ) : (
                                     <Link
-                                        href={`/dashboard/blog/new?redirect=/dashboard/system`}
-                                        className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-[#f3d5e4] px-3 py-2 text-xs text-[#6b5462] hover:bg-pink-50 transition"
+                                        href={`/dashboard/blog/new?type=system&slug=${item.slug}`}
+                                        className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-pink-50 px-4 py-2 text-xs font-semibold text-pink-600 hover:bg-pink-100 transition"
                                     >
-                                        + 新增文章（設定 slug: {item.slug}）
+                                        {dashStr.systemPage.addArticleWithSlug(item.slug)}
                                     </Link>
                                 )}
                                 <Link
@@ -92,21 +97,12 @@ export default async function DashboardSystemPage() {
                                     className="flex items-center justify-center gap-1 rounded-lg border border-[#f3d5e4] px-3 py-2 text-xs text-[#6b5462] hover:bg-pink-50 transition"
                                 >
                                     <OpenInNewRoundedIcon style={{ fontSize: 14 }} />
-                                    預覽
+                                    {dashStr.systemPage.preview}
                                 </Link>
                             </div>
                         </div>
                     );
                 })}
-            </div>
-
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                <strong>提示：</strong>
-                系統頁面透過文章的 <code className="bg-amber-100 px-1 rounded text-xs">slug</code> 欄位識別（
-                <code className="bg-amber-100 px-1 rounded text-xs">about</code>、
-                <code className="bg-amber-100 px-1 rounded text-xs">privacy</code>、
-                <code className="bg-amber-100 px-1 rounded text-xs">terms</code>）。
-                修改 slug 將導致頁面無法正常顯示。
             </div>
         </div>
     );

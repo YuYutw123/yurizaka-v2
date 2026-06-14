@@ -11,6 +11,7 @@ import LockIcon from "@mui/icons-material/Lock";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CheckIcon from "@mui/icons-material/Check";
 import AddIcon from "@mui/icons-material/Add";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import { bookmarks as bmStr } from "@/lib/strings";
 import "@/styles/globals.css";
 
@@ -67,6 +68,11 @@ export default function BookmarksPage() {
     const [editingDescId, setEditingDescId] = useState<string | null>(null);
     const [descValue, setDescValue] = useState("");
     const [savingDesc, setSavingDesc] = useState(false);
+
+    // 書單標題編輯
+    const [editingNameId, setEditingNameId] = useState<string | null>(null);
+    const [nameValue, setNameValue] = useState("");
+    const [savingName, setSavingName] = useState(false);
 
     const fetchAll = async () => {
         setLoading(true);
@@ -194,6 +200,27 @@ export default function BookmarksPage() {
             }
         } finally {
             setSavingDesc(false);
+        }
+    };
+
+    // ── 儲存書單名稱
+    const handleSaveName = async (listId: string) => {
+        if (!nameValue.trim()) return;
+        setSavingName(true);
+        try {
+            const res = await fetch(`/api/book-lists/${listId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: nameValue }),
+            });
+            if (res.ok) {
+                setLists((prev) =>
+                    prev.map((l) => (l.id === listId ? { ...l, name: nameValue } : l))
+                );
+                setEditingNameId(null);
+            }
+        } finally {
+            setSavingName(false);
         }
     };
 
@@ -474,7 +501,36 @@ export default function BookmarksPage() {
                             <div className="mb-6 rounded-2xl border border-[#f3d5e4] bg-white p-5 shadow-sm">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-pink-50">
                                     <div className="flex items-center gap-3">
-                                        <h2 className="text-xl font-bold text-[#2d1c26]">{activeList.name}</h2>
+                                        {editingNameId === activeList.id ? (
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    autoFocus
+                                                    value={nameValue}
+                                                    onChange={(e) => setNameValue(e.target.value)}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter") handleSaveName(activeList.id);
+                                                        if (e.key === "Escape") setEditingNameId(null);
+                                                    }}
+                                                    className="rounded-lg border border-[#f3d5e4] px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-pink-300 w-48"
+                                                />
+                                                <button onClick={() => handleSaveName(activeList.id)} disabled={savingName} className="text-xs font-semibold text-pink-600 hover:text-pink-700">
+                                                    {savingName ? "儲存中..." : "儲存"}
+                                                </button>
+                                                <button onClick={() => setEditingNameId(null)} className="text-xs text-[#a48a99] hover:text-[#6b5462]">
+                                                    取消
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <div className="group flex items-center gap-2">
+                                                <h2 className="text-xl font-bold text-[#2d1c26]">{activeList.name}</h2>
+                                                <button 
+                                                    onClick={() => { setEditingNameId(activeList.id); setNameValue(activeList.name); }}
+                                                    className="opacity-0 group-hover:opacity-100 p-1 text-[#a48a99] hover:text-pink-600 transition"
+                                                >
+                                                    <EditRoundedIcon style={{ fontSize: 16 }} />
+                                                </button>
+                                            </div>
+                                        )}
                                         {activeList.is_public ? (
                                             <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700 border border-green-100">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-green-500" />

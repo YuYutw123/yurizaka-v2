@@ -51,14 +51,14 @@ import { CSS } from "@dnd-kit/utilities";
 import { IconGripVertical } from "@tabler/icons-react";
 
 const AVAILABLE_COLUMNS = [
-    { value: "date", label: `出版日期 (date)`, defaultLabel: dashStr.books.columns.date },
-    { value: "title", label: `書名 (title)`, defaultLabel: dashStr.books.columns.title },
-    { value: "author", label: `作者 (author)`, defaultLabel: dashStr.books.columns.author },
-    { value: "publisher", label: `出版社/平台 (publisher)`, defaultLabel: dashStr.books.columns.publisher },
-    { value: "status", label: `狀態 (status)`, defaultLabel: dashStr.books.columns.status },
-    { value: "comment", label: `備註 (comment)`, defaultLabel: dashStr.books.columns.comment },
-    { value: "edition", label: `版本 (edition)`, defaultLabel: dashStr.books.columns.edition },
-    { value: "type", label: `類型 (type)`, defaultLabel: dashStr.books.columns.type },
+    { value: "date", label: dashStr.books.columnsDetailed.date, defaultLabel: dashStr.books.columns.date },
+    { value: "title", label: dashStr.books.columnsDetailed.title, defaultLabel: dashStr.books.columns.title },
+    { value: "author", label: dashStr.books.columnsDetailed.author, defaultLabel: dashStr.books.columns.author },
+    { value: "publisher", label: dashStr.books.columnsDetailed.publisher, defaultLabel: dashStr.books.columns.publisher },
+    { value: "status", label: dashStr.books.columnsDetailed.status, defaultLabel: dashStr.books.columns.status },
+    { value: "comment", label: dashStr.books.columnsDetailed.comment, defaultLabel: dashStr.books.columns.comment },
+    { value: "edition", label: dashStr.books.columnsDetailed.edition, defaultLabel: dashStr.books.columns.edition },
+    { value: "type", label: dashStr.books.columnsDetailed.type, defaultLabel: dashStr.books.columns.type },
 ];
 
 type TypeItem = {
@@ -542,6 +542,7 @@ export default function DashboardBookManager() {
                                     total={totalPages}
                                     value={page}
                                     onChange={(p: number) => updateQueryParams({ page: p })}
+                                    color="pink"
                                 />
                             </div>
                         )}
@@ -691,10 +692,10 @@ export default function DashboardBookManager() {
                                         <Table.Thead>
                                             <Table.Tr>
                                                 <Table.Th style={{ width: 40 }} />
-                                                <Table.Th>標題</Table.Th>
-                                                <Table.Th style={{ width: 80 }}>順序</Table.Th>
-                                                <Table.Th>列標籤</Table.Th>
-                                                <Table.Th style={{ width: 100 }}>操作</Table.Th>
+                                                <Table.Th>{dashStr.books.columns.title}</Table.Th>
+                                                <Table.Th style={{ width: 80 }}>{dashStr.books.columns.order}</Table.Th>
+                                                <Table.Th>{dashStr.books.columns.listLabel}</Table.Th>
+                                                <Table.Th style={{ width: 100 }}>{dashStr.books.columns.actions}</Table.Th>
                                             </Table.Tr>
                                         </Table.Thead>
                                         <Table.Tbody>

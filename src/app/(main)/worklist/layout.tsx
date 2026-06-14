@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
+import { worklist as wlStr } from "@/lib/strings";
+
 export const metadata: Metadata = {
-    title: "作品列表 — 百合坂",
-    description: "瀏覽百合坂收錄的臺灣百合漫畫、輕小說等作品，支援依類型篩選、搜尋書名或作者，以及排序功能。",
+    title: wlStr.metaTitle,
+    description: wlStr.metaDesc,
     openGraph: {
-        title: "作品列表 — 百合坂",
-        description: "瀏覽百合坂收錄的臺灣百合漫畫、輕小說等作品，支援依類型篩選、搜尋書名或作者，以及排序功能。",
+        title: wlStr.metaTitle,
+        description: wlStr.metaDesc,
         type: "website",
     },
     alternates: {

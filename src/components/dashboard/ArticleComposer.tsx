@@ -154,13 +154,8 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
         setError("");
 
         const formData = new FormData(event.currentTarget);
-        const tags = (formData.get("tags") as string)
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter(Boolean);
+
         const rawSlug = (formData.get("slug") as string) ?? "";
-        const rawPassword = (formData.get("password") as string) ?? "";
-        const normalizedPassword = rawPassword.trim().length > 0 ? rawPassword : null;
         const rawType = (formData.get("type") as string) ?? "";
         const normalizedType = rawType.trim().length > 0 ? rawType.trim() : null;
 
@@ -190,10 +185,8 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                 readTime: formData.get("readTime"),
                 categoryId,
                 type: normalizedType,
-                tags,
                 slug: rawSlug || undefined,
                 status: (formData.get("status") as string) ?? "draft",
-                password: normalizedPassword,
             }),
         });
 
@@ -264,10 +257,7 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                             className="rounded-lg border border-[#f3d5e4] px-3 py-2"
                         />
                     </label>
-                    <label className="flex flex-col gap-1 text-[#6b5462] md:col-span-2">
-                        {dashStr.composer.tags}
-                        <input name="tags" defaultValue={article?.tags.join(", ")} className="rounded-lg border border-[#f3d5e4] px-3 py-2" />
-                    </label>
+
                     <label className="flex flex-col gap-1 text-[#6b5462] md:col-span-2">
                         {dashStr.composer.thumbnail}
                         <input
@@ -298,17 +288,6 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                             <option value="draft">{dashStr.composer.statusDraft}</option>
                             <option value="published">{dashStr.composer.statusPublished}</option>
                         </select>
-                    </label>
-
-                    <label className="flex flex-col gap-1 text-[#6b5462] md:col-span-2">
-                        {dashStr.composer.passwordLabel}
-                        <input
-                            name="password"
-                            type="text"
-                            defaultValue={article?.password ?? ""}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
-                            placeholder={dashStr.composer.passwordPlaceholder}
-                        />
                     </label>
                 </div>
             </section>

@@ -49,7 +49,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                     onMobileClose={closeMobile}
                 />
                 <div
-                    className={`flex flex-1 flex-col transition-[margin-left] duration-300 ${isCollapsed ? "md:ml-20" : "md:ml-64"
+                    className={`flex flex-1 flex-col min-w-0 transition-[margin-left] duration-300 ${isCollapsed ? "md:ml-20" : "md:ml-64"
                         }`}
                 >
                     <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-pink-100 bg-white/90 px-4 py-3 backdrop-blur text-[#2d1c26] md:hidden">

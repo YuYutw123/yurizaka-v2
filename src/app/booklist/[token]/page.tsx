@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import SharedBooklistClient from "./SharedBooklistClient";
 import "@/styles/globals.css";
+import { booklist as blStr } from "@/lib/strings";
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -17,14 +18,18 @@ async function fetchSharedList(slug: string) {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const { token } = await params;
     const data = await fetchSharedList(token);
-    if (!data) return { title: "書單不存在 — 百合坂" };
+    if (!data) return { title: blStr.notFound };
+
     return {
-        title: `${data.list.name} — 百合坂書單`,
-        description: data.list.description ?? `${data.books.length} 本精選書籍`,
+        title: blStr.metaTitle(data.list.name),
+        description: data.list.description ?? blStr.metaDesc(data.books.length),
         openGraph: {
-            title: data.list.name,
-            description: data.list.description ?? `${data.books.length} 本精選書籍`,
+            title: blStr.metaTitle(data.list.name),
+            description: data.list.description ?? blStr.metaDesc(data.books.length),
             type: "website",
+        },
+        alternates: {
+            canonical: `/booklist/${token}`,
         },
     };
 }

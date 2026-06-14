@@ -18,6 +18,7 @@ import { useDisclosure } from "@mantine/hooks";
 import RestoreRoundedIcon from "@mui/icons-material/RestoreRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import { dashboard as dashStr } from "@/lib/strings";
+import { diffJson } from "diff";
 
 type AuditLog = {
     id: string;
@@ -205,6 +206,23 @@ export default function DashboardLogManager() {
                 {selectedLog && (
                     <ScrollArea h={400} offsetScrollbars>
                         <div className="space-y-4">
+                            <div>
+                                <Text size="sm" fw={600} mb={4}>{dashStr.logs.diffData}</Text>
+                                <Code block className="text-xs bg-gray-50 text-gray-800 whitespace-pre">
+                                    {(!selectedLog.before_data && !selectedLog.after_data) ? dashStr.logs.none : 
+                                        diffJson(selectedLog.before_data || {}, selectedLog.after_data || {}).map((part, index) => {
+                                            const color = part.added ? 'bg-green-100 text-green-800' :
+                                                          part.removed ? 'bg-red-100 text-red-800' :
+                                                          'text-gray-800';
+                                            return (
+                                                <span key={index} className={color}>
+                                                    {part.value}
+                                                </span>
+                                            );
+                                        })
+                                    }
+                                </Code>
+                            </div>
                             <div>
                                 <Text size="sm" fw={600} mb={4}>{dashStr.logs.beforeData}</Text>
                                 <Code block className="text-xs bg-gray-50 text-gray-800">

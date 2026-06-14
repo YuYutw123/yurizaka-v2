@@ -67,55 +67,8 @@ async function buildCategoryMap(categoryIds: string[]) {
     );
 }
 
-async function buildTagMap(articleIds: string[]) {
-    const uniqueArticleIds = Array.from(new Set(articleIds.filter(Boolean)));
-    if (uniqueArticleIds.length === 0) return new Map<string, string[]>();
 
-    const supabase = getSupabaseAdmin();
-    const { data: articleTagsData, error: articleTagsError } = await supabase
-        .from("article_tags")
-        .select("article_id, tag_id")
-        .in("article_id", uniqueArticleIds);
-
-    if (articleTagsError) {
-        // If the join table or tags table doesn't exist in this environment, log and return empty map.
-        // This avoids a runtime crash for deployments without tag support.
-        console.warn("Failed to load article_tags:", articleTagsError.message);
-        return new Map<string, string[]>();
-    }
-
-    const tagIds = Array.from(new Set((articleTagsData ?? []).map((row) => (row as ArticleTagRow).tag_id)));
-    if (tagIds.length === 0) {
-        return new Map<string, string[]>();
-    }
-
-    const { data: tagsData, error: tagsError } = await supabase.from("tags").select("id, name").in("id", tagIds);
-    if (tagsError) {
-        console.warn("Failed to load tags:", tagsError.message);
-        return new Map<string, string[]>();
-    }
-
-    const tagNameById = new Map(
-        (tagsData ?? []).map((row) => {
-            const tag = row as TagRow;
-            return [tag.id, tag.name ?? ""] as const;
-        })
-    );
-
-    const tagsByArticleId = new Map<string, string[]>();
-    for (const row of articleTagsData ?? []) {
-        const articleTag = row as ArticleTagRow;
-        const tagName = tagNameById.get(articleTag.tag_id);
-        if (!tagName) continue;
-        const current = tagsByArticleId.get(articleTag.article_id) ?? [];
-        current.push(tagName);
-        tagsByArticleId.set(articleTag.article_id, current);
-    }
-
-    return tagsByArticleId;
-}
-
-function mapArticle(row: ArticleRow, categoryName: string | null, tags: string[]): Article {
+function mapArticle(row: ArticleRow, categoryName: string | null): Article {
     // 防禦性處理 tags_json
     // 安全解析時間，若 created_at 異常則拿當前時間補上
     let safeDate = row.created_at;
@@ -135,7 +88,6 @@ function mapArticle(row: ArticleRow, categoryName: string | null, tags: string[]
         readTime: null,
         categoryId: row.category_id,
         category: categoryName,
-        tags,
         status: row.status === "published" ? "published" : "draft",
         password: row.password ?? null,
     };
@@ -165,9 +117,8 @@ export async function listArticles(options: ListArticlesOptions = {}): Promise<A
 
     const rows = (data ?? []) as ArticleRow[];
     const categoryMap = await buildCategoryMap(rows.map((row) => row.category_id ?? ""));
-    const tagMap = await buildTagMap(rows.map((row) => row.id));
 
-    return rows.map((row) => mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null, tagMap.get(row.id) ?? []));
+    return rows.map((row) => mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null));
 }
 
 export async function listArticlesPaged(options: ArticleListOptions = {}) {
@@ -212,10 +163,9 @@ export async function listArticlesPaged(options: ArticleListOptions = {}) {
     const total = Number(count ?? 0);
     const typedRows = (rows ?? []) as ArticleRow[];
     const categoryMap = await buildCategoryMap(typedRows.map((row) => row.category_id ?? ""));
-    const tagMap = await buildTagMap(typedRows.map((row) => row.id));
 
     return {
-        items: typedRows.map((row) => mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null, tagMap.get(row.id) ?? [])),
+        items: typedRows.map((row) => mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null)),
         total,
     };
 }
@@ -233,9 +183,8 @@ export async function listRecentArticles(limit = 4): Promise<Article[]> {
 
     const rows = (data ?? []) as ArticleRow[];
     const categoryMap = await buildCategoryMap(rows.map((row) => row.category_id ?? ""));
-    const tagMap = await buildTagMap(rows.map((row) => row.id));
 
-    return rows.map((row) => mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null, tagMap.get(row.id) ?? []));
+    return rows.map((row) => mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null));
 }
 
 export type ArticleMeta = {
@@ -246,7 +195,6 @@ export type ArticleMeta = {
     readTime: string | null;
     categoryId: string | null;
     category: string | null;
-    tags: string[];
     password: string | null;
 };
 
@@ -262,7 +210,6 @@ export async function listPublishedArticlesMeta(): Promise<ArticleMeta[]> {
 
     const rows = (data ?? []) as Pick<ArticleRow, "id" | "slug" | "title" | "created_at" | "category_id">[];
     const categoryMap = await buildCategoryMap(rows.map((row) => row.category_id ?? ""));
-    const tagMap = await buildTagMap(rows.map((row) => row.id));
 
     return rows.map((row) => {
         let safeDate = row.created_at;
@@ -277,11 +224,11 @@ export async function listPublishedArticlesMeta(): Promise<ArticleMeta[]> {
             readTime: null,
             categoryId: row.category_id ?? null,
             category: categoryMap.get(row.category_id ?? "") ?? null,
-            tags: tagMap.get(row.id) ?? [],
             password: null,
         };
     });
 }
+
 
 type CreateArticlePayload = ArticleInput & { slug?: string };
 type UpdateArticlePayload = Partial<ArticleInput> & { slug?: string };
@@ -315,9 +262,9 @@ export async function createArticle(input: CreateArticlePayload) {
     if (error) throw new Error(error.message);
 
     const row = data as ArticleRow;
+    
     const categoryMap = await buildCategoryMap([row.category_id ?? ""]);
-    const tagMap = await buildTagMap([row.id]);
-    return row ? mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null, tagMap.get(row.id) ?? []) : null;
+    return row ? mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null) : null;
 }
 
 export async function updateArticle(id: string, input: UpdateArticlePayload) {
@@ -357,9 +304,9 @@ export async function updateArticle(id: string, input: UpdateArticlePayload) {
 
     if (error) throw new Error(error.message);
     const row = data as ArticleRow;
+    
     const categoryMap = await buildCategoryMap([row.category_id ?? ""]);
-    const tagMap = await buildTagMap([row.id]);
-    return row ? mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null, tagMap.get(row.id) ?? []) : null;
+    return row ? mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null) : null;
 }
 
 export async function getArticle(id: string): Promise<Article | null> {
@@ -370,8 +317,7 @@ export async function getArticle(id: string): Promise<Article | null> {
     if (!data) return null;
     const row = data as ArticleRow;
     const categoryMap = await buildCategoryMap([row.category_id ?? ""]);
-    const tagMap = await buildTagMap([row.id]);
-    return mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null, tagMap.get(row.id) ?? []);
+    return mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null);
 }
 
 export async function getArticleBySlug(slug: string) {
@@ -388,8 +334,7 @@ export async function getArticleBySlug(slug: string) {
     if (!data) return null;
     const row = data as ArticleRow;
     const categoryMap = await buildCategoryMap([row.category_id ?? ""]);
-    const tagMap = await buildTagMap([row.id]);
-    return mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null, tagMap.get(row.id) ?? []);
+    return mapArticle(row, categoryMap.get(row.category_id ?? "") ?? null);
 }
 
 export async function deleteArticle(id: string): Promise<boolean> {

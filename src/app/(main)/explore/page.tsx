@@ -135,7 +135,7 @@ export default async function ExplorePage(props: {
                                         ))}
                                     </div>
                                 ) : (
-                                    <BookCoverPlaceholder text="空書單" className="bg-transparent border-none text-pink-200 w-16" />
+                                    <BookCoverPlaceholder text={expStr.emptyList} className="bg-transparent border-none text-pink-200 w-16" />
                                 )}
                             </div>
 
@@ -291,7 +291,7 @@ export default async function ExplorePage(props: {
                     <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 relative z-10">
                         {/* Title + desc */}
                         <div>
-                            <p className="text-[10px] font-bold text-pink-400 uppercase tracking-widest mb-2">探索</p>
+                            <p className="text-[10px] font-bold text-pink-400 uppercase tracking-widest mb-2">{expStr.pageTitle}</p>
                             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2d1c26] tracking-tight mb-2">
                                 {expStr.pageTitle}
                             </h1>
@@ -304,11 +304,11 @@ export default async function ExplorePage(props: {
                         <div className="flex items-center gap-3 shrink-0">
                             <div className="flex flex-col items-center px-4 py-2.5 rounded-2xl border border-[#f3d5e4] bg-white shadow-sm">
                                 <span className="text-xl font-bold text-[#2d1c26]">{lists.length}</span>
-                                <span className="text-[10px] text-[#a48a99] mt-0.5">公開書單</span>
+                                <span className="text-[10px] text-[#a48a99] mt-0.5">{expStr.publicLists}</span>
                             </div>
                             <div className="flex flex-col items-center px-4 py-2.5 rounded-2xl border border-[#f3d5e4] bg-white shadow-sm">
                                 <span className="text-xl font-bold text-[#2d1c26]">{comments.length}</span>
-                                <span className="text-[10px] text-[#a48a99] mt-0.5">最新評論</span>
+                                <span className="text-[10px] text-[#a48a99] mt-0.5">{expStr.latestComments}</span>
                             </div>
                         </div>
                     </div>

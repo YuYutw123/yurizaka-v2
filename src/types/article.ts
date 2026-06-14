@@ -10,7 +10,6 @@ export interface Article {
     readTime: string | null;
     categoryId: string | null;
     category: string | null;
-    tags: string[];
     status: "draft" | "published";
     password?: string | null; // 新增密碼欄位
 }
