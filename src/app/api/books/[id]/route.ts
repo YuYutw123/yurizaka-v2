@@ -36,7 +36,6 @@ export async function GET(
         return NextResponse.json({ error: message }, { status: 500 });
     }
 }
-
 export async function PUT(
     request: Request,
     { params }: { params: Promise<{ id: string }> }

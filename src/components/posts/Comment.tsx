@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
+import { formatDate } from "@/lib/utils";
 
 type CommentItem = {
     id: string;
@@ -15,18 +16,6 @@ type CommentItem = {
 type CommentsProps = {
     articleId: string;
 };
-
-function formatDate(value: string) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return value;
-    return date.toLocaleString("zh-TW", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-    });
-}
 
 export default function Comments({ articleId }: CommentsProps) {
     const [comments, setComments] = useState<CommentItem[]>([]);
@@ -296,7 +285,7 @@ export default function Comments({ articleId }: CommentsProps) {
                                     </div>
                                     <div className="flex items-center gap-2 relative">
                                         <span className="text-xs text-[#b86a94]">
-                                            {formatDate(item.createdAt)}
+                                            {formatDate(item.createdAt, "yyyy-MM-dd HH:mm")}
                                         </span>
                                         {isCurrentUser && (
                                             <div className="relative">

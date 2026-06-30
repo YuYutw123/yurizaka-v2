@@ -13,6 +13,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import AddIcon from "@mui/icons-material/Add";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import { bookmarks as bmStr } from "@/lib/strings";
+import { formatDate } from "@/lib/utils";
 import "@/styles/globals.css";
 
 interface BookmarkedBook {
@@ -698,7 +699,7 @@ export default function BookmarksPage() {
                                                 </h2>
                                                 <p className="text-xs sm:text-sm text-[#6b5462] truncate">{bmStr.author(book.author || "—")}</p>
                                                 <p className="text-[10px] sm:text-xs text-[#a48a99]">
-                                                    {bmStr.bookmarkedAt(new Date(book.bookmarkedAt).toLocaleDateString("zh-TW"))}
+                                                    {bmStr.bookmarkedAt(formatDate(book.bookmarkedAt))}
                                                 </p>
                                             </div>
 

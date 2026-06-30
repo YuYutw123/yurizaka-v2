@@ -1,12 +1,12 @@
-export function formatDate(value: string | null, options?: Intl.DateTimeFormatOptions) {
+import { format } from "date-fns";
+
+export function formatDate(value: string | Date | null | undefined, formatStr: string = "yyyy-MM-dd") {
     if (!value) return "";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return value;
-    return date.toLocaleDateString("zh-TW", options ?? {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    });
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return typeof value === "string" ? value : "";
+    }
+    return format(date, formatStr);
 }
 
 export function timeAgo(dateStr: string): string {
@@ -18,7 +18,7 @@ export function timeAgo(dateStr: string): string {
     if (hours < 24) return `${hours} 小時前`;
     const days = Math.floor(hours / 24);
     if (days < 30) return `${days} 天前`;
-    return new Date(dateStr).toLocaleDateString("zh-TW");
+    return format(new Date(dateStr), "yyyy-MM-dd");
 }
 
 export function getEditionBadgeColor(edition: string | null) {

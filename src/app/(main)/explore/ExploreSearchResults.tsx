@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Tabs } from "@mantine/core";
 import { explore as expStr } from "@/lib/strings";
+import { formatDate } from "@/lib/utils";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -220,7 +221,7 @@ function ArticleCard({ article }: { article: SearchArticle }) {
                 )}
                 <div className="flex items-center gap-2 mt-2">
                     <span className="text-[10px] text-brand-soft">
-                        {new Date(article.created_at).toLocaleDateString("zh-TW")}
+                        {formatDate(article.created_at)}
                     </span>
                 </div>
             </div>
@@ -238,8 +239,8 @@ function EventCard({ event }: { event: SearchEvent }) {
                 </span>
                 {(event.start_time || event.end_time) && (
                     <span className="text-[10px] text-brand-soft">
-                        {event.start_time ? new Date(event.start_time).toLocaleDateString("zh-TW") : ""}
-                        {event.end_time ? ` ~ ${new Date(event.end_time).toLocaleDateString("zh-TW")}` : ""}
+                        {formatDate(event.start_time)}
+                        {event.end_time ? ` ~ ${formatDate(event.end_time)}` : ""}
                     </span>
                 )}
             </div>

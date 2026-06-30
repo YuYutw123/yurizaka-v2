@@ -97,7 +97,7 @@ function GridCard({ book, index }: { book: SharedBook; index: number }) {
                     )}
                     {book.publishDate && (
                         <span className="rounded-full border border-[#d7dee7] bg-[#f8f9fb] px-2 py-0.5 text-[10px] text-[#a48a99]">
-                            {formatDate(book.publishDate, { year: "numeric", month: "long" })}
+                            {formatDate(book.publishDate)}
                         </span>
                     )}
                 </div>
@@ -182,7 +182,7 @@ function ListRow({ book, index }: { book: SharedBook; index: number }) {
                             )}
                             {book.publishDate && (
                                 <span className="rounded-full border border-[#d7dee7] bg-[#f8f9fb] px-2 py-0.5 text-[11px] text-[#a48a99]">
-                                    {formatDate(book.publishDate, { year: "numeric", month: "long" })}
+                                    {formatDate(book.publishDate)}
                                 </span>
                             )}
                             {book.isbn && book.isbn.length >= 10 && (
@@ -266,7 +266,7 @@ export default function SharedBooklistClient({ list, books }: Props) {
                                     {sbStr.bookCount(books.length)}
                                 </span>
                                 <span>·</span>
-                                <span>{new Date(list.created_at).toLocaleDateString("zh-TW")}</span>
+                                <span>{formatDate(list.created_at)}</span>
                             </div>
                         </div>
 

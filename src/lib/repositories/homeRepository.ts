@@ -1,6 +1,8 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { BookItem, EventItem, FeedItem, HomeShowcaseData } from "@/types/home-showcase";
 import { homeFeed } from "@/lib/strings";
+import { format } from "date-fns";
+import { zhTW } from "date-fns/locale";
 
 type BookRow = {
     id: string;
@@ -68,11 +70,7 @@ function formatEventDate(value: string | null) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
 
-    return new Intl.DateTimeFormat("zh-TW", {
-        month: "2-digit",
-        day: "2-digit",
-        weekday: "short",
-    }).format(date);
+    return format(date, "MM/dd (EEEEE)", { locale: zhTW });
 }
 
 function formatEventTime(value: string | null) {
@@ -81,11 +79,7 @@ function formatEventTime(value: string | null) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
 
-    return new Intl.DateTimeFormat("zh-TW", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-    }).format(date);
+    return format(date, "HH:mm");
 }
 
 function mapEventItem(row: EventRow): EventItem {

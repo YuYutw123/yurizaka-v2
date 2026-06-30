@@ -5,6 +5,7 @@ import { getArticleBySlug } from "@/lib/repositories/articleRepository";
 import MarkdownRenderer from "@/components/posts/Markdown";
 import markdownStyles from "@/styles/markdown.module.css";
 import { site, systemPage as spStr } from "@/lib/strings";
+import { formatDate } from "@/lib/utils";
 
 type SystemPageConfig = {
     slug: string;
@@ -47,7 +48,7 @@ export async function SystemPage({ slug, fallbackTitle }: { slug: string; fallba
                     </h1>
                     {article.date && (
                         <p className="mt-3 text-xs text-[#a48a99]">
-                            {spStr.updatedAt(new Date(article.date).toLocaleDateString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit" }))}
+                            {spStr.updatedAt(formatDate(article.date))}
                         </p>
                     )}
                 </div>

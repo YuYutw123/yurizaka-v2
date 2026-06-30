@@ -18,6 +18,7 @@ import { useDisclosure } from "@mantine/hooks";
 import RestoreRoundedIcon from "@mui/icons-material/RestoreRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import { dashboard as dashStr } from "@/lib/strings";
+import { formatDate } from "@/lib/utils";
 import { diffJson } from "diff";
 
 type AuditLog = {
@@ -141,7 +142,7 @@ export default function DashboardLogManager() {
                                     <Table.Tr key={log.id}>
                                         <Table.Td>
                                             <Text size="sm" c="#6b5462">
-                                                {new Date(log.created_at).toLocaleString()}
+                                                {formatDate(log.created_at, "yyyy-MM-dd HH:mm:ss")}
                                             </Text>
                                         </Table.Td>
                                         <Table.Td>

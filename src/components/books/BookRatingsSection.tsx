@@ -7,6 +7,7 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import { books as bookStr } from "@/lib/strings";
+import { formatDate } from "@/lib/utils";
 
 interface RatingItem {
     id: string;
@@ -332,7 +333,7 @@ export default function BookRatingsSection({ bookId }: BookRatingsSectionProps) 
                                         </div>
                                         <div className="flex items-center gap-2 relative">
                                             <span className="text-xs text-[#b86a94]">
-                                                {new Date(item.createdAt).toLocaleDateString("zh-TW")}
+                                                {formatDate(item.createdAt)}
                                             </span>
                                             {isCurrentUser && (
                                                 <div className="relative">

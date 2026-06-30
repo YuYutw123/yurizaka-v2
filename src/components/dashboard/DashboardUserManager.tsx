@@ -18,6 +18,7 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
 import RestoreRoundedIcon from "@mui/icons-material/RestoreRounded";
 import { dashboard as dashStr } from "@/lib/strings";
+import { formatDate } from "@/lib/utils";
 
 type User = {
     id: string;
@@ -279,7 +280,7 @@ export default function DashboardUserManager() {
                                             <Table.Td>{u.public_booklist_count}</Table.Td>
                                             <Table.Td>
                                                 <span className="text-sm text-[#6b5462]">
-                                                    {new Date(u.created_at).toLocaleDateString()}
+                                                    {formatDate(u.created_at)}
                                                 </span>
                                             </Table.Td>
                                             <Table.Td>
@@ -358,7 +359,7 @@ export default function DashboardUserManager() {
                                             </Table.Td>
                                             <Table.Td>
                                                 <span className="text-xs text-[#a48a99]">
-                                                    {new Date(c.created_at).toLocaleString()}
+                                                    {formatDate(c.created_at, "yyyy-MM-dd HH:mm:ss")}
                                                 </span>
                                             </Table.Td>
                                             <Table.Td>
@@ -433,7 +434,7 @@ export default function DashboardUserManager() {
                                             </Table.Td>
                                             <Table.Td>
                                                 <span className="text-xs text-[#a48a99]">
-                                                    {new Date(b.created_at).toLocaleString()}
+                                                    {formatDate(b.created_at, "yyyy-MM-dd HH:mm:ss")}
                                                 </span>
                                             </Table.Td>
                                             <Table.Td>

@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { dashboard as dashStr } from "@/lib/strings";
+import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -67,7 +68,7 @@ export default async function DashboardSystemPage() {
                             <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div className="text-xs text-[#8c7382]">
                                     {article ? (
-                                        dashStr.systemPage.lastUpdatedPrefix(new Date(article.updated_at ?? article.created_at ?? "").toLocaleDateString("zh-TW"))
+                                        dashStr.systemPage.lastUpdatedPrefix(formatDate(article.updated_at ?? article.created_at ?? ""))
                                     ) : (
                                         <p className="text-xs text-red-400">{dashStr.systemPage.notCreatedWarning}</p>
                                     )}
