@@ -199,7 +199,7 @@ export const worklist = {
   publishDatePrefix: (date: string) => `出版日：${date}`,
   // 頁面文字
   pageTitle: "作品列表",
-  pageDesc: "瀏覽百合坂收錄的臺灣百合漫畫、輕小說等作品，支援依類型篩選、搜尋書名或作者，以及排序功能。",
+  pageDesc: "來看看這些讚讚ㄉ作品",
   pageInfo: (start: number, end: number, total: number) => `顯示第 ${start} - ${end} 筆，共 ${total} 筆`,
   noResults: "沒有符合搜尋條件的書籍。",
   emptyCategory: "這個分類目前沒有作品資料。",
@@ -268,7 +268,7 @@ export const dashboard = {
   // 使用者管理 (User Manager)
   users: {
     pageTitle: "使用者與內容管理",
-    pageDesc: "管理使用者帳號，審核留言與公開書單。",
+    pageDesc: "管理使用者帳號，審核留言與公開書單。（留言功能先不開放ㄌ）",
     tabs: {
       users: "使用者列表",
       comments: "留言",
@@ -383,7 +383,7 @@ export const dashboard = {
   // 書籍管理 (Book Manager)
   books: {
     pageTitle: "書籍管理",
-    pageDesc: "管理所有書籍的資訊，可前往子頁面新增或編輯。",
+    pageDesc: "管理所有書籍的資訊",
     totalCount: (total: number, pageSize: number) =>
       `共 ${total} 本書（每頁 ${pageSize} 本）`,
     searchPlaceholder: "搜尋書名、作者、出版社或 ISBN",
@@ -510,7 +510,7 @@ export const dashboard = {
   // 文章管理（Blog Manager）
   blog: {
     pageTitle: "文章",
-    pageDesc: "管理所有文章，並可前往子頁面新增或編輯。",
+    pageDesc: "管理所有文章",
     totalCount: (total: number, pageSize: number) =>
       `共 ${total} 篇文章（每頁 ${pageSize} 篇）`,
     searchPlaceholder: "搜尋標題或摘要",
@@ -839,7 +839,7 @@ export const explore = {
   metaTitle: "探索 — 百合坂",
   metaDesc: "探索其他讀者的公開書單與最新評論",
   pageTitle: "探索",
-  pageDesc: "發現其他讀者的公開書單，閱讀最新評論",
+  pageDesc: "看看其他人推薦ㄉ作品",
   publicLists: "公開書單",
   listsCount: (n: number) => `${n} 個書單`,
   noLists: "目前還沒有公開書單",

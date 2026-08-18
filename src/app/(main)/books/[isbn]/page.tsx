@@ -157,7 +157,7 @@ export default async function BookDetailPage({ params }: PageProps) {
     };
 
     return (
-        <main className="min-h-screen bg-white md:bg-[#f7eef4] px-4 md:px-6 py-12 md:px-24">
+        <main className="bg-white md:bg-[#f7eef4] px-4 md:px-6 py-12 md:px-24  min-h-[80vh]">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
             <div className="mx-auto w-full max-w-5xl space-y-6">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -223,13 +223,13 @@ export default async function BookDetailPage({ params }: PageProps) {
                                     </p>
                                 )}
                                 {/* 推薦率與評價數 */}
-                                <div className="mt-2.5 flex items-center gap-2 text-sm text-[#6b5462]">
+                                {/* <div className="mt-2.5 flex items-center gap-2 text-sm text-[#6b5462]">
                                     {book.rating_count && book.rating_count > 0 ? (
                                         <span>{booksStr.recommendCount(book.rating_count)}</span>
                                     ) : (
                                         <span></span>
                                     )}
-                                </div>
+                                </div> */}
                             </div>
                             <div className="shrink-0">
                                 <BookmarkButton bookId={book.id} isLoggedIn={isLoggedIn} />
@@ -284,7 +284,7 @@ export default async function BookDetailPage({ params }: PageProps) {
                     seriesBooks={seriesBooks}
                 />
 
-                <BookRatingsSection bookId={book.id} />
+                {/* <BookRatingsSection bookId={book.id} /> */}
             </div>
         </main>
     );
