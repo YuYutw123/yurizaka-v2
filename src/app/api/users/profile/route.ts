@@ -23,7 +23,8 @@ export async function PUT(request: Request) {
             .single();
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         return NextResponse.json({
@@ -34,6 +35,7 @@ export async function PUT(request: Request) {
         });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

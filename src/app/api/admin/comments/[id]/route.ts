@@ -52,6 +52,7 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
 
         return NextResponse.json({ success: true });
     } catch (err: unknown) {
-        return NextResponse.json({ message: (err instanceof Error ? err.message : String(err)) || "Internal Server Error" }, { status: 500 });
+        console.error((err instanceof Error ? err.message : String(err)) || "Internal Server Error");
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

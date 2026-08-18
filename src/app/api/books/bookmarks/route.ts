@@ -24,7 +24,8 @@ export async function GET(request: Request) {
                 .maybeSingle();
 
             if (error) {
-                return NextResponse.json({ error: error.message }, { status: 500 });
+                console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
 
             return NextResponse.json({ bookmarked: !!data });
@@ -46,7 +47,8 @@ export async function GET(request: Request) {
                 .order("created_at", { ascending: false });
 
             if (error) {
-                return NextResponse.json({ error: error.message }, { status: 500 });
+                console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
 
             const bookmarks = (data ?? []).map((row: any) => {
@@ -69,7 +71,8 @@ export async function GET(request: Request) {
         }
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -98,7 +101,8 @@ export async function POST(request: Request) {
             .maybeSingle();
 
         if (checkError) {
-            return NextResponse.json({ error: checkError.message }, { status: 500 });
+            console.error(checkError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         if (existing) {
@@ -108,7 +112,8 @@ export async function POST(request: Request) {
                 .eq("id", existing.id);
 
             if (deleteError) {
-                return NextResponse.json({ error: deleteError.message }, { status: 500 });
+                console.error(deleteError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
 
             return NextResponse.json({ bookmarked: false });
@@ -118,14 +123,16 @@ export async function POST(request: Request) {
                 .insert({ user_id: user.id, book_id: bookId });
 
             if (insertError) {
-                return NextResponse.json({ error: insertError.message }, { status: 500 });
+                console.error(insertError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
 
             return NextResponse.json({ bookmarked: true });
         }
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -156,12 +163,14 @@ export async function PATCH(request: Request) {
             .eq("user_id", user.id);
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         return NextResponse.json({ success: true });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

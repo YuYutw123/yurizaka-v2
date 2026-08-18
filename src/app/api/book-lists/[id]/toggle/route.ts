@@ -31,7 +31,8 @@ export async function POST(request: Request, { params }: Params) {
             .maybeSingle();
 
         if (listError) {
-            return NextResponse.json({ error: listError.message }, { status: 500 });
+            console.error(listError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
         if (!list) {
             return NextResponse.json({ message: "Not found" }, { status: 404 });
@@ -46,7 +47,8 @@ export async function POST(request: Request, { params }: Params) {
             .maybeSingle();
 
         if (ubError) {
-            return NextResponse.json({ error: ubError.message }, { status: 500 });
+            console.error(ubError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
         if (!userBook) {
             return NextResponse.json({ message: "Bookmark not found" }, { status: 404 });
@@ -61,7 +63,8 @@ export async function POST(request: Request, { params }: Params) {
             .maybeSingle();
 
         if (checkError) {
-            return NextResponse.json({ error: checkError.message }, { status: 500 });
+            console.error(checkError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         if (existing) {
@@ -72,7 +75,8 @@ export async function POST(request: Request, { params }: Params) {
                 .eq("id", existing.id);
 
             if (deleteError) {
-                return NextResponse.json({ error: deleteError.message }, { status: 500 });
+                console.error(deleteError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
 
             return NextResponse.json({ inList: false });
@@ -83,13 +87,15 @@ export async function POST(request: Request, { params }: Params) {
                 .insert({ list_id: listId, user_book_id: userBookId });
 
             if (insertError) {
-                return NextResponse.json({ error: insertError.message }, { status: 500 });
+                console.error(insertError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
 
             return NextResponse.json({ inList: true });
         }
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

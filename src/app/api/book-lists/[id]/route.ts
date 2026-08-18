@@ -32,7 +32,8 @@ export async function PATCH(request: Request, { params }: Params) {
             .maybeSingle();
 
         if (checkError) {
-            return NextResponse.json({ error: checkError.message }, { status: 500 });
+            console.error(checkError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
         if (!existing) {
             return NextResponse.json({ message: "Not found" }, { status: 404 });
@@ -51,7 +52,8 @@ export async function PATCH(request: Request, { params }: Params) {
             .single();
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         return NextResponse.json({
@@ -60,7 +62,8 @@ export async function PATCH(request: Request, { params }: Params) {
         });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -84,13 +87,23 @@ export async function DELETE(_request: Request, { params }: Params) {
             .maybeSingle();
 
         if (checkError) {
-            return NextResponse.json({ error: checkError.message }, { status: 500 });
+            console.error(checkError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
         if (!existing) {
             return NextResponse.json({ message: "Not found" }, { status: 404 });
         }
 
-        // junction table 的項目會透過 ON DELETE CASCADE 自動清除
+        // 先手動刪除 user_book_list_items 的關聯內容，避免無法刪除
+        const { error: itemsError } = await supabase
+            .from("user_book_list_items")
+            .delete()
+            .eq("list_id", id);
+
+        if (itemsError) {
+            console.error(itemsError.message);
+            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        }
 
         const { error } = await supabase
             .from("user_book_lists")
@@ -98,12 +111,14 @@ export async function DELETE(_request: Request, { params }: Params) {
             .eq("id", id);
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         return NextResponse.json({ success: true });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

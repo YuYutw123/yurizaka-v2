@@ -41,10 +41,8 @@ export async function POST(request: Request) {
     if (typeof body?.access_token === "string" && body.access_token.length > 0) {
         const supabase = getSupabaseServerClient();
         if (!supabase) {
-            return NextResponse.json(
-                { message: "Missing Supabase env vars" },
-                { status: 500 }
-            );
+            console.error("Missing Supabase env vars");
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
         }
 
         const { data, error } = await supabase.auth.getUser(body.access_token);

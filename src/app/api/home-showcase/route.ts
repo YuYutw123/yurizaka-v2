@@ -16,6 +16,7 @@ export async function GET(request: Request) {
     } catch (error) {
         console.error("Failed to get home showcase page:", error);
         const message = error instanceof Error ? error.message : String(error);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

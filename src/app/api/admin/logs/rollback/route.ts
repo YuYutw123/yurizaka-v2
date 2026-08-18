@@ -23,10 +23,12 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: true });
         }
 
-        return NextResponse.json({ message: "Failed to rollback" }, { status: 500 });
+        console.error("Failed to rollback");
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
 
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

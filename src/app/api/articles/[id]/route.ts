@@ -47,7 +47,8 @@ export async function GET(_req: Request, { params }: { params: ParamsPromise }) 
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error("[GET /api/articles/[id]]", message);
-        return NextResponse.json({ message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -89,7 +90,8 @@ export async function PUT(request: Request, { params }: { params: ParamsPromise 
         if (message === "UNAUTHORIZED") {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }
-        return NextResponse.json({ message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -120,6 +122,7 @@ export async function DELETE(_: Request, { params }: { params: ParamsPromise }) 
         if (message === "UNAUTHORIZED") {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }
-        return NextResponse.json({ message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

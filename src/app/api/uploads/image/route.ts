@@ -45,7 +45,8 @@ export async function POST(request: Request) {
         if (msg === "UNAUTHORIZED") {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }
-        return NextResponse.json({ message: "Auth error" }, { status: 500 });
+        console.error("Auth error");
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 
     if (!user || (user.role !== "admin" && user.role !== "editor" && user.role !== "author")) {
@@ -93,10 +94,8 @@ export async function POST(request: Request) {
         });
 
     if (uploadError) {
-        return NextResponse.json(
-            { message: uploadError.message || "Upload failed" },
-            { status: 500 }
-        );
+        console.error(uploadError.message || "Upload failed");
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 
     const { data } = supabase.storage.from(bucket).getPublicUrl(objectPath);

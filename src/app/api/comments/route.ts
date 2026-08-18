@@ -17,7 +17,8 @@ export async function GET(request: Request) {
         .order("created_at", { ascending: false });
 
     if (error) {
-        return NextResponse.json({ message: error.message }, { status: 500 });
+        console.error(error.message);
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 
     const normalized = (data ?? []).map((row) => {
@@ -63,7 +64,8 @@ export async function POST(request: Request) {
         .maybeSingle();
 
     if (checkError) {
-        return NextResponse.json({ message: checkError.message }, { status: 500 });
+        console.error(checkError.message);
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
     if (existing) {
         return NextResponse.json({ message: "您已在此文章留下過留言" }, { status: 400 });
@@ -80,7 +82,8 @@ export async function POST(request: Request) {
         .single();
 
     if (error || !data) {
-        return NextResponse.json({ message: error?.message || "Failed to save" }, { status: 500 });
+        console.error(error?.message || "Failed to save");
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -121,7 +124,8 @@ export async function PUT(request: Request) {
         .single();
 
     if (error || !data) {
-        return NextResponse.json({ message: error?.message || "Failed to update" }, { status: 500 });
+        console.error(error?.message || "Failed to update");
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -159,7 +163,8 @@ export async function DELETE(request: Request) {
         .eq("user_id", user.id);
 
     if (error) {
-        return NextResponse.json({ message: error.message }, { status: 500 });
+        console.error(error.message);
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 
     return NextResponse.json({ message: "Deleted successfully" });

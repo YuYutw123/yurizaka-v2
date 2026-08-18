@@ -14,7 +14,8 @@ export async function GET() {
             .order("name", { ascending: true });
 
         if (typesError) {
-            return NextResponse.json({ error: typesError.message }, { status: 500 });
+            console.error(typesError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         const types = (typesData || []).map((t) => ({
@@ -35,7 +36,8 @@ export async function GET() {
         return NextResponse.json({ types, allTypes });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -63,12 +65,14 @@ export async function POST(request: Request) {
             .single();
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         return NextResponse.json(data, { status: 201 });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

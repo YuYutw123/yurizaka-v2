@@ -20,7 +20,8 @@ export async function GET(request: Request) {
             .order("created_at", { ascending: false });
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         const ratings = (data ?? []).map((row) => {
@@ -39,7 +40,8 @@ export async function GET(request: Request) {
         return NextResponse.json(ratings);
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -75,7 +77,8 @@ export async function POST(request: Request) {
             .single();
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         await refreshBookRatingCache(supabase, bookId);
@@ -83,7 +86,8 @@ export async function POST(request: Request) {
         return NextResponse.json(data);
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -111,7 +115,8 @@ export async function DELETE(request: Request) {
             .eq("user_id", user.id);
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         await refreshBookRatingCache(supabase, bookId);
@@ -119,7 +124,8 @@ export async function DELETE(request: Request) {
         return NextResponse.json({ ok: true });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 

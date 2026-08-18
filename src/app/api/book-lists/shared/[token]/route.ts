@@ -19,7 +19,8 @@ export async function GET(_request: Request, { params }: Params) {
             .maybeSingle();
 
         if (listError) {
-            return NextResponse.json({ error: listError.message }, { status: 500 });
+            console.error(listError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
         if (!list) {
             return NextResponse.json({ message: "此書單不存在或尚未公開" }, { status: 404 });
@@ -32,7 +33,8 @@ export async function GET(_request: Request, { params }: Params) {
             .eq("list_id", list.id);
 
         if (itemsError) {
-            return NextResponse.json({ error: itemsError.message }, { status: 500 });
+            console.error(itemsError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         const userBookIds = (listItems ?? []).map((i) => i.user_book_id);
@@ -65,7 +67,8 @@ export async function GET(_request: Request, { params }: Params) {
                 .order("created_at", { ascending: true });
 
             if (booksError) {
-                return NextResponse.json({ error: booksError.message }, { status: 500 });
+                console.error(booksError.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
 
             books = (userBooks ?? []).map((row: any) => {
@@ -106,6 +109,7 @@ export async function GET(_request: Request, { params }: Params) {
         });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

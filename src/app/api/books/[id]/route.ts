@@ -23,7 +23,8 @@ export async function GET(
             if (error.code === "PGRST116") {
                 return NextResponse.json({ error: "Book not found" }, { status: 404 });
             }
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         if (data) {
@@ -34,7 +35,8 @@ export async function GET(
         return NextResponse.json(data);
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 export async function PUT(
@@ -93,7 +95,8 @@ export async function PUT(
             .single();
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         if (data) {
@@ -104,7 +107,8 @@ export async function PUT(
         return NextResponse.json(data);
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -135,7 +139,8 @@ export async function DELETE(
             .eq("id", id);
 
         if (error) {
-            return NextResponse.json({ error: error.message }, { status: 500 });
+            console.error(error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         if (beforeData) {
@@ -145,6 +150,7 @@ export async function DELETE(
         return NextResponse.json({ success: true });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

@@ -38,7 +38,8 @@ export async function GET(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error("[GET /api/articles]", message);
-        return NextResponse.json({ message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }
 
@@ -56,7 +57,8 @@ export async function POST(request: Request) {
         }
         const article = await createArticle(payload);
         if (!article) {
-            return NextResponse.json({ message: "Failed to create article" }, { status: 500 });
+            console.error("Failed to create article");
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
         }
         await writeAuditLog(user.id, 'CREATE', 'articles', article.id, null, article);
         return NextResponse.json({ id: article.id }, { status: 201 });
@@ -66,6 +68,7 @@ export async function POST(request: Request) {
         if (message === "UNAUTHORIZED") {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }
-        return NextResponse.json({ message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
     }
 }

@@ -29,13 +29,15 @@ export async function POST(request: Request) {
         // Check if any update failed
         for (const res of results) {
             if (res.error) {
-                return NextResponse.json({ error: res.error.message }, { status: 500 });
+                console.error(res.error.message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
         }
 
         return NextResponse.json({ ok: true });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

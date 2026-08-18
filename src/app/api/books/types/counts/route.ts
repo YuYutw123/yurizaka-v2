@@ -65,6 +65,7 @@ export async function GET() {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error("[GET /api/books/types/counts]", message);
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error(message);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }
