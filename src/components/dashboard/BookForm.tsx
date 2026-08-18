@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -79,7 +80,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
             .catch(err => console.error("Failed to fetch types", err));
     }, []);
 
-    const handleChange = (field: keyof BookRecord, value: any) => {
+    const handleChange = (field: keyof BookRecord, value: unknown) => {
         setFormData((prev: Partial<BookRecord>) => ({ ...prev, [field]: value }));
     };
 
@@ -120,9 +121,9 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                 }));
                 setFetchMessage({ type: "success", text: dashStr.books.fetchIsbnSuccess });
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Fetch ISBN error:", err);
-            setFetchMessage({ type: "error", text: err.message || dashStr.books.fetchIsbnFailed });
+            setFetchMessage({ type: "error", text: (err instanceof Error ? err.message : String(err)) || dashStr.books.fetchIsbnFailed });
         } finally {
             setFetchingIsbn(false);
         }
@@ -155,13 +156,13 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
 
             if (!res.ok) {
                 const err = await res.json();
-                throw new Error(err.error || "Save failed");
+                throw new Error((err as any).error || "Save failed");
             }
 
             router.push(redirectAfterSave);
             router.refresh();
-        } catch (err: any) {
-            setError(err.message || "An error occurred while saving.");
+        } catch (err: unknown) {
+            setError((err instanceof Error ? err.message : String(err)) || "An error occurred while saving.");
         } finally {
             setLoading(false);
         }

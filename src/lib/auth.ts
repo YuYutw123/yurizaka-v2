@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import bcrypt from "bcryptjs";
 import type { User, UserRole } from "@/types/user";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";

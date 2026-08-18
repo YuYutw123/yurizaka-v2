@@ -58,7 +58,7 @@ export default function ExploreSearchResults({ books, articles, events, query }:
     return (
         <div className="space-y-4">
             {/* Summary bar */}
-            <div className="flex items-center justify-between border-b border-[#f3d5e4] pb-3">
+            <div className="flex items-center justify-between  pb-3">
                 <h2 className="text-base font-bold text-[#2d1c26]">
                     {expStr.searchResultsTitle}：<span className="text-pink-600">「{query}」</span>
                 </h2>

@@ -11,3 +11,24 @@ export async function listCategories() {
     if (error) throw new Error(error.message);
     return (data ?? []) as CategoryRow[];
 }
+
+export async function ensureCategory(name: string): Promise<string> {
+    const supabase = getSupabaseAdmin();
+    const { data: existing, error: findError } = await supabase
+        .from("categories")
+        .select("id")
+        .eq("name", name)
+        .maybeSingle();
+
+    if (findError) throw new Error(findError.message);
+    if (existing) return existing.id;
+
+    const { data: newCategory, error: insertError } = await supabase
+        .from("categories")
+        .insert({ name })
+        .select("id")
+        .single();
+
+    if (insertError) throw new Error(insertError.message);
+    return newCategory.id;
+}

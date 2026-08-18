@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
@@ -51,16 +52,29 @@ export async function PUT(
 
         // Extract types
         const types = Array.isArray(payload.types) ? payload.types : [];
-        delete payload.types;
 
-        if (!payload.isbn || payload.isbn.trim() === "") {
-            payload.isbn = null;
-        }
-
-        // Remove id and timestamps from payload to avoid overriding
-        delete payload.id;
-        delete payload.created_at;
-        payload.updated_at = new Date().toISOString();
+        // [Security] Whitelist allowed fields to prevent mass assignment.
+        // Explicitly excludes id, created_at, deleted_at, rating_avg, rating_count, etc.
+        const bookData = {
+            title: payload.title ?? null,
+            author: payload.author ?? null,
+            publisher: payload.publisher ?? null,
+            isbn: payload.isbn?.trim() || null,
+            image_url: payload.image_url ?? null,
+            description: payload.description ?? null,
+            publish_date: payload.publish_date ?? null,
+            publish_place: payload.publish_place ?? null,
+            language: payload.language ?? null,
+            edition: payload.edition ?? null,
+            binding: payload.binding ?? null,
+            rating_label: payload.rating_label ?? null,
+            status: payload.status ?? undefined,
+            alt_titles: payload.alt_titles ?? null,
+            series_name: payload.series_name ?? null,
+            series_order: payload.series_order ?? null,
+            relations: payload.relations ?? null,
+            updated_at: new Date().toISOString(),
+        };
 
         const supabase = getSupabaseAdmin();
 
@@ -73,7 +87,7 @@ export async function PUT(
 
         const { data, error } = await supabase
             .from("books")
-            .update(payload)
+            .update(bookData)
             .eq("id", id)
             .select()
             .single();

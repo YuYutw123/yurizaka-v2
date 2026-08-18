@@ -124,7 +124,7 @@ export default function Comments({ articleId }: CommentsProps) {
                 setContent("");
             }
         } catch (err) {
-            const message = err instanceof Error ? err.message : "送出留言失敗";
+            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "送出留言失敗";
             setError(message);
         } finally {
             setSubmitting(false);
@@ -158,7 +158,7 @@ export default function Comments({ articleId }: CommentsProps) {
                 setIsEditing(false);
             }
         } catch (err) {
-            const message = err instanceof Error ? err.message : "更新留言失敗";
+            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "更新留言失敗";
             setError(message);
         } finally {
             setSubmitting(false);
@@ -184,7 +184,7 @@ export default function Comments({ articleId }: CommentsProps) {
             setContent("");
             setIsEditing(false);
         } catch (err) {
-            const message = err instanceof Error ? err.message : "刪除留言失敗";
+            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "刪除留言失敗";
             setError(message);
         } finally {
             setSubmitting(false);

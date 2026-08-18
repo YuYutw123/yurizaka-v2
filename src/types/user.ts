@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "editor" | "author" | "viewer";
+export type UserRole = "admin" | "editor" | "author" | "viewer" | "writer";
 
 export interface User {
     id: string; // UUID

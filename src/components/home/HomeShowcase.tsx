@@ -1,47 +1,51 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Container, Grid, Center, Loader, Pagination, Select } from "@mantine/core";
 import FeedAside from "./home-showcase/FeedAside";
 import FeedCardsGrid from "./home-showcase/FeedCardsGrid";
-import EventsList from "./home-showcase/EventsList";
+// import EventsList from "./home-showcase/EventsList";
 import FeedToolbar from "./home-showcase/FeedToolbar";
 import type { HomeShowcaseData, ViewMode } from "@/types/home-showcase";
 import { homeFeed } from "@/lib/strings";
-
 
 export default function HomeShowcase() {
     const [view, setView] = useState<ViewMode>("grid");
     const [data, setData] = useState<HomeShowcaseData>({ feedItems: [], tags: [], books: [], events: [] });
     const [loading, setLoading] = useState(true);
-    const [feedLoading, setFeedLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [page, setPage] = useState<number>(1);
-    const [pageSize, setPageSize] = useState<number>(4);
-    const [total, setTotal] = useState<number>(0);
-    const initialLoad = useRef(true);
+
+    // 公告分頁與頁數大小
+    const [pageAnn, setPageAnn] = useState<number>(1);
+    const [pageSizeAnn, setPageSizeAnn] = useState<number>(4);
+
+    // 資訊分頁與頁數大小
+    const [pageInfo, setPageInfo] = useState<number>(1);
+    const [pageSizeInfo, setPageSizeInfo] = useState<number>(4);
+
+    // 徵稿分頁與頁數大小
+    const [pageSub, setPageSub] = useState<number>(1);
+    const [pageSizeSub, setPageSizeSub] = useState<number>(4);
 
     useEffect(() => {
         const controller = new AbortController();
 
         async function loadPage() {
-            if (initialLoad.current) {
-                setLoading(true);
-            } else {
-                setFeedLoading(true);
-            }
+            setLoading(true);
             setError(null);
 
             try {
-                const params = new URLSearchParams({ page: String(page), size: String(pageSize) });
+                // 一次性拉取較多文章（例如 200 筆）以便在前端分流與分頁
+                const params = new URLSearchParams({ page: "1", size: "200" });
                 const response = await fetch(`/api/home-showcase?${params.toString()}`, {
                     signal: controller.signal,
+                    cache: "no-store",
                 });
 
                 if (!response.ok) {
                     throw new Error(`Failed to load home showcase: ${response.status}`);
                 }
-                
+
                 const payload = await response.json();
                 setData({
                     feedItems: payload.feedItems ?? [],
@@ -49,7 +53,6 @@ export default function HomeShowcase() {
                     books: payload.books ?? [],
                     events: payload.events ?? [],
                 });
-                setTotal(Number(payload.total ?? 0));
             } catch (fetchError) {
                 if (!controller.signal.aborted) {
                     console.error("Failed to load home showcase:", fetchError);
@@ -57,12 +60,7 @@ export default function HomeShowcase() {
                 }
             } finally {
                 if (!controller.signal.aborted) {
-                    if (initialLoad.current) {
-                        setLoading(false);
-                        initialLoad.current = false;
-                    } else {
-                        setFeedLoading(false);
-                    }
+                    setLoading(false);
                 }
             }
         }
@@ -70,12 +68,7 @@ export default function HomeShowcase() {
         void loadPage();
 
         return () => controller.abort();
-    }, [page, pageSize]);
-
-    // reset page when sort or pageSize changes
-    useEffect(() => {
-        setPage(1);
-    }, [pageSize]);
+    }, []);
 
     if (loading) {
         return (
@@ -101,71 +94,192 @@ export default function HomeShowcase() {
         );
     }
 
+    // 依類別進行前端過濾
+    const announcements = data.feedItems.filter((item) => item.category === "公告");
+    const info = data.feedItems.filter((item) => item.category === "資訊");
+    const submissions = data.feedItems.filter((item) => item.category === "徵稿");
+
+    // 依各自的分頁設定進行 Slice 切片
+    const pagedAnn = announcements.slice((pageAnn - 1) * pageSizeAnn, pageAnn * pageSizeAnn);
+    const pagedInfo = info.slice((pageInfo - 1) * pageSizeInfo, pageInfo * pageSizeInfo);
+    const pagedSub = submissions.slice((pageSub - 1) * pageSizeSub, pageSub * pageSizeSub);
+
     return (
         <Box className="bg-[#f7eef4] px-0 md:px-8">
             <Container size="xl" className="px-6 py-12">
                 <Grid gutter="md">
-                    {/* Main content column */}
+                    {/* 主內容欄位 */}
                     <Grid.Col span={{ base: 12, md: 8 }}>
-                        <Box className="mb-4 rounded-lg border border-[#f3d5e4] bg-white p-6 shadow-sm">
-                            <FeedToolbar
-                                view={view}
-                                onViewChange={setView}
-                            />
-                            <Box className="relative mt-6">
-                                <FeedCardsGrid items={data.feedItems} />
+                        <div className="space-y-6 mb-6">
 
-                                {feedLoading && (
-                                    <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/60">
-                                        <Loader size="lg" color="rgba(255,171,227,1)" />
-                                    </div>
-                                )}
 
-                                <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between px-3 py-2">
-                                    {/* 行動版分頁：按鈕大一點 (size="md")，不顯示過多兄弟頁數 (siblings=0) 避免溢出 */}
-                                    <div className="flex sm:hidden justify-center w-full">
-                                        <Pagination
-                                            value={page}
-                                            onChange={setPage}
-                                            total={Math.max(1, Math.ceil(total / pageSize))}
-                                            size="md"
-                                            siblings={0}
-                                            color="pink"
-                                        />
-                                    </div>
+                            {/* 資訊 */}
+                            <Box className="mb-4 rounded-lg border border-[#f3d5e4] bg-white p-6 shadow-sm">
+                                <FeedToolbar
+                                    view={view}
+                                    onViewChange={setView}
+                                    title={"資訊"}
+                                />
+                                <Box className="relative mt-6">
+                                    <FeedCardsGrid items={pagedInfo} />
 
-                                    {/* 電腦版分頁：標準大小 (size="sm")，顯示兄弟頁數 (siblings=1) */}
-                                    <div className="hidden sm:flex justify-start">
-                                        <Pagination
-                                            value={page}
-                                            onChange={setPage}
-                                            total={Math.max(1, Math.ceil(total / pageSize))}
-                                            size="sm"
-                                            siblings={1}
-                                            color="pink"
-                                        />
-                                    </div>
+                                    <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between px-3 py-2">
+                                        {/* 行動版分頁 */}
+                                        <div className="flex sm:hidden justify-center w-full">
+                                            <Pagination
+                                                value={pageInfo}
+                                                onChange={setPageInfo}
+                                                total={Math.max(1, Math.ceil(info.length / pageSizeInfo))}
+                                                size="md"
+                                                siblings={0}
+                                                color="pink"
+                                            />
+                                        </div>
 
-                                    {/* 每頁顯示幾筆 */}
-                                    <div className="flex items-center gap-2 text-sm text-[#6b5462] justify-center w-full sm:w-auto">
-                                        <span>{homeFeed.paginationPerPage}</span>
-                                        <Select
-                                            value={String(pageSize)}
-                                            onChange={(v) => setPageSize(Number(v))}
-                                            data={["4", "8", "10", "20"]}
-                                            size="xs"
-                                            styles={{ input: { width: 64 } }}
-                                        />
-                                        <span>{homeFeed.paginationSuffix}</span>
+                                        {/* 電腦版分頁 */}
+                                        <div className="hidden sm:flex justify-start">
+                                            <Pagination
+                                                value={pageInfo}
+                                                onChange={setPageInfo}
+                                                total={Math.max(1, Math.ceil(info.length / pageSizeInfo))}
+                                                size="sm"
+                                                siblings={1}
+                                                color="pink"
+                                            />
+                                        </div>
+
+                                        {/* 每頁顯示幾筆 */}
+                                        <div className="flex items-center gap-2 text-sm text-[#6b5462] justify-center w-full sm:w-auto">
+                                            <span>{homeFeed.paginationPerPage}</span>
+                                            <Select
+                                                value={String(pageSizeInfo)}
+                                                onChange={(v) => {
+                                                    setPageSizeInfo(Number(v));
+                                                    setPageInfo(1);
+                                                }}
+                                                data={["4", "8", "10", "20"]}
+                                                size="xs"
+                                                styles={{ input: { width: 64 } }}
+                                            />
+                                            <span>{homeFeed.paginationSuffix}</span>
+                                        </div>
                                     </div>
-                                </div>
+                                </Box>
                             </Box>
-                        </Box>
 
-                        <EventsList events={data.events} />
+                            {/* 公告 */}
+                            <Box className="mb-4 rounded-lg border border-[#f3d5e4] bg-white p-6 shadow-sm">
+                                <FeedToolbar
+                                    view={view}
+                                    onViewChange={setView}
+                                    title={"公告"}
+                                />
+                                <Box className="relative mt-6">
+                                    <FeedCardsGrid items={pagedAnn} />
+
+                                    <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between px-3 py-2">
+                                        {/* 行動版分頁 */}
+                                        <div className="flex sm:hidden justify-center w-full">
+                                            <Pagination
+                                                value={pageAnn}
+                                                onChange={setPageAnn}
+                                                total={Math.max(1, Math.ceil(announcements.length / pageSizeAnn))}
+                                                size="md"
+                                                siblings={0}
+                                                color="pink"
+                                            />
+                                        </div>
+
+                                        {/* 電腦版分頁 */}
+                                        <div className="hidden sm:flex justify-start">
+                                            <Pagination
+                                                value={pageAnn}
+                                                onChange={setPageAnn}
+                                                total={Math.max(1, Math.ceil(announcements.length / pageSizeAnn))}
+                                                size="sm"
+                                                siblings={1}
+                                                color="pink"
+                                            />
+                                        </div>
+
+                                        {/* 每頁顯示幾筆 */}
+                                        <div className="flex items-center gap-2 text-sm text-[#6b5462] justify-center w-full sm:w-auto">
+                                            <span>{homeFeed.paginationPerPage}</span>
+                                            <Select
+                                                value={String(pageSizeAnn)}
+                                                onChange={(v) => {
+                                                    setPageSizeAnn(Number(v));
+                                                    setPageAnn(1);
+                                                }}
+                                                data={["4", "8", "10", "20"]}
+                                                size="xs"
+                                                styles={{ input: { width: 64 } }}
+                                            />
+                                            <span>{homeFeed.paginationSuffix}</span>
+                                        </div>
+                                    </div>
+                                </Box>
+                            </Box>
+
+                            {/* 徵稿 */}
+                            <Box className="mb-4 rounded-lg border border-[#f3d5e4] bg-white p-6 shadow-sm">
+                                <FeedToolbar
+                                    view={view}
+                                    onViewChange={setView}
+                                    title={"徵稿"}
+                                />
+                                <Box className="relative mt-6">
+                                    <FeedCardsGrid items={pagedSub} />
+
+                                    <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between px-3 py-2">
+                                        {/* 行動版分頁 */}
+                                        <div className="flex sm:hidden justify-center w-full">
+                                            <Pagination
+                                                value={pageSub}
+                                                onChange={setPageSub}
+                                                total={Math.max(1, Math.ceil(submissions.length / pageSizeSub))}
+                                                size="md"
+                                                siblings={0}
+                                                color="pink"
+                                            />
+                                        </div>
+
+                                        {/* 電腦版分頁 */}
+                                        <div className="hidden sm:flex justify-start">
+                                            <Pagination
+                                                value={pageSub}
+                                                onChange={setPageSub}
+                                                total={Math.max(1, Math.ceil(submissions.length / pageSizeSub))}
+                                                size="sm"
+                                                siblings={1}
+                                                color="pink"
+                                            />
+                                        </div>
+
+                                        {/* 每頁顯示幾筆 */}
+                                        <div className="flex items-center gap-2 text-sm text-[#6b5462] justify-center w-full sm:w-auto">
+                                            <span>{homeFeed.paginationPerPage}</span>
+                                            <Select
+                                                value={String(pageSizeSub)}
+                                                onChange={(v) => {
+                                                    setPageSizeSub(Number(v));
+                                                    setPageSub(1);
+                                                }}
+                                                data={["4", "8", "10", "20"]}
+                                                size="xs"
+                                                styles={{ input: { width: 64 } }}
+                                            />
+                                            <span>{homeFeed.paginationSuffix}</span>
+                                        </div>
+                                    </div>
+                                </Box>
+                            </Box>
+                        </div>
+                                           
+                        {/* <EventsList events={data.events} /> */}
                     </Grid.Col>
 
-                    {/* Aside column */}
+                    {/* 右側 Aside 欄位 */}
                     <Grid.Col span={{ base: 12, md: 4 }} component="aside">
                         <FeedAside tags={data.tags} books={data.books} />
                     </Grid.Col>

@@ -8,5 +8,5 @@ export default async function UsersPage() {
         redirect("/dashboard");
     }
 
-    return <DashboardUserManager />;
+    return <DashboardUserManager currentUserId={user.id} />;
 }

@@ -3,7 +3,9 @@ import jwt from "jsonwebtoken";
 import type { UserRole } from "@/types/user";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
-const secret = process.env.JWT_SECRET ?? "";
+const _secret = process.env.JWT_SECRET;
+if (!_secret) throw new Error("JWT_SECRET environment variable is not set");
+const secret: string = _secret;
 
 export async function requireAuth() {
     const cookiesHeader = await cookies();

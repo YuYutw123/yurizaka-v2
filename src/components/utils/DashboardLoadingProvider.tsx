@@ -99,9 +99,10 @@ export function DashboardLoadingProvider({
             const url = new URL(href, window.location.origin);
             if (url.origin !== window.location.origin) return;
 
+            const searchStr = url.searchParams.toString();
             const composed =
                 url.pathname +
-                (url.search ?? "") +
+                (searchStr ? `?${searchStr}` : "") +
                 (url.hash && url.hash !== "#" ? url.hash : "");
 
             startTransition(composed);

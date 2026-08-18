@@ -10,7 +10,7 @@ type FeedAsideProps = {
 export default function FeedAside({ tags, books }: FeedAsideProps) {
     return (
         <div className="flex flex-col gap-4">
-            <div className="rounded-lg border border-[#f3d5e4] bg-white p-4 shadow-sm">
+            {/* <div className="rounded-lg border border-[#f3d5e4] bg-white p-4 shadow-sm">
                 <h3 className="mb-3 text-lg font-semibold text-[#1e1220]">熱門標籤</h3>
                 <div className="flex flex-wrap gap-3">
                     {tags.map((tag) => (
@@ -22,7 +22,7 @@ export default function FeedAside({ tags, books }: FeedAsideProps) {
                         </span>
                     ))}
                 </div>
-            </div>
+            </div> */}
 
             <div className="rounded-lg border border-[#f3d5e4] bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between mb-4">
@@ -44,7 +44,7 @@ export default function FeedAside({ tags, books }: FeedAsideProps) {
                     ))}
                 </div>
             </div>
-            <div className="rounded-lg border border-[#f3d5e4] bg-white p-4 shadow-sm">
+            {/* <div className="rounded-lg border border-[#f3d5e4] bg-white p-4 shadow-sm">
                 <h3 className="mb-3 text-lg font-semibold text-[#1e1220]">宣傳東東</h3>
                 <div className="flex flex-wrap gap-3">
                     <Image
@@ -52,7 +52,7 @@ export default function FeedAside({ tags, books }: FeedAsideProps) {
                     src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-7.png"
                     />
                 </div>
-            </div>
+            </div> */}
         </div>
     );
 }

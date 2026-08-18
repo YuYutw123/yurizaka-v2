@@ -11,17 +11,47 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
 
         const params = await props.params;
         const targetId = params.id;
+        const url = new URL(request.url);
+        const type = url.searchParams.get("type") || "article";
 
         const supabase = getSupabaseAdmin();
-        const { error } = await supabase
-            .from("comments")
-            .update({ deleted_at: new Date().toISOString() })
-            .eq("id", targetId);
 
-        if (error) throw error;
+        if (type === "book") {
+            const { data: beforeRating } = await supabase
+                .from("book_ratings")
+                .select("deleted_at")
+                .eq("id", targetId)
+                .maybeSingle();
+
+            const { error } = await supabase
+                .from("book_ratings")
+                .update({ deleted_at: new Date().toISOString() })
+                .eq("id", targetId);
+
+            if (error) throw error;
+
+            const { writeAuditLog } = await import("@/lib/auditLogger");
+            await writeAuditLog(user.id, "DELETE", "book_ratings", targetId, { deleted_at: beforeRating?.deleted_at ?? null }, null);
+        } else {
+            const { data: beforeComment } = await supabase
+                .from("comments")
+                .select("deleted_at")
+                .eq("id", targetId)
+                .maybeSingle();
+
+            const { error } = await supabase
+                .from("comments")
+                .update({ deleted_at: new Date().toISOString() })
+                .eq("id", targetId);
+
+            if (error) throw error;
+
+            const { writeAuditLog } = await import("@/lib/auditLogger");
+            await writeAuditLog(user.id, "DELETE", "comments", targetId, { deleted_at: beforeComment?.deleted_at ?? null }, null);
+        }
 
         return NextResponse.json({ success: true });
-    } catch (err: any) {
-        return NextResponse.json({ message: err.message || "Internal Server Error" }, { status: 500 });
+    } catch (err: unknown) {
+        return NextResponse.json({ message: (err instanceof Error ? err.message : String(err)) || "Internal Server Error" }, { status: 500 });
     }
 }

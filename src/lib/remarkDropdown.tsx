@@ -1,15 +1,16 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { visit } from "unist-util-visit";
 import type { Node } from "unist";
 // Minimal local types to avoid depending on external mdast-util-directive types
-type ContainerDirective = { name?: string; attributes?: Record<string, any> };
-type LeafDirective = { name?: string; attributes?: Record<string, any> };
+type ContainerDirective = { name?: string; attributes?: any };
+type LeafDirective = { name?: string; attributes?: any };
 
 interface MutableNode extends Node {
     type: string;
     name: string;
     data?: {
         hName?: string;
-        hProperties?: Record<string, unknown> & { title?: string }; 
+        hProperties?: any & { title?: string }; 
     }
 }
 

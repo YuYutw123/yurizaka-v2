@@ -1,12 +1,17 @@
 import { format } from "date-fns";
+import { zhTW } from "date-fns/locale";
 
-export function formatDate(value: string | Date | null | undefined, formatStr: string = "yyyy-MM-dd") {
+export function formatDate(
+    value: string | Date | null | undefined,
+    formatStr: string = "yyyy-MM-dd",
+    options?: Parameters<typeof format>[2]
+) {
     if (!value) return "";
     const date = value instanceof Date ? value : new Date(value);
     if (Number.isNaN(date.getTime())) {
         return typeof value === "string" ? value : "";
     }
-    return format(date, formatStr);
+    return format(date, formatStr, { locale: zhTW, ...options });
 }
 
 export function timeAgo(dateStr: string): string {

@@ -11,7 +11,8 @@ export interface Article {
     categoryId: string | null;
     category: string | null;
     status: "draft" | "published";
-    password?: string | null; // 新增密碼欄位
+    password?: string | null;
+    authorId?: string | null; // 文章作者 ID（writer 角色所有人）
 }
 
 export type ArticleInput = Omit<Article, "id" | "slug">;

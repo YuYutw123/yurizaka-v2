@@ -13,13 +13,16 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
+    let user;
     try {
-        const user = await requireAuth();
-        if (user.role === "viewer" || user.is_suspended) {
-            redirect("/settings");
-        }
+        user = await requireAuth();
     } catch {
         redirect("/login");
+    }
+
+    // viewer 完全無法進入 Dashboard
+    if (user.role === "viewer" || user.is_suspended) {
+        redirect("/settings");
     }
 
     return <DashboardShell>{children}</DashboardShell>;

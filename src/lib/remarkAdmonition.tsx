@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { visit } from "unist-util-visit";
 import { Root, Parent, Text } from "mdast";
 import { Node } from "unist";
@@ -5,7 +6,7 @@ import { Node } from "unist";
 interface DirectiveNode extends Parent {
     type: "containerDirective" | "leafDirective" | "textDirective";
     name: string;
-    data?: Record<string, unknown>;
+    data?: any;
     value?: string;
 }
 
@@ -34,7 +35,7 @@ export default function remarkAdmonition() {
                     directiveNode.data = {};
                 }
 
-                const data = directiveNode.data as Record<string, unknown>;
+                const data = directiveNode.data as any;
                 data.hName = "div";
                 data.hProperties = {
                     className: ["admonition", directiveNode.name],

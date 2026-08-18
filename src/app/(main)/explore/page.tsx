@@ -177,6 +177,20 @@ export default async function ExplorePage(props: {
                     ))}
                 </div>
             )}
+            
+            {lists.length > 0 && (
+                <div className="mt-6 flex justify-center">
+                    <Link
+                        href="/booklists"
+                        className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-white px-5 py-2 text-sm font-semibold text-pink-600 hover:bg-pink-50 hover:border-pink-300 transition shadow-sm"
+                    >
+                        {expStr.moreBooklists}
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        </svg>
+                    </Link>
+                </div>
+            )}
         </section>
     );
 

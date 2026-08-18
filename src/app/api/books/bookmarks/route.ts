@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
@@ -49,7 +50,7 @@ export async function GET(request: Request) {
             }
 
             const bookmarks = (data ?? []).map((row: any) => {
-                const items: any[] = row.user_book_list_items ?? [];
+                const items: any[] = (row.user_book_list_items as any) ?? [];
                 return {
                     userBookId: row.id,
                     id: row.books?.id,
@@ -60,7 +61,7 @@ export async function GET(request: Request) {
                     bookmarkedAt: row.created_at,
                     note: row.note ?? "",
                     listIds: items.map((i: any) => i.list_id),
-                    listNames: items.map((i: any) => i.user_book_lists?.name ?? ""),
+                    listNames: items.map((i: any) => (i.user_book_lists as any)?.name ?? ""),
                 };
             }).filter((item) => !!item.id);
 
@@ -77,6 +78,9 @@ export async function POST(request: Request) {
         const user = await requireAuth();
         if (!user?.id) {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+        if (user.is_suspended) {
+            return NextResponse.json({ message: "Account suspended" }, { status: 403 });
         }
 
         const { bookId } = await request.json().catch(() => ({}));
@@ -131,6 +135,9 @@ export async function PATCH(request: Request) {
         const user = await requireAuth();
         if (!user?.id) {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+        if (user.is_suspended) {
+            return NextResponse.json({ message: "Account suspended" }, { status: 403 });
         }
 
         const body = await request.json().catch(() => ({}));

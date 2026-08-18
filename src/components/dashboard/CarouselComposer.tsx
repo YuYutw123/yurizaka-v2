@@ -58,7 +58,7 @@ export default function CarouselComposer({
             if (!payload2?.url) throw new Error(dashStr.carouselComposer.imageUploadFailed);
             setImageUrl(payload2.url);
         } catch (err) {
-            const message = err instanceof Error ? err.message : dashStr.carouselComposer.imageUploadFailed;
+            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : dashStr.carouselComposer.imageUploadFailed;
             setError(message);
         } finally {
             setUploadingImage(false);

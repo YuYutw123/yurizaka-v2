@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     try {
         user = (await requireAuth()) as unknown as { id: string; role: string };
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "UNAUTHORIZED";
+        const msg = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "UNAUTHORIZED";
         if (msg === "UNAUTHORIZED") {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }

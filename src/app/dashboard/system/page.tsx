@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
@@ -26,6 +28,12 @@ async function fetchSystemArticles() {
 }
 
 export default async function DashboardSystemPage() {
+    const user = await requireAuth();
+    // 僅 admin 可存取系統頁面管理
+    if (user.role !== "admin") {
+        redirect("/dashboard");
+    }
+
     const articles = await fetchSystemArticles();
     const articleMap = Object.fromEntries(articles.map((a) => [a.slug, a]));
 

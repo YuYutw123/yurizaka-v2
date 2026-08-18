@@ -67,14 +67,30 @@ export default function Sidebar({
                 { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: BookmarkRoundedIcon },
                 { title: dashStr.sidebar.personalSettings, href: "/settings", icon: SettingsRoundedIcon }
             ]
+            : user.role === "writer"
+                ? [
+                    { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: ArticleRoundedIcon },
+                    { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: BookmarkRoundedIcon },
+                    { title: dashStr.sidebar.personalSettings, href: "/settings", icon: SettingsRoundedIcon },
+                ]
+            : user.role === "admin"
+                ? [
+                    { title: dashStr.sidebar.dashboardTitle, href: "/dashboard", icon: SpaceDashboardRoundedIcon },
+                    { title: dashStr.sidebar.userManager, href: "/dashboard/users", icon: BadgeRoundedIcon },
+                    { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: MenuBookRoundedIcon },
+                    { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: ArticleRoundedIcon },
+                    { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: WebRoundedIcon },
+                    { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: ViewCarouselRoundedIcon },
+                    { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: HistoryRoundedIcon },
+                    { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: BookmarkRoundedIcon },
+                    { title: dashStr.sidebar.personalSettings, href: "/settings", icon: SettingsRoundedIcon },
+                ]
             : [
+                // editor / author
                 { title: dashStr.sidebar.dashboardTitle, href: "/dashboard", icon: SpaceDashboardRoundedIcon },
-                { title: dashStr.sidebar.userManager, href: "/dashboard/users", icon: BadgeRoundedIcon },
                 { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: MenuBookRoundedIcon },
                 { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: ArticleRoundedIcon },
-                { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: WebRoundedIcon },
                 { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: ViewCarouselRoundedIcon },
-                { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: HistoryRoundedIcon },
                 { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: BookmarkRoundedIcon },
                 { title: dashStr.sidebar.personalSettings, href: "/settings", icon: SettingsRoundedIcon },
             ];

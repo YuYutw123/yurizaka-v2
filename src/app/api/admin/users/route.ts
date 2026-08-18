@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -40,6 +41,7 @@ export async function GET(request: Request) {
                 created_at, 
                 username, 
                 email, 
+                is_suspended,
                 user_roles(roles(name)),
                 comments(count),
                 user_book_lists(count)
@@ -71,7 +73,7 @@ export async function GET(request: Request) {
             total: count || 0
         });
 
-    } catch (err: any) {
-        return NextResponse.json({ message: err.message || "Internal Server Error" }, { status: 500 });
+    } catch (err: unknown) {
+        return NextResponse.json({ message: (err instanceof Error ? err.message : String(err)) || "Internal Server Error" }, { status: 500 });
     }
 }

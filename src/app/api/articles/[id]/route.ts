@@ -4,13 +4,45 @@ import { deleteArticle, getArticle, updateArticle } from "@/lib/repositories/art
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { writeAuditLog } from "@/lib/auditLogger";
 
+import jwt from "jsonwebtoken";
+import { cookies } from "next/headers";
+import type { UserRole } from "@/types/user";
+
 type ParamsPromise = Promise<{ id: string }>;
+
+const secret = process.env.JWT_SECRET ?? "";
+
+async function getTokenUser() {
+    try {
+        const cookiesStore = await cookies();
+        const token = cookiesStore.get("token")?.value;
+        if (!token) return null;
+        return jwt.verify(token, secret) as { id: string; role: UserRole };
+    } catch {
+        return null;
+    }
+}
 
 export async function GET(_req: Request, { params }: { params: ParamsPromise }) {
     try {
         const { id } = await params;
         const article = await getArticle(id);
         if (!article) return NextResponse.json({ message: "Not found" }, { status: 404 });
+
+        const tokenUser = await getTokenUser();
+        const canViewDrafts = tokenUser &&
+            (tokenUser.role === "admin" || tokenUser.role === "editor" ||
+             tokenUser.role === "author" || tokenUser.role === "writer");
+
+        if (article.status === "draft" && !canViewDrafts) {
+            return NextResponse.json({ message: "Not found" }, { status: 404 });
+        }
+
+        // writer 只能看自己的草稿
+        if (article.status === "draft" && tokenUser?.role === "writer" && article.authorId !== tokenUser.id) {
+            return NextResponse.json({ message: "Not found" }, { status: 404 });
+        }
+
         return NextResponse.json({ article });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -22,12 +54,23 @@ export async function GET(_req: Request, { params }: { params: ParamsPromise }) 
 export async function PUT(request: Request, { params }: { params: ParamsPromise }) {
     try {
         const user = await requireAuth();
-        if (!user || (user.role !== "admin" && user.role !== "editor" && user.role !== "author")) {
+        const allowed = ["admin", "editor", "author", "writer"];
+        if (!user || !allowed.includes(user.role)) {
             return NextResponse.json({ message: "Forbidden" }, { status: 403 });
         }
         const { id } = await params;
+
+        // writer 只能編輯自己的文章
+        if (user.role === "writer") {
+            const existing = await getArticle(id);
+            if (!existing) return NextResponse.json({ message: "Not found" }, { status: 404 });
+            if (existing.authorId !== user.id) {
+                return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            }
+        }
+
         const payload = await request.json();
-        
+
         const supabase = getSupabaseAdmin();
         const { data: beforeData } = await supabase.from("articles").select("*").eq("id", id).single();
 
@@ -53,6 +96,7 @@ export async function PUT(request: Request, { params }: { params: ParamsPromise 
 export async function DELETE(_: Request, { params }: { params: ParamsPromise }) {
     try {
         const user = await requireAuth();
+        // writer 不允許刪除文章
         if (!user || (user.role !== "admin" && user.role !== "editor" && user.role !== "author")) {
             return NextResponse.json({ message: "Forbidden" }, { status: 403 });
         }

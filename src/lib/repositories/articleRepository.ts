@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { toSlug } from "@/lib/slugify";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { Article, ArticleInput } from "@/types/article";
@@ -14,6 +15,7 @@ type ArticleRow = {
     thunbnail: string | null;
     password?: string | null;
     description?: string | null;
+    author_id?: string | null;
 };
 
 type CategoryRow = {
@@ -41,9 +43,12 @@ type ArticleListOptions = {
     search?: string;
     sort?: ArticleSortKey;
     status?: "all" | "draft" | "published";
+    authorId?: string;
 };
 
 // 修正對應：前端排序的 date 其實對應資料庫的 created_at
+import { ensureCategory } from "./categoryRepository";
+
 const ARTICLE_SORT_SQL: Record<ArticleSortKey, string> = {
     date_desc: "created_at DESC",
     date_asc: "created_at ASC",
@@ -83,13 +88,14 @@ function mapArticle(row: ArticleRow, categoryName: string | null): Article {
         description: row.description ?? "",
         content: row.content ?? "",
         type: row.type ?? null,
-        thumbnail: row.thunbnail ?? null, // 對接資料庫的 thunbnail
-        date: safeDate, // 映射 created_at 到前端的 date
+        thumbnail: row.thunbnail ?? null,
+        date: safeDate,
         readTime: null,
         categoryId: row.category_id,
         category: categoryName,
         status: row.status === "published" ? "published" : "draft",
         password: row.password ?? null,
+        authorId: row.author_id ?? null,
     };
 }
 
@@ -149,12 +155,18 @@ export async function listArticlesPaged(options: ArticleListOptions = {}) {
     const sortCol = sortKey.startsWith("title") ? "title" : "created_at";
     const ascending = sortKey.endsWith("_asc");
 
+    // writer 角色只能看自己的文章（author_id 為 null 的文章也不顯示）
+    if (options.authorId) {
+        listQuery = listQuery.eq("author_id", options.authorId).not("author_id", "is", null);
+        countQuery = countQuery.eq("author_id", options.authorId).not("author_id", "is", null);
+    }
+
     const from = (page - 1) * pageSize;
     const to = from + pageSize - 1;
 
     const [{ data: rows, error: listError }, { count, error: countError }] = await Promise.all([
         listQuery.is("deleted_at", null).order(sortCol, { ascending }).range(from, to),
-        countQuery,
+        countQuery.is("deleted_at", null),
     ]);
 
     if (listError) throw new Error(listError.message);
@@ -230,8 +242,8 @@ export async function listPublishedArticlesMeta(): Promise<ArticleMeta[]> {
 }
 
 
-type CreateArticlePayload = ArticleInput & { slug?: string };
-type UpdateArticlePayload = Partial<ArticleInput> & { slug?: string };
+type CreateArticlePayload = ArticleInput & { slug?: string; categoryName?: string };
+type UpdateArticlePayload = Partial<ArticleInput> & { slug?: string; categoryName?: string };
 
 function getPayloadContent(input: CreateArticlePayload | UpdateArticlePayload) {
     const payload = input as CreateArticlePayload & { markdown?: string };
@@ -245,6 +257,11 @@ export async function createArticle(input: CreateArticlePayload) {
     const rawSlug = input.slug?.trim() || (input.title ? toSlug(input.title) : "post");
     const slug = await ensureUniqueSlug(rawSlug);
 
+    let categoryId = input.categoryId && input.categoryId.trim() !== "" ? input.categoryId : null;
+    if (!categoryId && input.categoryName && input.categoryName.trim() !== "") {
+        categoryId = await ensureCategory(input.categoryName.trim());
+    }
+
     const { data, error } = await supabase
         .from("articles")
         .insert({
@@ -253,9 +270,10 @@ export async function createArticle(input: CreateArticlePayload) {
             content: getPayloadContent(input),
             description: input.description ?? null,
             type: input.type ?? null,
-            category_id: input.categoryId && input.categoryId.trim() !== "" ? input.categoryId : null,
+            category_id: categoryId,
             thunbnail: input.thumbnail ?? null,
             status: input.status ?? "draft",
+            author_id: (input as CreateArticlePayload & { author_id?: string }).author_id ?? null,
         })
         .select("*")
         .single();
@@ -279,7 +297,7 @@ export async function updateArticle(id: string, input: UpdateArticlePayload) {
         nextSlug = await ensureUniqueSlug(toSlug(input.title), id);
     }
 
-    const updateData: Record<string, unknown> = {
+    const updateData: any = {
         slug: nextSlug,
         status: input.status ?? existing.status,
     };
@@ -289,9 +307,15 @@ export async function updateArticle(id: string, input: UpdateArticlePayload) {
         updateData.content = getPayloadContent(input);
     }
     if ("thumbnail" in input) updateData.thunbnail = input.thumbnail ?? null;
-    if ("categoryId" in input) {
-        updateData.category_id = input.categoryId && input.categoryId.trim() !== "" ? input.categoryId : null;
+
+    if ("categoryId" in input || "categoryName" in input) {
+        let categoryId = input.categoryId && input.categoryId.trim() !== "" ? input.categoryId : null;
+        if (!categoryId && input.categoryName && input.categoryName.trim() !== "") {
+            categoryId = await ensureCategory(input.categoryName.trim());
+        }
+        updateData.category_id = categoryId;
     }
+
     if ("type" in input) updateData.type = input.type ?? null;
     if ("description" in input) updateData.description = input.description ?? null;
 

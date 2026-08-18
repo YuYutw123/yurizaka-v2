@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { notFound } from "next/navigation";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import BookForm from "@/components/dashboard/BookForm";
@@ -23,7 +24,7 @@ export default async function EditBookPage(
     }
 
     if (book.book_types) {
-        book.types = book.book_types.map((bt: any) => bt.types?.name).filter(Boolean);
+        book.types = book.book_types.map((bt: any) => (bt.types as any)?.name).filter(Boolean);
     }
 
     return <BookForm book={book} />;

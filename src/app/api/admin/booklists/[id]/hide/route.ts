@@ -21,7 +21,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         if (error) throw error;
 
         return NextResponse.json({ success: true });
-    } catch (err: any) {
-        return NextResponse.json({ message: err.message || "Internal Server Error" }, { status: 500 });
+    } catch (err: unknown) {
+        return NextResponse.json({ message: (err instanceof Error ? err.message : String(err)) || "Internal Server Error" }, { status: 500 });
     }
 }

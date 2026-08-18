@@ -11,7 +11,7 @@ type BookRow = {
     author: string | null;
     publisher: string | null;
     status: string | null;
-    book_types?: any[] | null;
+    book_types?: Array<{ types?: { name?: string } | Array<{ name?: string }> | null }> | null;
 };
 
 type ArticleRow = {
@@ -22,9 +22,6 @@ type ArticleRow = {
     slug: string | null;
 };
 
-type TagRow = {
-    name: string;
-};
 
 type EventRow = {
     title: string | null;
@@ -48,7 +45,7 @@ function mapBookItem(row: BookRow): BookItem {
     // 取得所有關聯的 type_names，若沒有則為空陣列
     const typeNames = row.book_types?.map(bt => {
         if (Array.isArray(bt.types)) return bt.types[0]?.name;
-        return bt.types?.name;
+        return (bt.types as { name?: string })?.name;
     }).filter(Boolean) || [];
     const typeStr = typeNames.length > 0 ? typeNames.join("、") : null;
     
@@ -153,13 +150,15 @@ export async function getRecommendedBooks(limit = 3): Promise<BookItem[]> {
         .from("books")
         .select("id, isbn, title, author, publisher, status, book_types(types(name))")
         .is("deleted_at", null)
-        .order("created_at", { ascending: false })
-        .limit(limit);
+        .limit(100);
     if (error) {
         console.warn("Failed to load recommended books:", error.message);
         return [];
     }
-    return (data ?? []).map((row) => mapBookItem(row as BookRow));
+    if (!data || data.length === 0) return [];
+    // 隨機打亂排序並選出指定數量
+    const shuffled = [...data].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, limit).map((row) => mapBookItem(row as BookRow));
 }
 
 export async function getHomeShowcaseData(): Promise<HomeShowcaseData> {
@@ -182,16 +181,11 @@ export async function getHomeShowcaseData(): Promise<HomeShowcaseData> {
         articlesQuery = articlesQuery.or(`category_id.is.null,category_id.neq.${systemCategoryId}`);
     }
 
-    const [articlesResult, booksResult, eventsResult] = await Promise.all([
+    const [articlesResult, recommendedBooks, eventsResult] = await Promise.all([
         articlesQuery
             .order("created_at", { ascending: false })
             .limit(8),
-        supabase
-            .from("books")
-            .select("id, isbn, title, author, publisher, status, book_types(types(name))")
-            .is("deleted_at", null)
-            .order("created_at", { ascending: false })
-            .limit(3),
+        getRecommendedBooks(3),
         supabase
             .from("events")
             .select("title, description, start_time, end_time, article_id, articles(slug)")
@@ -201,11 +195,9 @@ export async function getHomeShowcaseData(): Promise<HomeShowcaseData> {
     ]);
 
     const articlesError = articlesResult.error;
-    const booksError = booksResult.error;
     const eventsError = eventsResult.error;
 
     if (articlesError) throw new Error(articlesError.message);
-    if (booksError) throw new Error(booksError.message);
     if (eventsError) throw new Error(eventsError.message);
 
     // Ensure any event that has an article_id will have the article slug
@@ -241,7 +233,7 @@ export async function getHomeShowcaseData(): Promise<HomeShowcaseData> {
     return {
         feedItems: (articlesResult.data ?? []).map((row) => mapFeedItem(row as ArticleRow)),
         tags: tagNames,
-        books: (booksResult.data ?? []).map((row) => mapBookItem(row as BookRow)),
+        books: recommendedBooks,
         events: (eventsResult.data ?? []).map((row) => mapEventItem(row as EventRow)),
     };
 }
@@ -275,13 +267,8 @@ export async function getHomeShowcasePage(page = 1, pageSize = 8, sort?: string)
 
     if (articlesError) throw new Error(articlesError.message);
 
-    const [booksResult, eventsResult] = await Promise.all([
-        supabase
-            .from("books")
-            .select("id, isbn, title, author, publisher, status, book_types(types(name))")
-            .is("deleted_at", null)
-            .order("created_at", { ascending: false })
-            .limit(3),
+    const [recommendedBooks, eventsResult] = await Promise.all([
+        getRecommendedBooks(3),
         supabase
             .from("events")
             .select("title, description, start_time, end_time, article_id, articles(slug)")
@@ -289,7 +276,6 @@ export async function getHomeShowcasePage(page = 1, pageSize = 8, sort?: string)
             .order("start_time", { ascending: true })
             .limit(4),
     ]);
-    if (booksResult.error) throw new Error(booksResult.error.message);
     if (eventsResult.error) throw new Error(eventsResult.error.message);
 
     // Ensure slugs for events on the paginated endpoint as well.
@@ -323,7 +309,7 @@ export async function getHomeShowcasePage(page = 1, pageSize = 8, sort?: string)
         feedItems: (articlesData ?? []).map((row) => mapFeedItem(row as ArticleRow)),
         total: Number(count ?? 0),
         tags: tagNames,
-        books: (booksResult.data ?? []).map((row) => mapBookItem(row as BookRow)),
+        books: recommendedBooks,
         events: (eventsResult.data ?? []).map((row) => mapEventItem(row as EventRow)),
     };
 }

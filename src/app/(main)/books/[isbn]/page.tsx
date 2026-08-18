@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import BookRatingsSection from "@/components/books/BookRatingsSection";
 import BookmarkButton from "@/components/books/BookmarkButton";
@@ -8,6 +9,16 @@ import BookSeriesSection from "@/components/books/BookSeriesSection";
 import { books as booksStr, systemPage as spStr, nav as navStr } from "@/lib/strings";
 
 import { formatDate } from "@/lib/utils";
+
+type BookTypeItem = {
+    types: {
+        id: string;
+        name: string;
+    } | {
+        id: string;
+        name: string;
+    }[] | null;
+};
 
 type BookRow = {
     id: string;
@@ -24,7 +35,7 @@ type BookRow = {
     isbn: string | null;
     image_url: string | null;
     status: string | null;
-    book_types?: any[] | null;
+    book_types?: BookTypeItem[] | null;
     related_links: string[] | null;
     rating_avg: number | null;
     rating_count: number | null;
@@ -59,7 +70,7 @@ async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
         console.error("fetchBook error:", error.message || error);
         return null;
     }
-    return (data as any as BookRow | null);
+    return (data as unknown as BookRow | null);
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -110,7 +121,10 @@ export default async function BookDetailPage({ params }: PageProps) {
         notFound();
     }
 
-    let seriesBooks: any[] = [];
+    const cookieStore = await cookies();
+    const isLoggedIn = !!cookieStore.get("token")?.value;
+
+    let seriesBooks: { id: string; title: string | null; isbn: string | null; image_url: string | null; series_comment: string | null; }[] = [];
     if (book.series_name) {
         const { data } = await supabase
             .from("books")
@@ -124,7 +138,7 @@ export default async function BookDetailPage({ params }: PageProps) {
     const typeNames = book.book_types?.map(bt => {
         if (!bt) return null;
         if (Array.isArray(bt.types)) return bt.types[0]?.name;
-        return bt.types?.name;
+        return (bt.types as { name?: string })?.name;
     }).filter(Boolean) || [];
 
     // JSON-LD 結構化資料
@@ -218,7 +232,7 @@ export default async function BookDetailPage({ params }: PageProps) {
                                 </div>
                             </div>
                             <div className="shrink-0">
-                                <BookmarkButton bookId={book.id} />
+                                <BookmarkButton bookId={book.id} isLoggedIn={isLoggedIn} />
                             </div>
                         </div>
 

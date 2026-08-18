@@ -25,7 +25,7 @@ const Carousel: React.FC<CarouselProps> = ({ items = [] }) => {
 							src={item.image_url || ""}
 							alt={item.title}
 							className="w-full h-full"
-							fit="cover"
+							fit="contain"
 							radius={0}
 						/>
 					</Anchor>

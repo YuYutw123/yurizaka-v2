@@ -19,6 +19,7 @@ import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
 import RestoreRoundedIcon from "@mui/icons-material/RestoreRounded";
 import { dashboard as dashStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
+import { useCustomDialog } from "@/components/providers/CustomDialogProvider";
 
 type User = {
     id: string;
@@ -38,9 +39,10 @@ type CommentData = {
     user_id: string;
     username: string;
     user_suspended: boolean;
-    article_id: string;
-    article_title: string;
-    article_slug: string;
+    type: "article" | "book";
+    target_id: string;
+    target_title: string;
+    target_slug: string | null;
 };
 
 type BooklistData = {
@@ -53,7 +55,12 @@ type BooklistData = {
     user_suspended: boolean;
 };
 
-export default function DashboardUserManager() {
+interface DashboardUserManagerProps {
+    currentUserId?: string;
+}
+
+export default function DashboardUserManager({ currentUserId }: DashboardUserManagerProps) {
+    const dialog = useCustomDialog();
     const [activeTab, setActiveTab] = useState<string | null>("users");
 
     // Users Tab State
@@ -135,7 +142,7 @@ export default function DashboardUserManager() {
     }, [activeTab, fetchUsers, fetchComments, fetchBooklists]);
 
     const handleSuspendUser = async (userId: string, currentStatus: boolean) => {
-        if (!confirm(dashStr.users.confirm.suspend(currentStatus))) return;
+        if (!await dialog.confirm(dashStr.users.confirm.suspend(currentStatus))) return;
         try {
             const res = await fetch(`/api/admin/users/${userId}`, {
                 method: "PUT",
@@ -148,53 +155,77 @@ export default function DashboardUserManager() {
                 if (activeTab === "booklists") fetchBooklists();
             } else {
                 const err = await res.json();
-                alert(err.message || dashStr.users.actions.opFailed);
+                await dialog.alert((err instanceof Error ? err.message : String(err)) || dashStr.users.actions.opFailed);
             }
         } catch (err) {
-            alert(dashStr.users.actions.opFailed);
+            await dialog.alert(dashStr.users.actions.opFailed);
+        }
+    };
+
+    const handleRoleChange = async (userId: string, newRole: string) => {
+        if (!await dialog.confirm(dashStr.users.confirm.changeRole(newRole))) {
+            fetchUsers();
+            return;
+        }
+        try {
+            const res = await fetch(`/api/admin/users/${userId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ role: newRole })
+            });
+            if (res.ok) {
+                fetchUsers();
+            } else {
+                const err = await res.json();
+                await dialog.alert((err instanceof Error ? err.message : String(err)) || dashStr.users.actions.opFailed);
+                fetchUsers();
+            }
+        } catch (err) {
+            await dialog.alert(dashStr.users.actions.opFailed);
+            fetchUsers();
         }
     };
 
     const handleDeleteUser = async (userId: string) => {
-        if (!confirm(dashStr.users.confirm.delete)) return;
+        if (!await dialog.confirm(dashStr.users.confirm.delete)) return;
         try {
             const res = await fetch(`/api/admin/users/${userId}`, { method: "DELETE" });
             if (res.ok) {
                 fetchUsers();
             } else {
                 const err = await res.json();
-                alert(err.message || dashStr.users.actions.delFailed);
+                await dialog.alert((err instanceof Error ? err.message : String(err)) || dashStr.users.actions.delFailed);
             }
         } catch (err) {
-            alert(dashStr.users.actions.delFailed);
+            await dialog.alert(dashStr.users.actions.delFailed);
         }
     };
 
-    const handleDeleteComment = async (commentId: string) => {
-        if (!confirm(dashStr.users.confirm.deleteComment)) return;
+    const handleDeleteComment = async (commentId: string, type: "article" | "book") => {
+        if (!await dialog.confirm(dashStr.users.confirm.deleteComment)) return;
         try {
-            const res = await fetch(`/api/admin/comments/${commentId}`, { method: "DELETE" });
+            const res = await fetch(`/api/admin/comments/${commentId}?type=${type}`, { method: "DELETE" });
             if (res.ok) {
                 fetchComments();
             } else {
-                alert(dashStr.users.actions.delFailed);
+                await dialog.alert(dashStr.users.actions.delFailed);
             }
         } catch (err) {
-            alert(dashStr.users.actions.delFailed);
+            await dialog.alert(dashStr.users.actions.delFailed);
         }
     };
 
     const handleHideBooklist = async (listId: string) => {
-        if (!confirm(dashStr.users.confirm.hideBooklist)) return;
+        if (!await dialog.confirm(dashStr.users.confirm.hideBooklist)) return;
         try {
             const res = await fetch(`/api/admin/booklists/${listId}/hide`, { method: "POST" });
             if (res.ok) {
                 fetchBooklists();
             } else {
-                alert(dashStr.users.actions.opFailed);
+                await dialog.alert(dashStr.users.actions.opFailed);
             }
         } catch (err) {
-            alert(dashStr.users.actions.opFailed);
+            await dialog.alert(dashStr.users.actions.opFailed);
         }
     };
 
@@ -265,9 +296,26 @@ export default function DashboardUserManager() {
                                                 <div className="text-xs text-[#a48a99]">{u.email}</div>
                                             </Table.Td>
                                             <Table.Td>
-                                                <Badge color={u.role === 'admin' ? 'grape' : 'gray'} variant="light">
-                                                    {u.role}
-                                                </Badge>
+                                                <Select
+                                                    value={u.role}
+                                                    data={[
+                                                        { value: "admin", label: "admin" },
+                                                        { value: "editor", label: "editor" },
+                                                        { value: "viewer", label: "viewer" },
+                                                    ]}
+                                                    size="xs"
+                                                    w={100}
+                                                    disabled={u.id === currentUserId}
+                                                    onChange={(val) => {
+                                                        if (val) handleRoleChange(u.id, val);
+                                                    }}
+                                                    styles={{
+                                                        input: {
+                                                            fontWeight: 500,
+                                                            color: u.role === 'admin' ? '#7048e8' : '#495057',
+                                                        }
+                                                    }}
+                                                />
                                             </Table.Td>
                                             <Table.Td>
                                                 {u.is_suspended ? (
@@ -353,9 +401,21 @@ export default function DashboardUserManager() {
                                                 </p>
                                             </Table.Td>
                                             <Table.Td>
-                                                <a href={`/article/${c.article_slug}`} target="_blank" className="text-xs text-pink-600 hover:underline">
-                                                    {c.article_title}
-                                                </a>
+                                                {c.target_slug ? (
+                                                    <a href={c.target_slug} target="_blank" className="text-xs text-pink-600 hover:underline flex items-center gap-1.5">
+                                                        <Badge size="xs" variant="outline" color={c.type === "book" ? "blue" : "pink"}>
+                                                            {c.type === "book" ? "書籍" : "文章"}
+                                                        </Badge>
+                                                        <span className="truncate max-w-[150px]">{c.target_title}</span>
+                                                    </a>
+                                                ) : (
+                                                    <span className="text-xs text-[#a48a99] flex items-center gap-1.5">
+                                                        <Badge size="xs" variant="outline" color={c.type === "book" ? "blue" : "pink"}>
+                                                            {c.type === "book" ? "書籍" : "文章"}
+                                                        </Badge>
+                                                        {c.target_title}
+                                                    </span>
+                                                )}
                                             </Table.Td>
                                             <Table.Td>
                                                 <span className="text-xs text-[#a48a99]">
@@ -364,7 +424,7 @@ export default function DashboardUserManager() {
                                             </Table.Td>
                                             <Table.Td>
                                                 <div className="flex gap-2">
-                                                    <Button variant="light" color="red" size="xs" onClick={() => handleDeleteComment(c.id)}>
+                                                    <Button variant="light" color="red" size="xs" onClick={() => handleDeleteComment(c.id, c.type)}>
                                                         {dashStr.users.actions.deleteComment}
                                                     </Button>
                                                     {!c.user_suspended && (

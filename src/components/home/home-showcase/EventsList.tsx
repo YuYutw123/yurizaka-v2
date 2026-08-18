@@ -15,7 +15,7 @@ export default function EventsList({ events }: EventsListProps) {
             <div className="flex items-center justify-between mb-4">
                 <div>
                     <h3 className="text-xl font-semibold text-[#1e1220]">近期活動</h3>
-                    <p className="mt-1 text-sm text-[#6b5462]">最新的站內活動與讀者聚會</p>
+                    <p className="mt-1 text-sm text-[#6b5462]">最新的站內活動</p>
                 </div>
             </div>
 

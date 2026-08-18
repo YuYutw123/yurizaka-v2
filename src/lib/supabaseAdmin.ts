@@ -31,6 +31,9 @@ export function getSupabaseAdmin() {
             autoRefreshToken: false,
             detectSessionInUrl: false,
         },
+        global: {
+            fetch: (url, init) => fetch(url, { ...init, cache: "no-store" }),
+        },
     });
 
     return globalWithSupabase.__supabaseAdmin;

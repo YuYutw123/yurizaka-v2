@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -6,13 +7,13 @@ export async function GET() {
     try {
         const supabase = getSupabaseAdmin();
 
-        // 1. 公開書單（最新 12 個）
+        // 1. 公開書單（最新 6 個）
         const { data: listsData } = await supabase
             .from("user_book_lists")
             .select("id, name, description, share_token, created_at, user_id, users(username)")
             .eq("is_public", true)
             .order("created_at", { ascending: false })
-            .limit(12);
+            .limit(6);
 
         // 取得各書單的書籍數量 + 前三本封面
         const listIds = (listsData ?? []).map((l) => l.id);
@@ -27,7 +28,7 @@ export async function GET() {
 
             for (const item of (items ?? []) as any[]) {
                 const listId = item.list_id;
-                const img = item.user_books?.books?.image_url;
+                const img = (item.user_books as any)?.books?.image_url;
                 if (!itemsMap[listId]) itemsMap[listId] = [];
                 if (img && itemsMap[listId].length < 3) {
                     itemsMap[listId].push(img);
@@ -72,7 +73,7 @@ export async function GET() {
                 articles(id, title, slug)
             `)
             .order("created_at", { ascending: false })
-            .limit(12);
+            .limit(6);
 
         const articleComments = (commentsData ?? []).map((row: any) => ({
             id: `ac-${row.id}`,
@@ -102,7 +103,7 @@ export async function GET() {
             .neq("comment", "")
             .is("deleted_at", null)
             .order("created_at", { ascending: false })
-            .limit(12);
+            .limit(6);
 
         const bookComments = (bookRatingsData ?? []).map((row: any) => ({
             id: `br-${row.id}`,
@@ -123,10 +124,10 @@ export async function GET() {
             rating: row.rating as number | null,
         }));
 
-        // 合併 + 按時間排序，取最新 12 筆
+        // 合併 + 按時間排序，取最新 6 筆
         const comments = [...articleComments, ...bookComments]
             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-            .slice(0, 12);
+            .slice(0, 6);
 
         return NextResponse.json({ lists, comments });
     } catch (err) {

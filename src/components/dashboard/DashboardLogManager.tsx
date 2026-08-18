@@ -20,6 +20,7 @@ import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import { dashboard as dashStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
 import { diffJson } from "diff";
+import { useCustomDialog } from "@/components/providers/CustomDialogProvider";
 
 type AuditLog = {
     id: string;
@@ -28,8 +29,8 @@ type AuditLog = {
     action_type: string;
     target_type: string;
     target_id: string;
-    before_data: any;
-    after_data: any;
+    before_data: unknown;
+    after_data: unknown;
     users?: {
         username: string | null;
         email: string;
@@ -43,6 +44,7 @@ const ACTION_COLORS: Record<string, string> = {
 };
 
 export default function DashboardLogManager() {
+    const dialog = useCustomDialog();
     const [logs, setLogs] = useState<AuditLog[]>([]);
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -74,7 +76,7 @@ export default function DashboardLogManager() {
     }, [fetchLogs]);
 
     const handleRollback = async (logId: string) => {
-        if (!confirm(dashStr.logs.confirmRollback)) return;
+        if (!await dialog.confirm(dashStr.logs.confirmRollback)) return;
         
         setRollingBack(logId);
         try {
@@ -85,14 +87,14 @@ export default function DashboardLogManager() {
             });
 
             if (res.ok) {
-                alert(dashStr.logs.rollbackSuccess);
+                await dialog.alert(dashStr.logs.rollbackSuccess);
                 fetchLogs();
             } else {
                 const err = await res.json();
-                alert(err.error || err.message || dashStr.logs.rollbackFailed);
+                await dialog.alert((err as { error?: string }).error || (err instanceof Error ? err.message : String(err)) || dashStr.logs.rollbackFailed);
             }
         } catch (err) {
-            alert(dashStr.logs.rollbackFailed);
+            await dialog.alert(dashStr.logs.rollbackFailed);
         } finally {
             setRollingBack(null);
         }

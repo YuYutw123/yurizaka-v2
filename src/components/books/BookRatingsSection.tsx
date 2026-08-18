@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -117,8 +118,8 @@ export default function BookRatingsSection({ bookId }: BookRatingsSectionProps) 
             setIsEditing(false);
             await fetchRatings();
             router.refresh();
-        } catch (err: any) {
-            setErrorMsg(err.message || bookStr.ratings.unknownError);
+        } catch (err: unknown) {
+            setErrorMsg((err instanceof Error ? err.message : String(err)) || bookStr.ratings.unknownError);
         } finally {
             setSaving(false);
         }
@@ -143,8 +144,8 @@ export default function BookRatingsSection({ bookId }: BookRatingsSectionProps) 
             setIsEditing(false);
             await fetchRatings();
             router.refresh();
-        } catch (err: any) {
-            setErrorMsg(err.message || bookStr.ratings.unknownError);
+        } catch (err: unknown) {
+            setErrorMsg((err instanceof Error ? err.message : String(err)) || bookStr.ratings.unknownError);
         } finally {
             setSaving(false);
             setOpenMenuId(null);

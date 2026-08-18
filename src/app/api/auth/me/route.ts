@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/lib/jwt";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -14,13 +15,15 @@ export async function GET(request: Request) {
         }
 
         const supabase = getSupabaseAdmin();
-        const [userRes, roleRes] = await Promise.all([
+        const [userRes, roleRes, authUserRes] = await Promise.all([
             supabase.from("users").select("username, email, is_suspended").eq("id", payload.id).maybeSingle(),
-            supabase.from("user_roles").select("roles(name)").eq("user_id", payload.id).maybeSingle()
+            supabase.from("user_roles").select("roles(name)").eq("user_id", payload.id).maybeSingle(),
+            supabase.auth.admin.getUserById(payload.id).catch(() => ({ data: { user: null }, error: null })),
         ]);
 
         const dbUser = userRes.data;
         const role = (roleRes.data as any)?.roles?.name || "viewer";
+        const avatarUrl = authUserRes.data?.user?.user_metadata?.avatar_url || authUserRes.data?.user?.user_metadata?.picture || null;
 
         return NextResponse.json({
             user: {
@@ -29,6 +32,7 @@ export async function GET(request: Request) {
                 username: dbUser?.username || dbUser?.email || "使用者",
                 email: dbUser?.email || "",
                 is_suspended: dbUser?.is_suspended || false,
+                avatarUrl,
             },
         });
     } catch {

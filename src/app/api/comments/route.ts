@@ -36,9 +36,12 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-    const user = (await requireAuth()) as { id: string; role: string };
+    const user = await requireAuth();
     if (!user?.id) {
         return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+    if (user.is_suspended) {
+        return NextResponse.json({ message: "Account suspended" }, { status: 403 });
     }
 
     const payload = await request.json().catch(() => null);
@@ -92,9 +95,12 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-    const user = (await requireAuth()) as { id: string; role: string };
+    const user = await requireAuth();
     if (!user?.id) {
         return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+    if (user.is_suspended) {
+        return NextResponse.json({ message: "Account suspended" }, { status: 403 });
     }
 
     const payload = await request.json().catch(() => null);
@@ -130,9 +136,12 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-    const user = (await requireAuth()) as { id: string; role: string };
+    const user = await requireAuth();
     if (!user?.id) {
         return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+    if (user.is_suspended) {
+        return NextResponse.json({ message: "Account suspended" }, { status: 403 });
     }
 
     const url = new URL(request.url);

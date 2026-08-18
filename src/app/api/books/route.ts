@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
@@ -109,16 +110,33 @@ export async function POST(request: Request) {
 
         // Extract types string array
         const types = Array.isArray(payload.types) ? payload.types : [];
-        delete payload.types;
 
-        if (!payload.isbn || payload.isbn.trim() === "") {
-            payload.isbn = null;
-        }
+        // [Security] Whitelist allowed fields to prevent mass assignment.
+        // Only explicitly listed fields are written to the DB.
+        const bookData = {
+            title: payload.title ?? null,
+            author: payload.author ?? null,
+            publisher: payload.publisher ?? null,
+            isbn: payload.isbn?.trim() || null,
+            image_url: payload.image_url ?? null,
+            description: payload.description ?? null,
+            publish_date: payload.publish_date ?? null,
+            publish_place: payload.publish_place ?? null,
+            language: payload.language ?? null,
+            edition: payload.edition ?? null,
+            binding: payload.binding ?? null,
+            rating_label: payload.rating_label ?? null,
+            status: payload.status ?? "draft",
+            alt_titles: payload.alt_titles ?? null,
+            series_name: payload.series_name ?? null,
+            series_order: payload.series_order ?? null,
+            relations: payload.relations ?? null,
+        };
 
         const supabase = getSupabaseAdmin();
         const { data, error } = await supabase
             .from("books")
-            .insert(payload)
+            .insert(bookData)
             .select()
             .single();
 

@@ -37,7 +37,7 @@ export default function Navbar() {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const navItems = navItemsTheme;
     const [isScrolled, setIsScrolled] = useState(false);
-    const [user, setUser] = useState<{ id: string; role: string; username?: string } | null>(null);
+    const [user, setUser] = useState<{ id: string; role: string; username?: string; avatarUrl?: string | null } | null>(null);
     const profileHref = user?.role === "viewer" ? "/settings" : "/dashboard";
 
     const headerClasses = "bg-pink-300 text-white shadow-md";
@@ -156,11 +156,15 @@ export default function Navbar() {
                                 <button
                                     type="button"
                                     onClick={handleUserClick}
-                                    className="group relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-pink-200 to-pink-400 text-white text-xs font-bold uppercase shadow-md ring-2 ring-white transition hover:ring-pink-300 hover:shadow-lg cursor-pointer border-0 shrink-0"
+                                    className="group relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-pink-200 to-pink-400 text-white text-xs font-bold uppercase shadow-md ring-2 ring-white transition hover:ring-pink-300 hover:shadow-lg cursor-pointer border-0 shrink-0 overflow-hidden"
                                     aria-label={navStr.profileMenuLabel}
                                     title={user.username || navStr.defaultUsername}
                                 >
-                                    {(user.username || navStr.defaultUsername).slice(0, 2)}
+                                    {user.avatarUrl ? (
+                                        <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
+                                    ) : (
+                                        (user.username || navStr.defaultUsername).slice(0, 2)
+                                    )}
                                 </button>
 
                                 {dropdownOpen && (
@@ -244,8 +248,12 @@ export default function Navbar() {
                         <>
                             {/* 行動端使用者頭貼資訊區 */}
                             <div className="flex items-center gap-3 px-4 py-2.5 mb-1 bg-pink-50/70 rounded-2xl border border-pink-100/60">
-                                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-pink-200 to-pink-400 flex items-center justify-center text-xs font-bold text-white shrink-0 uppercase shadow ring-2 ring-white">
-                                    {(user.username || navStr.defaultUsername).slice(0, 2)}
+                                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-pink-200 to-pink-400 flex items-center justify-center text-xs font-bold text-white shrink-0 uppercase shadow ring-2 ring-white overflow-hidden">
+                                    {user.avatarUrl ? (
+                                        <img src={user.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
+                                    ) : (
+                                        (user.username || navStr.defaultUsername).slice(0, 2)
+                                    )}
                                 </div>
                                 <span className="text-sm font-bold text-pink-950 truncate">
                                     {user.username || navStr.defaultUsername}

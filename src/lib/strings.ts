@@ -240,8 +240,8 @@ export const booklist = {
 // ────────────────────────────────────────────────
 export const dashboard = {
   // 概覽
-  overviewTitle: "管理後台概覽",
-  overviewDesc: "歡迎使用「百合坂」後台，在此管理文章與首頁資訊。",
+  overviewTitle: "Dashboard",
+  overviewDesc: "有什麼Bug或建議再跟我說zzZ",
   articleCount: "文章數",
   articleCountDesc: "已發布",
   draftCount: "草稿數",
@@ -285,7 +285,7 @@ export const dashboard = {
       actions: "操作",
     },
     status: {
-      suspended: "已停權",
+      suspended: "停權",
       normal: "正常",
     },
     actions: {
@@ -302,6 +302,7 @@ export const dashboard = {
       delete: "確定要刪除此使用者嗎？此操作將進行軟刪除。",
       deleteComment: "確定要刪除此違規留言嗎？",
       hideBooklist: "確定要將此公開書單強制設為私人嗎？",
+      changeRole: (role: string) => `確定要將此使用者的權限變更為 ${role} 嗎？`,
     },
     sort: {
       dateDesc: "註冊時間 (新到舊)",
@@ -318,7 +319,7 @@ export const dashboard = {
     commentsHeaders: {
       author: "發布者",
       content: "留言內容",
-      article: "出處文章",
+      article: "出處文章 / 書籍",
       time: "時間",
       actions: "操作",
     },
@@ -469,7 +470,7 @@ export const dashboard = {
     saveCategory: "儲存分類",
     cancel: "取消",
     categoryListAndSort: "分類列表與排序",
-    categorySortHint: "拖曳滑桿 ☰ 可調整前台的顯示排序。",
+    categorySortHint: "拖曳滑桿可調整前台的顯示排序。",
     categorySavingSort: "排序儲存中...",
     noCategories: "目前無任何分類",
     categoryTableTitle: "標題",
@@ -827,6 +828,8 @@ export const common = {
   search: "搜尋",
   noData: "目前沒有資料。",
   noCover: "無封面",
+  dialogAlertTitle: "系統提示",
+  dialogConfirmTitle: "確認提示",
 } as const;
 
 // ────────────────────────────────────────────────
@@ -847,6 +850,7 @@ export const explore = {
   anonymous: "匿名",
   booksUnit: "本",
   defaultReader: "讀者",
+  moreBooklists: "顯示更多書單",
   searchPlaceholder: "搜尋文章、書籍、活動等資訊...",
   clearSearch: "清除搜尋",
   searchResultsTitle: "搜尋結果",
@@ -867,5 +871,22 @@ export const explore = {
   unknownEvent: "未命名活動",
   emptyList: "空書單",
   moreInfo: "查看詳情",
+} as const;
+
+// ────────────────────────────────────────────────
+// 公開書單總覽（Public Booklists Page）
+// ────────────────────────────────────────────────
+export const publicBooklists = {
+  metaTitle: "所有公開書單 — 百合坂",
+  metaDesc: "探索由其他讀者建立的公開書單，尋找更多百合作品。",
+  pageTitle: "公開書單",
+  pageDesc: "探索由讀者們建立的精選書單",
+  searchPlaceholder: "搜尋書單名稱或描述...",
+  sortDateDesc: "最新建立",
+  sortDateAsc: "最舊建立",
+  sortAlphaAsc: "名稱 A-Z",
+  sortAlphaDesc: "名稱 Z-A",
+  noResults: "找不到符合條件的書單",
+  bookCount: (n: number) => `${n} 本`,
 } as const;
 

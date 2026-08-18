@@ -1,8 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Select } from "@mantine/core";
+import { Autocomplete } from "@mantine/core";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import type { Article } from "@/types/article";
@@ -27,12 +28,12 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
     const [formKey, setFormKey] = useState("new");
     const [showPreview, setShowPreview] = useState(false);
     const [categories, setCategories] = useState<{ value: string; label: string }[]>([]);
-    const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+    const [categoryInput, setCategoryInput] = useState<string>("");
 
     useEffect(() => {
         setFormKey(article?.id ?? "new");
         setMarkdown(article?.content ?? dashStr.composer.defaultContent);
-        setSelectedCategoryId(article?.categoryId ?? null);
+        setCategoryInput(article?.category ?? "");
     }, [article]);
 
     useEffect(() => {
@@ -170,7 +171,11 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
         const endpoint = isEditing ? `/api/articles/${article!.id}` : "/api/articles";
         const method = isEditing ? "PUT" : "POST";
 
-        const categoryId = (formData.get("categoryId") as string) ?? null;
+        const categoryNameInput = (formData.get("categoryName") as string) ?? "";
+        const trimmedCategoryName = categoryNameInput.trim();
+        const existingCategory = categories.find(c => c.label === trimmedCategoryName);
+        const categoryId = existingCategory ? existingCategory.value : null;
+        const newCategoryName = existingCategory ? null : trimmedCategoryName;
 
         const res = await fetch(endpoint, {
             method,
@@ -184,7 +189,8 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                 date: formData.get("date"),
                 readTime: formData.get("readTime"),
                 categoryId,
-                type: normalizedType,
+                categoryName: newCategoryName,
+                type: existingCategory?.label || newCategoryName || normalizedType,
                 slug: rawSlug || undefined,
                 status: (formData.get("status") as string) ?? "draft",
             }),
@@ -236,27 +242,16 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                     </label>
                     <label className="flex flex-col gap-1 text-[#6b5462]">
                         {dashStr.composer.category}
-                        <Select
-                            name="categoryId"
-                            data={categories}
+                        <Autocomplete
+                            name="categoryName"
+                            data={categories.map(c => c.label)}
                             placeholder={dashStr.composer.categoryPlaceholder}
-                            searchable
-                            clearable
-                            value={selectedCategoryId ?? undefined}
-                            onChange={(val) => setSelectedCategoryId(val ?? null)}
+                            value={categoryInput}
+                            onChange={setCategoryInput}
                             className="w-full"
                         />
-                        <input type="hidden" name="categoryId" value={selectedCategoryId ?? ""} />
                     </label>
-                    <label className="flex flex-col gap-1 text-[#6b5462]">
-                        {dashStr.composer.type}
-                        <input
-                            name="type"
-                            defaultValue={article?.type ?? ""}
-                            placeholder={dashStr.composer.typePlaceholder}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
-                        />
-                    </label>
+
 
                     <label className="flex flex-col gap-1 text-[#6b5462] md:col-span-2">
                         {dashStr.composer.thumbnail}

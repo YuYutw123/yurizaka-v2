@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
@@ -48,6 +49,9 @@ export async function POST(request: Request) {
         if (!user?.id) {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
         }
+        if (user.is_suspended) {
+            return NextResponse.json({ message: "Account suspended" }, { status: 403 });
+        }
 
         const { bookId, rating, comment } = await request.json();
         if (!bookId || typeof rating !== "number") {
@@ -88,6 +92,9 @@ export async function DELETE(request: Request) {
         const user = await requireAuth();
         if (!user?.id) {
             return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        }
+        if (user.is_suspended) {
+            return NextResponse.json({ message: "Account suspended" }, { status: 403 });
         }
 
         const url = new URL(request.url);

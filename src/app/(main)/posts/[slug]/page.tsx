@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { format } from "date-fns";
+import { formatDate } from "@/lib/utils";
 import Link from "next/link";
 import { getArticleBySlug, listPublishedArticlesMeta } from "@/lib/repositories/articleRepository";
 import { getRecommendedBooks } from "@/lib/repositories/homeRepository";
@@ -18,6 +18,8 @@ import { site, posts, systemPage } from "@/lib/strings";
 
 type PostPageProps = { params: Promise<{ slug: string }> };
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata({ params }: PostPageProps) {
     const { slug } = await params;
@@ -63,7 +65,7 @@ export default async function PostPage({ params }: PostPageProps) {
     const article = await getArticleBySlug(slug);
     if (!article) notFound();
 
-    const formattedDate = format(new Date(article.date), "yyyy-MM-dd");
+    const formattedDate = formatDate(article.date);
     const hasThumbnail = Boolean(article.thumbnail);
     const topSpacing = hasThumbnail ? "mt-[200px] md:mt-[38vh]" : "mt-4 md:mt-8";
 
@@ -170,7 +172,7 @@ export default async function PostPage({ params }: PostPageProps) {
                                                 >
                                                     <MarkdownRenderer content={article.content} />
                                                 </div>
-                                                <Comments articleId={article.id} />
+                                                {/* <Comments articleId={article.id} /> */}
                                             </>
                                         )}
                                     </article>

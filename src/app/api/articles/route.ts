@@ -3,12 +3,36 @@ import { listArticles, createArticle } from "@/lib/repositories/articleRepositor
 import { requireAuth } from "@/server/requireAuth";
 import { writeAuditLog } from "@/lib/auditLogger";
 
+import jwt from "jsonwebtoken";
+import { cookies } from "next/headers";
+import type { UserRole } from "@/types/user";
+
+const secret = process.env.JWT_SECRET ?? "";
+
+async function canViewDrafts() {
+    try {
+        const cookiesStore = await cookies();
+        const token = cookiesStore.get("token")?.value;
+        if (!token) return false;
+        const decoded = jwt.verify(token, secret) as { role: UserRole };
+        return decoded.role === "admin" || decoded.role === "editor" || decoded.role === "author" || decoded.role === "writer";
+    } catch {
+        return false;
+    }
+}
+
 export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
         const statusParam = searchParams.get("status");
-        const status: "all" | "draft" | "published" =
-            statusParam === "published" || statusParam === "draft" ? (statusParam as "published" | "draft") : "all";
+        
+        const showDrafts = await canViewDrafts();
+        let status: "all" | "draft" | "published" = "published";
+        
+        if (showDrafts) {
+            status = statusParam === "published" || statusParam === "draft" ? (statusParam as "published" | "draft") : "all";
+        }
+
         const articles = await listArticles({ status });
         return NextResponse.json({ articles });
     } catch (err) {
@@ -21,10 +45,15 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     try {
         const user = await requireAuth();
-        if (!user || (user.role !== "admin" && user.role !== "editor" && user.role !== "author")) {
+        const allowed = ["admin", "editor", "author", "writer"];
+        if (!user || !allowed.includes(user.role)) {
             return NextResponse.json({ message: "Forbidden" }, { status: 403 });
         }
         const payload = await request.json();
+        // writer 自動帶入自己的 author_id
+        if (user.role === "writer") {
+            payload.author_id = user.id;
+        }
         const article = await createArticle(payload);
         if (!article) {
             return NextResponse.json({ message: "Failed to create article" }, { status: 500 });

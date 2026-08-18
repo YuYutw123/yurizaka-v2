@@ -249,7 +249,7 @@ export default function DashboardBookManager() {
                 fetchBooks();
             } else {
                 const err = await res.json();
-                alert(err.error || dashStr.books.deleteFailed);
+                alert((err as { error?: string }).error || dashStr.books.deleteFailed);
             }
         } catch (err) {
             alert(dashStr.books.deleteFailed);
@@ -292,7 +292,7 @@ export default function DashboardBookManager() {
                 router.refresh();
             } else {
                 const err = await res.json();
-                alert(err.error || dashStr.books.categorySaveFailed);
+                alert((err as { error?: string }).error || dashStr.books.categorySaveFailed);
             }
         } catch (err) {
             alert(dashStr.books.categorySaveFailed);
@@ -314,7 +314,7 @@ export default function DashboardBookManager() {
                 router.refresh();
             } else {
                 const err = await res.json();
-                alert(err.error || dashStr.books.categoryDeleteFailed);
+                alert((err as { error?: string }).error || dashStr.books.categoryDeleteFailed);
             }
         } catch (err) {
             alert(dashStr.books.categoryDeleteFailed);
@@ -584,7 +584,7 @@ export default function DashboardBookManager() {
                         </div>
 
                         <div className="border-t border-pink-50 pt-3">
-                            <div className="text-sm font-medium text-[#2d1c26] mb-2">
+                            <div className="text-md font-bold text-[#2d1c26] mb-2">
                                 {dashStr.books.categoryColumnsLabel}
                             </div>
                             <div className="space-y-2 max-w-2xl">

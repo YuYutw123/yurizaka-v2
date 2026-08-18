@@ -64,8 +64,8 @@ export default function SettingsPage() {
 
             setMessage({ type: "success", text: settingsStr.saveSuccess });
             setUser(data.user);
-        } catch (err: any) {
-            setMessage({ type: "error", text: err.message || settingsStr.errors.unknownError });
+        } catch (err: unknown) {
+            setMessage({ type: "error", text: (err as Error).message || settingsStr.errors.unknownError });
         } finally {
             setSaving(false);
         }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { format } from "date-fns";
+import { formatDate } from "@/lib/utils";
 import { Pagination, Table, Badge, Menu, ActionIcon, Text, Group } from "@mantine/core";
 import type { Article } from "@/types/article";
 import type { ArticleSortKey } from "@/lib/repositories/articleRepository";
@@ -200,7 +200,7 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                                             </Table.Td>
                                             <Table.Td>
                                                 <Text size="sm" c="#6b5462">
-                                                    {format(new Date(post.date), "yyyy-MM-dd")}
+                                                    {formatDate(post.date)}
                                                 </Text>
                                             </Table.Td>
                                             <Table.Td>

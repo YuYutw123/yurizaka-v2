@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -69,9 +70,9 @@ export async function GET(_request: Request, { params }: Params) {
 
             books = (userBooks ?? []).map((row: any) => {
                 const book = row.books;
-                const typeNames = book?.book_types?.map((bt: any) => {
+                const typeNames = (book?.book_types as any[])?.map((bt: any) => {
                     if (Array.isArray(bt.types)) return bt.types[0]?.name;
-                    return bt.types?.name;
+                    return (bt.types as any)?.name;
                 }).filter(Boolean) || [];
                 const typeStr = typeNames.length > 0 ? typeNames.join("、") : null;
 

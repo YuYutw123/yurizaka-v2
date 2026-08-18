@@ -1,10 +1,11 @@
 "use client";
 
 // 1. 引入 HoverCard 元件
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Badge, Box, Card, Center, Group, HoverCard, Image, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import type { BookRecord, SortOption } from "@/types/book";
-import BookmarkButton from "@/components/books/BookmarkButton";
+import BookmarkButton, { checkIsLoggedIn, getGlobalIsLoggedIn } from "@/components/books/BookmarkButton";
 import { worklist as wlStr } from "@/lib/strings";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import TableLoadingOverlay from "@/components/ui/TableLoadingOverlay";
@@ -24,13 +25,13 @@ function getEditionBadgeColor(edition: string | null) {
     return EDITION_BADGE_COLORS[hash % EDITION_BADGE_COLORS.length];
 }
 
-function BookGridCard({ book }: { book: BookRecord }) {
+function BookGridCard({ book, isLoggedIn }: { book: BookRecord; isLoggedIn?: boolean }) {
     const detailsHref = book.isbn ? `/books/${encodeURIComponent(book.isbn)}` : null;
     return (
         <Card radius="md" padding="md" className="border border-[#f3d5e4] bg-white shadow-sm hover:shadow-md hover:border-pink-300 transition duration-200 h-full relative rounded-2xl">
             {book.id && (
                 <div className="absolute right-3 top-3 z-10">
-                    <BookmarkButton bookId={book.id} size="sm" />
+                    <BookmarkButton bookId={book.id} size="sm" isLoggedIn={isLoggedIn} />
                 </div>
             )}
             <Group align="flex-start" wrap="nowrap" gap="md">
@@ -130,7 +131,23 @@ function SortIcon({ col, sortOption }: { col: string; sortOption?: string }) {
     );
 }
 
-export default function WorklistBooks({ books, viewMode, sortOption, onSort, isLoading, columns }: WorklistBooksProps) {
+export default function WorklistBooks({ books, viewMode, sortOption, onSort, isLoading, columns }: WorklistBooksProps): React.ReactElement | null {
+    const [userLoggedIn, setUserLoggedIn] = useState<boolean>(() => {
+        return getGlobalIsLoggedIn() ?? false;
+    });
+
+    useEffect(() => {
+        let mounted = true;
+        checkIsLoggedIn().then((loggedIn) => {
+            if (mounted) {
+                setUserLoggedIn(loggedIn);
+            }
+        });
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
     const defaultColumns = [
         { key: "title", label: wlStr.tableHeaders.title },
         { key: "edition", label: wlStr.tableHeaders.edition },
@@ -154,7 +171,7 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
         return (
             <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
                 {books.map((book, index) => (
-                    <BookGridCard key={`${book.title ?? "book"}-${index}`} book={book} />
+                    <BookGridCard key={`${book.title ?? "book"}-${index}`} book={book} isLoggedIn={userLoggedIn} />
                 ))}
             </SimpleGrid>
         );
@@ -237,7 +254,9 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                                         </Table.Th>
                                     );
                                 })}
-                                <Table.Th w={80} style={{ textAlign: "right" }}>{wlStr.tableHeaders.bookmark}</Table.Th>
+                                {userLoggedIn && (
+                                    <Table.Th w={80} style={{ textAlign: "right" }}>{wlStr.tableHeaders.bookmark}</Table.Th>
+                                )}
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody className={isLoading && books.length > 0 ? "opacity-40 pointer-events-none transition-opacity duration-200" : ""}>
@@ -351,9 +370,11 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                                                 return <Table.Td key={col.key}>—</Table.Td>;
                                         }
                                     })}
-                                    <Table.Td style={{ textAlign: "right" }}>
-                                        {book.id && <BookmarkButton bookId={book.id} size="sm" />}
-                                    </Table.Td>
+                                    {userLoggedIn && (
+                                        <Table.Td style={{ textAlign: "right" }}>
+                                            {book.id && <BookmarkButton bookId={book.id} size="sm" isLoggedIn={userLoggedIn} />}
+                                        </Table.Td>
+                                    )}
                                 </Table.Tr>
                             ))}
                         </Table.Tbody>

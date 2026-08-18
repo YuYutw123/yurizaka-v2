@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
@@ -37,7 +38,7 @@ export async function PATCH(request: Request, { params }: Params) {
             return NextResponse.json({ message: "Not found" }, { status: 404 });
         }
 
-        const updates: Record<string, unknown> = {};
+        const updates: any = {};
         if (name !== undefined) updates.name = name.trim();
         if (description !== undefined) updates.description = description?.trim() ?? null;
         if (is_public !== undefined) updates.is_public = is_public;

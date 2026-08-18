@@ -141,7 +141,7 @@
     display: block;
     margin: 16px 0;
     border-radius: 8px;
-    border: 1px solid  var(--color-pale-700);
+    box-shadow: 0 4px 12px rgba(153, 153, 153, 0.1);
 }
 
 @media screen and (max-width: 768px) {

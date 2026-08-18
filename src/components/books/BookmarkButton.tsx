@@ -9,18 +9,74 @@ import { books as bookStr } from "@/lib/strings";
 interface BookmarkButtonProps {
     bookId: string;
     size?: "sm" | "md";
+    isLoggedIn?: boolean;
 }
 
-export default function BookmarkButton({ bookId, size = "md" }: BookmarkButtonProps) {
+export let globalIsLoggedIn: boolean | null = null;
+export let globalAuthPromise: Promise<boolean> | null = null;
+
+export function getGlobalIsLoggedIn(): boolean | null {
+    return globalIsLoggedIn;
+}
+
+export async function checkIsLoggedIn(): Promise<boolean> {
+    if (globalIsLoggedIn !== null) return globalIsLoggedIn;
+    if (globalAuthPromise) return globalAuthPromise;
+
+    globalAuthPromise = (async (): Promise<boolean> => {
+        try {
+            const res = await fetch("/api/auth/me");
+            if (res.ok) {
+                const data = await res.json();
+                globalIsLoggedIn = !!data?.user;
+            } else {
+                globalIsLoggedIn = false;
+            }
+        } catch {
+            globalIsLoggedIn = false;
+        }
+        return globalIsLoggedIn;
+    })();
+
+    return globalAuthPromise;
+}
+
+export default function BookmarkButton({ bookId, size = "md", isLoggedIn }: BookmarkButtonProps): React.ReactElement | null {
     const router = useRouter();
-    const [bookmarked, setBookmarked] = useState(false);
-    const [loading, setLoading] = useState(true);
-    const [toggling, setToggling] = useState(false);
+    const [authChecked, setAuthChecked] = useState<boolean>(() => {
+        if (isLoggedIn !== undefined) return true;
+        if (globalIsLoggedIn !== null) return true;
+        return false;
+    });
+    const [userLoggedIn, setUserLoggedIn] = useState<boolean>(() => {
+        if (isLoggedIn !== undefined) return isLoggedIn;
+        if (globalIsLoggedIn !== null) return globalIsLoggedIn;
+        return false;
+    });
+    const [bookmarked, setBookmarked] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [toggling, setToggling] = useState<boolean>(false);
 
     useEffect(() => {
         let mounted = true;
 
-        const checkStatus = async () => {
+        const init = async (): Promise<void> => {
+            let loggedIn = userLoggedIn;
+            if (!authChecked) {
+                loggedIn = await checkIsLoggedIn();
+                if (mounted) {
+                    setUserLoggedIn(loggedIn);
+                    setAuthChecked(true);
+                }
+            }
+
+            if (!loggedIn) {
+                if (mounted) {
+                    setLoading(false);
+                }
+                return;
+            }
+
             try {
                 const res = await fetch(`/api/books/bookmarks?bookId=${bookId}`);
                 if (res.ok) {
@@ -38,14 +94,14 @@ export default function BookmarkButton({ bookId, size = "md" }: BookmarkButtonPr
             }
         };
 
-        checkStatus();
+        init();
 
         return () => {
             mounted = false;
         };
-    }, [bookId]);
+    }, [bookId, authChecked, userLoggedIn]);
 
-    const handleToggle = async () => {
+    const handleToggle = async (): Promise<void> => {
         if (toggling) return;
         setToggling(true);
 
@@ -74,6 +130,10 @@ export default function BookmarkButton({ bookId, size = "md" }: BookmarkButtonPr
             setToggling(false);
         }
     };
+
+    if (authChecked && !userLoggedIn) {
+        return null;
+    }
 
     if (loading) {
         return (
@@ -109,3 +169,4 @@ export default function BookmarkButton({ bookId, size = "md" }: BookmarkButtonPr
         </button>
     );
 }
+

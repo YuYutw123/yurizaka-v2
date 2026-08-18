@@ -60,7 +60,7 @@ export async function POST(request: Request) {
             .select("roles(name)")
             .eq("user_id", data.user.id)
             .maybeSingle();
-        const userRole = (roleData as any)?.roles?.name || "viewer";
+        const userRole = ((roleData as { roles?: { name?: string } } | null)?.roles?.name || "viewer") as import("@/types/user").UserRole;
 
         const token = signToken({ id: data.user.id, role: userRole });
         const res = NextResponse.json({ id: data.user.id, role: userRole, email });
