@@ -694,10 +694,10 @@ export default function BookmarksPage() {
                                         {/* 書籍資訊 */}
                                         <div className="flex flex-col justify-between min-w-0 flex-1 py-1 pr-16">
                                             <div className="space-y-1">
-                                                <h2 className="font-bold text-sm sm:text-base text-[#2d1c26] group-hover:text-pink-600 transition line-clamp-2">
+                                                <h2 className="font-bold text-sm sm:text-base text-[#2d1c26] group-hover:text-pink-600 transition line-clamp-2 break-words">
                                                     {book.title}
                                                 </h2>
-                                                <p className="text-xs sm:text-sm text-[#6b5462] truncate">{bmStr.author(book.author || "—")}</p>
+                                                <p className="text-xs sm:text-sm text-[#6b5462] truncate break-words">{bmStr.author(book.author || "—")}</p>
                                                 <p className="text-[10px] sm:text-xs text-[#a48a99]">
                                                     {bmStr.bookmarkedAt(formatDate(book.bookmarkedAt))}
                                                 </p>

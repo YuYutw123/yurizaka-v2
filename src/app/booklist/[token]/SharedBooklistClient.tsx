@@ -69,17 +69,17 @@ function GridCard({ book, index }: { book: SharedBook; index: number }) {
 
             {/* 書籍資訊 */}
             <div className="flex flex-col flex-1 p-4 gap-2">
-                <div>
+                <div className="min-w-0">
                     {book.isbn ? (
                         <Link href={`/books/${book.isbn}`}
-                            className="font-bold text-[#2d1c26] hover:text-pink-600 transition line-clamp-2 leading-snug">
+                            className="font-bold text-[#2d1c26] hover:text-pink-600 transition line-clamp-2 leading-snug break-words">
                             {book.title}
                         </Link>
                     ) : (
-                        <p className="font-bold text-[#2d1c26] line-clamp-2 leading-snug">{book.title}</p>
+                        <p className="font-bold text-[#2d1c26] line-clamp-2 leading-snug break-words">{book.title}</p>
                     )}
                     {book.author && (
-                        <p className="text-sm text-[#6b5462] mt-1 truncate">{book.author}</p>
+                        <p className="text-sm text-[#6b5462] mt-1 truncate break-words">{book.author}</p>
                     )}
                 </div>
 
@@ -143,24 +143,24 @@ function ListRow({ book, index }: { book: SharedBook; index: number }) {
                         {/* 書名 */}
                         {book.isbn ? (
                             <Link href={`/books/${book.isbn}`}
-                                className="block font-bold text-xl text-[#2d1c26] hover:text-pink-600 transition leading-tight mb-1.5 line-clamp-2">
+                                className="block font-bold text-xl text-[#2d1c26] hover:text-pink-600 transition leading-tight mb-1.5 line-clamp-2 break-words">
                                 {book.title}
                             </Link>
                         ) : (
-                            <p className="font-bold text-xl text-[#2d1c26] leading-tight mb-1.5 line-clamp-2">{book.title}</p>
+                            <p className="font-bold text-xl text-[#2d1c26] leading-tight mb-1.5 line-clamp-2 break-words">{book.title}</p>
                         )}
 
                         {/* 作者 / 出版社 */}
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#6b5462] mb-2">
                             {book.author && (
-                                <span className="flex items-center gap-1">
-                                    <svg className="w-3.5 h-3.5 text-pink-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <span className="flex items-center gap-1 break-words">
+                                    <svg className="w-3.5 h-3.5 text-pink-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
-                                    {book.author}
+                                    <span className="line-clamp-2 break-words">{book.author}</span>
                                 </span>
                             )}
-                            {book.publisher && <span className="text-[#a48a99]">{book.publisher}</span>}
+                            {book.publisher && <span className="text-[#a48a99] break-words line-clamp-2">{book.publisher}</span>}
                         </div>
 
                         {/* 書籍屬性 Badges */}

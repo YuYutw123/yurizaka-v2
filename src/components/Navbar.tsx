@@ -209,7 +209,7 @@ export default function Navbar() {
 
             {/* Sidebar (mobile) */}
             <div
-                className={`md:hidden fixed top-0 right-0 h-[100vh] w-64 transform transition-transform duration-300 ease-in-out z-40 ${menuOpen ? "translate-x-0" : "translate-x-full"
+                className={`md:hidden fixed top-0 right-0 h-[100dvh] w-64 transform transition-transform duration-300 ease-in-out z-40 ${menuOpen ? "translate-x-0" : "translate-x-full"
                     } bg-gradient-to-b from-pink-50 via-white to-pink-100 text-pink-950 flex flex-col`}
             >
                 {/* Sidebar header */}
@@ -243,7 +243,7 @@ export default function Navbar() {
                         </li>
                     ))}
                 </ul>
-                <div className="loginBtn w-full px-4 mx-auto mb-6 flex flex-col gap-3">
+                <div className="loginBtn w-full px-4 mx-auto mb-16 pb-4 flex flex-col gap-3">
                     {user ? (
                         <>
                             {/* 行動端使用者頭貼資訊區 */}

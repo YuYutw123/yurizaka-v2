@@ -53,12 +53,47 @@ export async function POST(request: Request) {
         const email = data.user.email ?? null;
 
         const supabaseAdmin = getSupabaseAdmin();
+        
+        // 確保使用者在 public.users 中有資料
+        const { data: existingUser } = await supabaseAdmin
+            .from("users")
+            .select("id")
+            .eq("id", data.user.id)
+            .maybeSingle();
+
+        if (!existingUser) {
+            const username = email ? email.split("@")[0] : `user_${data.user.id.substring(0, 6)}`;
+            await supabaseAdmin.from("users").insert({
+                id: data.user.id,
+                email: email,
+                username: username,
+            });
+        }
+
         const { data: roleData } = await supabaseAdmin
             .from("user_roles")
             .select("roles(name)")
             .eq("user_id", data.user.id)
             .maybeSingle();
-        const userRole = ((roleData as { roles?: { name?: string } } | null)?.roles?.name || "viewer") as import("@/types/user").UserRole;
+            
+        let userRole = (roleData as { roles?: { name?: string } } | null)?.roles?.name as import("@/types/user").UserRole | undefined;
+
+        if (!userRole) {
+            // 如果資料庫中沒有此人的權限資料，給予預設的 viewer 角色
+            const { data: viewerRole } = await supabaseAdmin
+                .from("roles")
+                .select("id")
+                .eq("name", "viewer")
+                .maybeSingle();
+
+            if (viewerRole) {
+                await supabaseAdmin.from("user_roles").insert({
+                    user_id: data.user.id,
+                    role_id: viewerRole.id,
+                });
+            }
+            userRole = "viewer";
+        }
 
         const token = signToken({ id: data.user.id, role: userRole });
         const res = NextResponse.json({ id: data.user.id, role: userRole, email });

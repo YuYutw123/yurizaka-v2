@@ -249,7 +249,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                         />
                     </Grid.Col>
 
-                    <Grid.Col span={{ base: 12, sm: 4 }}>
+                    {/* <Grid.Col span={{ base: 12, sm: 4 }}>
                         <Select
                             label={dashStr.books.statusLabel}
                             value={formData.status || "draft"}
@@ -260,7 +260,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                                 { value: "draft", label: dashStr.books.statusOptions.draft },
                             ]}
                         />
-                    </Grid.Col>
+                    </Grid.Col> */}
                     <Grid.Col span={{ base: 12, sm: 4 }}>
                         <TagsInput
                             label={dashStr.books.typeLabel}

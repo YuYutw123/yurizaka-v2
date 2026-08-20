@@ -160,22 +160,22 @@ export default async function BookDetailPage({ params }: PageProps) {
         <main className="bg-white md:bg-[#f7eef4] px-4 md:px-6 py-12 md:px-24  min-h-[80vh]">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
             <div className="mx-auto w-full max-w-5xl space-y-6">
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                    <nav className="text-sm text-[#6b5462]" aria-label="Breadcrumb">
-                        <ol className="flex flex-wrap items-center gap-2">
-                            <li>
+                <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
+                    <nav className="text-sm text-[#6b5462] flex-1 min-w-0 w-full" aria-label="Breadcrumb">
+                        <ol className="flex flex-wrap items-center gap-2 min-w-0">
+                            <li className="shrink-0">
                                 <Link href="/" className="text-pink-600 hover:text-pink-700">
                                     {spStr.breadcrumbHome}
                                 </Link>
                             </li>
-                            <li className="text-[#b86a94]">/</li>
-                            <li>
+                            <li className="text-[#b86a94] shrink-0">/</li>
+                            <li className="shrink-0">
                                 <Link href="/worklist" className="text-pink-600 hover:text-pink-700">
                                     {navStr.items.worklist}
                                 </Link>
                             </li>
-                            <li className="text-[#b86a94]">/</li>
-                            <li className="truncate text-[#1e1220]">
+                            <li className="text-[#b86a94] shrink-0">/</li>
+                            <li className="text-[#1e1220] min-w-0 flex-1 truncate max-w-full">
                                 {book.title ?? booksStr.unnamedBook}
                             </li>
                         </ol>
@@ -213,38 +213,30 @@ export default async function BookDetailPage({ params }: PageProps) {
 
                     <div className="space-y-4">
                         <div className="flex items-start justify-between gap-4">
-                            <div>
-                                <h1 className="text-2xl font-semibold text-[#1e1220]">
+                            <div className="flex-1 min-w-0">
+                                <h1 className="text-2xl font-semibold text-[#1e1220] break-words">
                                     {book.title ?? booksStr.unnamedBook}
                                 </h1>
                                 {book.alt_titles && book.alt_titles.length > 0 && (
-                                    <p className="mt-1 text-sm text-[#6b5462]">
+                                    <p className="mt-1 text-sm text-[#6b5462] break-words">
                                         {booksStr.aliasPrefix}：{book.alt_titles.join(" / ")}
                                     </p>
                                 )}
-                                {/* 推薦率與評價數 */}
-                                {/* <div className="mt-2.5 flex items-center gap-2 text-sm text-[#6b5462]">
-                                    {book.rating_count && book.rating_count > 0 ? (
-                                        <span>{booksStr.recommendCount(book.rating_count)}</span>
-                                    ) : (
-                                        <span></span>
-                                    )}
-                                </div> */}
                             </div>
                             <div className="shrink-0">
                                 <BookmarkButton bookId={book.id} isLoggedIn={isLoggedIn} />
                             </div>
                         </div>
 
-                        <div className="grid gap-3 text-sm text-[#6b5462] sm:grid-cols-2">
-                            <div>{booksStr.author}：{book.author ?? booksStr.unknownData}</div>
-                            <div>{booksStr.publisher}：{book.publisher ?? booksStr.unknownData}</div>
-                            <div>{booksStr.publishDate}：{book.publish_date ? formatDate(book.publish_date) : booksStr.unknownData}</div>
-                            {book.publish_place && <div>{booksStr.publishPlace}：{book.publish_place}</div>}
-                            {book.edition && <div>{booksStr.edition}：{book.edition}</div>}
-                            {book.binding && <div>{booksStr.binding}：{book.binding}</div>}
-                            {book.rating && <div>{booksStr.rating}：{book.rating}</div>}
-                            <div>ISBN：{book.isbn && book.isbn.length >= 10 ? book.isbn : "—"}</div>
+                        <div className="grid gap-3 text-sm text-[#6b5462] sm:grid-cols-2 break-words">
+                            <div className="break-words">{booksStr.author}：{book.author ?? booksStr.unknownData}</div>
+                            <div className="break-words">{booksStr.publisher}：{book.publisher ?? booksStr.unknownData}</div>
+                            <div className="break-words">{booksStr.publishDate}：{book.publish_date ? formatDate(book.publish_date) : booksStr.unknownData}</div>
+                            {book.publish_place && <div className="break-words">{booksStr.publishPlace}：{book.publish_place}</div>}
+                            {book.edition && <div className="break-words">{booksStr.edition}：{book.edition}</div>}
+                            {book.binding && <div className="break-words">{booksStr.binding}：{book.binding}</div>}
+                            {book.rating && <div className="break-words">{booksStr.rating}：{book.rating}</div>}
+                            <div className="break-words">ISBN：{book.isbn && book.isbn.length >= 10 ? book.isbn : "—"}</div>
                         </div>
 
                         {book.description && (

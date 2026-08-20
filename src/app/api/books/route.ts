@@ -65,7 +65,7 @@ export async function GET(request: Request) {
                 break;
             case "relevance":
             default:
-                q = q.order("title", { ascending: true });
+                q = q.order("created_at", { ascending: false });
                 break;
         }
 

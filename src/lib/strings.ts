@@ -388,6 +388,8 @@ export const dashboard = {
       `共 ${total} 本書（每頁 ${pageSize} 本）`,
     searchPlaceholder: "搜尋書名、作者、出版社或 ISBN",
     search: "搜尋",
+    filterTypePlaceholder: "篩選分類",
+    filterTypeAll: "全部分類",
     addBook: "新增書籍",
     unknownTitle: "未知作品",
     noBooks: "目前找不到符合條件的作品。",

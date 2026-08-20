@@ -160,6 +160,7 @@ export default function DashboardBookManager() {
     const limit = Number(searchParams.get("limit")) || 20;
     const search = searchParams.get("search") || "";
     const sort = searchParams.get("sort") || "dateDesc";
+    const selectedType = searchParams.get("type") || "";
 
     const [localSearch, setLocalSearch] = useState(search);
     const [debouncedSearch] = useDebouncedValue(localSearch, 400);
@@ -194,6 +195,7 @@ export default function DashboardBookManager() {
                 page: String(page),
                 limit: String(limit),
                 ...(search ? { search } : {}),
+                ...(selectedType ? { type: selectedType } : {}),
             });
 
             let apiSort = "publish-date-desc";
@@ -213,7 +215,7 @@ export default function DashboardBookManager() {
         } finally {
             setLoading(false);
         }
-    }, [page, limit, search, sort]);
+    }, [page, limit, search, sort, selectedType]);
 
     useEffect(() => {
         fetchBooks();
@@ -407,6 +409,17 @@ export default function DashboardBookManager() {
                             />
 
                             <Group gap="sm">
+                                <Select
+                                    placeholder={dashStr.books.filterTypePlaceholder}
+                                    value={selectedType === "" ? null : selectedType}
+                                    onChange={(val) => updateQueryParams({ type: val || "", page: 1 })}
+                                    data={[
+                                        { value: "", label: dashStr.books.filterTypeAll },
+                                        ...typesList.map((t) => ({ value: t.name, label: t.name }))
+                                    ]}
+                                    className="w-32 sm:w-40"
+                                    radius="md"
+                                />
                                 <Select
                                     placeholder={dashStr.books.sortLabel}
                                     value={sort}

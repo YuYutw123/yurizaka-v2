@@ -63,6 +63,7 @@ async function fetchSearchResults(q: string) {
             .select("id, title, author, publisher, publish_date, isbn, image_url, description")
             .or(`title.ilike.${term},author.ilike.${term},publisher.ilike.${term},description.ilike.${term}`)
             .is("deleted_at", null)
+            .order("created_at", { ascending: false })
             .limit(20),
         supabase
             .from("articles")
@@ -141,7 +142,7 @@ export default async function ExplorePage(props: {
 
                             {/* Info */}
                             <div className="flex flex-col flex-1 p-4 gap-1.5">
-                                <h3 className="font-bold text-[#2d1c26] group-hover:text-pink-600 transition line-clamp-1 text-sm">
+                                <h3 className="font-bold text-[#2d1c26] group-hover:text-pink-600 transition line-clamp-1 text-sm break-words">
                                     {list.name}
                                 </h3>
                                 {list.description && (

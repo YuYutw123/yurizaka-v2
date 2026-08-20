@@ -19,7 +19,7 @@ export default function WorklistPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
     const [viewMode, setViewMode] = useState<"grid" | "list">("list");
-    const [sortOption, setSortOption] = useState<SortOption>("relevance");
+    const [sortOption, setSortOption] = useState<SortOption>("publish-date-desc");
     const [page, setPage] = useState(1);
     const [totalBooks, setTotalBooks] = useState(0);
     const [booksLoading, setBooksLoading] = useState(false);
