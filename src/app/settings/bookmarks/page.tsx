@@ -122,10 +122,17 @@ export default function BookmarksPage() {
         )
         : baseBooks;
 
-    // ── 移除收藏
     const handleRemove = async (e: React.MouseEvent, bookId: string) => {
         e.preventDefault(); e.stopPropagation();
+
+        const targetBook = bookmarks.find((b) => b.id === bookId);
+        if (targetBook && targetBook.listIds.length > 0) {
+            alert(bmStr.removeFromListsFirst);
+            return;
+        }
+
         if (!confirm(bmStr.removeConfirm)) return;
+        
         const res = await fetch("/api/books/bookmarks", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -133,6 +140,8 @@ export default function BookmarksPage() {
         });
         if (res.ok) {
             setBookmarks((prev) => prev.filter((b) => b.id !== bookId));
+        } else {
+            alert("移除失敗");
         }
     };
 

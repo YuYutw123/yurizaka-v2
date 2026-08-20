@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
-import { books as bookStr } from "@/lib/strings";
+import { books as bookStr, bookmarks as bmStr } from "@/lib/strings";
 
 interface BookmarkButtonProps {
     bookId: string;
@@ -117,8 +117,13 @@ export default function BookmarkButton({ bookId, size = "md", isLoggedIn }: Book
                 return;
             }
 
+            if (res.status === 409) {
+                alert(bmStr.removeFromListsFirst);
+                return;
+            }
+
             if (!res.ok) {
-                throw new Error(bookStr.bookmarkFailed);
+                throw new Error(bookStr.bookmarkFailed || "收藏操作失敗");
             }
 
             const data = await res.json();

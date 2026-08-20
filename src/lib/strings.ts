@@ -165,6 +165,7 @@ export const bookmarks = {
   // 移除收藏
   removeConfirm: "確定要將這本書移出收藏嗎？",
   removeBookmark: "移出收藏",
+  removeFromListsFirst: "這本書已經加入書單。請先將這本書從書單中移除，才能取消收藏！",
 } as const;
 
 // ────────────────────────────────────────────────

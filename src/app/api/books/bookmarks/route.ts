@@ -106,6 +106,21 @@ export async function POST(request: Request) {
         }
 
         if (existing) {
+            const { data: listItems, error: listError } = await supabase
+                .from("user_book_list_items")
+                .select("list_id")
+                .eq("user_book_id", existing.id)
+                .limit(1);
+            
+            if (listError) {
+                console.error(listError.message);
+                return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+            }
+
+            if (listItems && listItems.length > 0) {
+                return NextResponse.json({ error: "Has_Lists" }, { status: 409 });
+            }
+
             const { error: deleteError } = await supabase
                 .from("user_books")
                 .delete()
@@ -113,7 +128,7 @@ export async function POST(request: Request) {
 
             if (deleteError) {
                 console.error(deleteError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+                return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
             }
 
             return NextResponse.json({ bookmarked: false });
