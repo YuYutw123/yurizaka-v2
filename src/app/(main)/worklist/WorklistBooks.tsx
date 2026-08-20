@@ -26,7 +26,8 @@ function getEditionBadgeColor(edition: string | null) {
 }
 
 function BookGridCard({ book, isLoggedIn }: { book: BookRecord; isLoggedIn?: boolean }) {
-    const detailsHref = book.isbn ? `/books/${encodeURIComponent(book.isbn)}` : null;
+    const { id } = book;
+    const detailsHref = `/books/${book.isbn ? encodeURIComponent(book.isbn) : id?.substring(0, 8)}`;
     return (
         <Card radius="md" padding="md" className="border border-[#f3d5e4] bg-white shadow-sm hover:shadow-md hover:border-pink-300 transition duration-200 h-full relative rounded-2xl">
             {book.id && (
@@ -296,20 +297,14 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                                             case "title":
                                                 return (
                                                     <Table.Td key={col.key}>
-                                                        {book.isbn ? (
-                                                            <Link
-                                                                href={`/books/${encodeURIComponent(book.isbn)}`}
-                                                                className="hover:text-pink-600 transition-colors"
-                                                            >
-                                                                <Text fw={600}>
-                                                                    {book.title ?? wlStr.unknownTitle}
-                                                                </Text>
-                                                            </Link>
-                                                        ) : (
+                                                        <Link
+                                                            href={`/books/${book.isbn ? encodeURIComponent(book.isbn) : book.id?.substring(0, 8)}`}
+                                                            className="hover:text-pink-600 transition-colors"
+                                                        >
                                                             <Text fw={600}>
                                                                 {book.title ?? wlStr.unknownTitle}
                                                             </Text>
-                                                        )}
+                                                        </Link>
                                                     </Table.Td>
                                                 );
                                             case "date":

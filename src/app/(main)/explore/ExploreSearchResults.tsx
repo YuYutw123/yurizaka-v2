@@ -175,7 +175,7 @@ export default function ExploreSearchResults({ books, articles, events, query }:
 function BookCard({ book }: { book: SearchBook }) {
     return (
         <Link
-            href={book.isbn ? `/books/${encodeURIComponent(book.isbn)}` : `/explore`}
+            href={`/books/${book.isbn ? encodeURIComponent(book.isbn) : book.id.substring(0, 8)}`}
             className="group flex gap-4 rounded-2xl border border-brand-border bg-white p-3 hover:shadow-md hover:border-pink-300 transition duration-200"
         >
             <div className="w-16 h-22 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-pink-50 shadow-sm relative">
