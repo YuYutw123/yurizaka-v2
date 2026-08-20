@@ -99,7 +99,7 @@ export default function Sidebar({
         onMobileClose();
         startTransition(async () => {
             await fetch("/api/auth/logout", { method: "POST" });
-            router.replace("/login");
+            window.location.href = "/login";
         });
     };
 

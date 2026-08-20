@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 
         const supabase = getSupabaseAdmin();
 
-        let selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, book_types(types(id, name))";
+        const selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, book_types(types(id, name))";
 
         let q = supabase
             .from("books")

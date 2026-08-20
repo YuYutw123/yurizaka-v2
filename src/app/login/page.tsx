@@ -22,9 +22,9 @@ export default function LoginPage() {
                 if (!mounted) return;
                 if (data?.user) {
                     if (data.user.role === "viewer") {
-                        router.replace("/settings");
+                        window.location.href = "/settings";
                     } else {
-                        router.replace("/dashboard");
+                        window.location.href = "/dashboard";
                     }
                 } else {
                     setCheckingAuth(false);

@@ -105,7 +105,7 @@ export default function Navbar() {
             try {
                 await fetch("/api/auth/logout", { method: "POST" });
                 setUser(null);
-                router.replace("/login");
+                window.location.href = "/login";
             } catch (err) {
                 console.error("Logout failed", err);
             }
