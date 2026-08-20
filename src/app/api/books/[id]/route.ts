@@ -94,13 +94,12 @@ export async function PUT(
             language: payload.language ?? null,
             edition: payload.edition ?? null,
             binding: payload.binding ?? null,
-            rating_label: payload.rating_label ?? null,
+            rating: payload.rating ?? null,
             status: payload.status ?? undefined,
             alt_titles: payload.alt_titles ?? null,
             series_name: payload.series_name ?? null,
             series_comment: payload.series_comment ?? null,
             series_id: series_id,
-            relations: payload.relations ?? null,
             updated_at: new Date().toISOString(),
         };
 
