@@ -13,6 +13,7 @@ import remarkDropdown from "@/lib/remarkDropdown"; // Adjust path as needed
 import PreBlock from "./PreBlock";
 import { DropdownBlock } from "./DropdownBlock";
 import { generateId } from "@/lib/generateId";
+import sanitizeHtml from "sanitize-html";
 
 interface MarkdownRendererProps {
     content: string;
@@ -26,10 +27,20 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
     const isHtml = /^\s*</.test(content);
 
     if (isHtml) {
+        const sanitizedHtml = sanitizeHtml(content, {
+            allowedTags: sanitizeHtml.defaults.allowedTags.concat([ 'img', 'iframe' ]),
+            allowedAttributes: {
+                ...sanitizeHtml.defaults.allowedAttributes,
+                'img': ['src', 'alt', 'width', 'height'],
+                'iframe': ['src', 'allow', 'allowfullscreen', 'frameborder', 'scrolling']
+            },
+            allowedIframeHostnames: ['www.youtube.com', 'player.vimeo.com']
+        });
+
         return (
             <div
                 className="markdown raw-html"
-                dangerouslySetInnerHTML={{ __html: content }}
+                dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
             />
         );
     }
