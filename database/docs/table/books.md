@@ -29,6 +29,9 @@
 | rating_avg | numeric | NO |  | 0 |  |  | 平均評分 |
 | rating_count | integer | NO |  | 0 |  |  | 總評分人數 |
 | description | text | YES |  |  | UTF8 | default | 書籍簡介 |
+| series_name | text | YES |  |  | UTF8 | default | 系列名稱（舊版或兼容用） |
+| series_comment | text | YES |  |  | UTF8 | default | 系列備註 |
+| series_id | uuid | YES | FK |  |  |  | 系列 ID (關聯至 series 表) |
 
 ## 索引
 
@@ -63,7 +66,11 @@ CREATE TABLE public.books (
   rating_avg numeric NOT NULL DEFAULT 0,
   rating_count integer NOT NULL DEFAULT 0,
   description text,
+  series_name text,
+  series_comment text,
+  series_id uuid,
   CONSTRAINT books_pkey PRIMARY KEY (id),
-  CONSTRAINT books_cover_asset_id_fkey FOREIGN KEY (cover_asset_id) REFERENCES public.assets(id)
+  CONSTRAINT books_cover_asset_id_fkey FOREIGN KEY (cover_asset_id) REFERENCES public.assets(id),
+  CONSTRAINT books_series_id_fkey FOREIGN KEY (series_id) REFERENCES public.series(id)
 );
 ```

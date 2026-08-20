@@ -113,6 +113,31 @@ export async function POST(request: Request) {
         // Extract types string array
         const types = Array.isArray(payload.types) ? payload.types : [];
 
+        // Handle series relation
+        let series_id = null;
+        if (payload.series_name?.trim()) {
+            const seriesName = payload.series_name.trim();
+            const supabase = getSupabaseAdmin();
+            const { data: existingSeries } = await supabase
+                .from("series")
+                .select("id")
+                .eq("name", seriesName)
+                .single();
+
+            if (existingSeries) {
+                series_id = existingSeries.id;
+            } else {
+                const { data: newSeries } = await supabase
+                    .from("series")
+                    .insert({ name: seriesName })
+                    .select("id")
+                    .single();
+                if (newSeries) {
+                    series_id = newSeries.id;
+                }
+            }
+        }
+
         // [Security] Whitelist allowed fields to prevent mass assignment.
         // Only explicitly listed fields are written to the DB.
         const bookData = {
@@ -131,7 +156,8 @@ export async function POST(request: Request) {
             status: payload.status ?? "draft",
             alt_titles: payload.alt_titles ?? null,
             series_name: payload.series_name ?? null,
-            series_order: payload.series_order ?? null,
+            series_comment: payload.series_comment ?? null,
+            series_id: series_id,
             relations: payload.relations ?? null,
         };
 

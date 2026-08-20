@@ -19,12 +19,35 @@ export default async function EditBookPage(
         .is("deleted_at", null)
         .single();
 
+    if (error) {
+        console.error("Fetch book error:", error);
+    }
+
     if (error || !book) {
         notFound();
     }
 
+    // Safely fetch series if series_id exists
+    if (book.series_id) {
+        const { data: seriesData, error: seriesError } = await supabase
+            .from("series")
+            .select("name")
+            .eq("id", book.series_id)
+            .single();
+            
+        if (!seriesError && seriesData) {
+            book.series = seriesData;
+        } else if (seriesError) {
+            console.log("[DEBUG] Fetch series error details:", JSON.stringify(seriesError, null, 2));
+        }
+    }
+
     if (book.book_types) {
         book.types = book.book_types.map((bt: any) => (bt.types as any)?.name).filter(Boolean);
+    }
+    
+    if (book.series) {
+        book.series_name = book.series.name;
     }
 
     return <BookForm book={book} />;
