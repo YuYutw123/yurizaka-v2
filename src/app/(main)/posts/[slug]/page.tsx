@@ -199,7 +199,7 @@ export default async function PostPage({ params }: PostPageProps) {
                                                             {recommendedBooks.map((book: BookItem) => (
                                                                 <Link
                                                                     key={book.title}
-                                                                    href={`/books/${book.isbn ? encodeURIComponent(book.isbn) : book.id.substring(0, 8)}`}
+                                                                    href={book.isbn ? `/books/${encodeURIComponent(book.isbn)}` : "/worklist"}
                                                                     className="block rounded-md border border-[#f3d5e4] p-3 bg-gradient-to-r from-white to-[#fff7fb] hover:border-pink-300 transition duration-200"
                                                                 >
                                                                     <h4 className="m-0 text-sm text-[#1e1220] font-semibold hover:text-pink-600 transition leading-snug">

@@ -7,6 +7,7 @@ import { explore as expStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import EmptyState from "@/components/ui/EmptyState";
+import BookmarkButton from "@/components/books/BookmarkButton";
 
 interface SearchBook {
     id: string;
@@ -174,30 +175,35 @@ export default function ExploreSearchResults({ books, articles, events, query }:
 
 function BookCard({ book }: { book: SearchBook }) {
     return (
-        <Link
-            href={`/books/${book.isbn ? encodeURIComponent(book.isbn) : book.id.substring(0, 8)}`}
-            className="group flex gap-4 rounded-2xl border border-brand-border bg-white p-3 hover:shadow-md hover:border-pink-300 transition duration-200"
-        >
-            <div className="w-16 h-22 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-pink-50 shadow-sm relative">
-                {book.image_url ? (
-                    <img src={book.image_url} alt={book.title || ""} className="w-full h-full object-cover" />
-                ) : (
-                    <BookCoverPlaceholder text={book.title || undefined} className="bg-transparent border-none text-pink-200" />
-                )}
-            </div>
-            <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-                <div>
-                    <h4 className="text-sm font-semibold text-brand-black line-clamp-1 break-words">
-                        {book.title || expStr.unknownBook}
-                    </h4>
-                    <p className="text-xs text-brand-muted truncate mt-0.5">{expStr.authorPrefix(book.author || "—")}</p>
-                    <p className="text-xs text-brand-muted truncate">{expStr.publisherPrefix(book.publisher || "—")}</p>
+        <div className="relative group">
+            <Link
+                href={`/books/${book.isbn ? encodeURIComponent(book.isbn) : book.id.substring(0, 8)}`}
+                className="flex h-full gap-4 rounded-2xl border border-brand-border bg-white p-3 hover:shadow-md hover:border-pink-300 transition duration-200"
+            >
+                <div className="w-16 h-22 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-pink-50 shadow-sm relative">
+                    {book.image_url ? (
+                        <img src={book.image_url} alt={book.title || ""} className="w-full h-full object-cover" />
+                    ) : (
+                        <BookCoverPlaceholder text={book.title || undefined} className="bg-transparent border-none text-pink-200" />
+                    )}
                 </div>
-                {book.publish_date && (
-                    <span className="text-[10px] text-brand-soft">{book.publish_date}</span>
-                )}
+                <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5 pr-8">
+                    <div>
+                        <h4 className="text-sm font-semibold text-brand-black line-clamp-1 break-words">
+                            {book.title || expStr.unknownBook}
+                        </h4>
+                        <p className="text-xs text-brand-muted truncate mt-0.5">{expStr.authorPrefix(book.author || "—")}</p>
+                        <p className="text-xs text-brand-muted truncate">{expStr.publisherPrefix(book.publisher || "—")}</p>
+                    </div>
+                    {book.publish_date && (
+                        <span className="text-[10px] text-brand-soft">{book.publish_date}</span>
+                    )}
+                </div>
+            </Link>
+            <div className="absolute top-2 right-2 z-10">
+                <BookmarkButton bookId={book.id} size="sm" />
             </div>
-        </Link>
+        </div>
     );
 }
 
