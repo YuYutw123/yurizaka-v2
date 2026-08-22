@@ -236,6 +236,7 @@ export default async function BookDetailPage({ params }: PageProps) {
                             {book.edition && <div className="break-words">{booksStr.edition}：{book.edition}</div>}
                             {book.binding && <div className="break-words">{booksStr.binding}：{book.binding}</div>}
                             {book.rating && <div className="break-words">{booksStr.rating}：{book.rating}</div>}
+                            {book.status && <div className="break-words">{booksStr.status}：{book.status}</div>}
                             <div className="break-words">ISBN：{book.isbn && book.isbn.length >= 10 ? book.isbn : "—"}</div>
                         </div>
 

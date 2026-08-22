@@ -31,7 +31,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
         edition: "",
         binding: "",
         rating: "",
-        status: "draft",
+        status: "",
         types: [],
         image_url: "",
         description: "",
@@ -53,7 +53,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                 edition: book.edition || "",
                 binding: book.binding || "",
                 rating: book.rating || "",
-                status: book.status || "draft",
+                status: book.status || "",
                 types: book.types
                     ? (Array.isArray(book.types)
                         ? book.types.map(t => typeof t === "string" ? t : t.name)
@@ -249,18 +249,14 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                         />
                     </Grid.Col>
 
-                    {/* <Grid.Col span={{ base: 12, sm: 4 }}>
-                        <Select
+                    <Grid.Col span={{ base: 12, sm: 4 }}>
+                        <TextInput
                             label={dashStr.books.statusLabel}
-                            value={formData.status || "draft"}
-                            onChange={(v) => handleChange("status", v)}
-                            data={[
-                                { value: "published", label: dashStr.books.statusOptions.published },
-                                { value: "upcoming", label: dashStr.books.statusOptions.upcoming },
-                                { value: "draft", label: dashStr.books.statusOptions.draft },
-                            ]}
+                            placeholder="例如：連載中、已完結、全一卷"
+                            value={formData.status || ""}
+                            onChange={(e) => handleChange("status", e.currentTarget.value)}
                         />
-                    </Grid.Col> */}
+                    </Grid.Col>
                     <Grid.Col span={{ base: 12, sm: 4 }}>
                         <TagsInput
                             label={dashStr.books.typeLabel}

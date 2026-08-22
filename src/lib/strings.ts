@@ -671,6 +671,7 @@ export const books = {
   bookmarkOpFailed: "操作失敗，請稍後再試。",
   noCover: "無封面",
   descriptionTitle: "作品簡介",
+  status:"狀態",
 
   // 書籍頁面
   bookNotFound: "書籍不存在 — 百合坂",
