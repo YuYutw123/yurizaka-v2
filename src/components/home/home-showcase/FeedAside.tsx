@@ -1,6 +1,7 @@
 import type { BookItem } from "@/types/home-showcase";
 import Link from "next/link";
 import { Image } from '@mantine/core';
+import { homeFeed } from "@/lib/strings";
 
 type FeedAsideProps = {
     tags: string[];
@@ -26,7 +27,7 @@ export default function FeedAside({ tags, books }: FeedAsideProps) {
 
             <div className="rounded-lg border border-[#f3d5e4] bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-[#1e1220]">推薦書籍</h3>
+                    <h3 className="text-lg font-semibold text-[#1e1220]">{homeFeed.defaultBookMeta}</h3>
                     <Link href="/worklist" className="text-pink-600 font-semibold text-sm">查看更多</Link>
                 </div>
 

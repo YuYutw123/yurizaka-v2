@@ -146,16 +146,34 @@ async function loadPopularTags(supabase: ReturnType<typeof getSupabaseAdmin>) {
 
 export async function getRecommendedBooks(limit = 3): Promise<BookItem[]> {
     const supabase = getSupabaseAdmin();
+    
+    // First, get the total count of books
+    const { count } = await supabase
+        .from("books")
+        .select("*", { count: "exact", head: true })
+        .is("deleted_at", null);
+
+    const totalBooks = count ?? 0;
+    if (totalBooks === 0) return [];
+
+    // Calculate a random offset, ensuring we don't go out of bounds
+    // We still fetch a chunk of up to 100 books and shuffle them to avoid returning adjacent rows
+    const fetchSize = Math.min(100, totalBooks);
+    const maxOffset = Math.max(0, totalBooks - fetchSize);
+    const randomOffset = Math.floor(Math.random() * (maxOffset + 1));
+
     const { data, error } = await supabase
         .from("books")
         .select("id, isbn, title, author, publisher, status, book_types(types(name))")
         .is("deleted_at", null)
-        .limit(100);
+        .range(randomOffset, randomOffset + fetchSize - 1);
+
     if (error) {
         console.warn("Failed to load recommended books:", error.message);
         return [];
     }
     if (!data || data.length === 0) return [];
+    
     // 隨機打亂排序並選出指定數量
     const shuffled = [...data].sort(() => 0.5 - Math.random());
     return shuffled.slice(0, limit).map((row) => mapBookItem(row as BookRow));
