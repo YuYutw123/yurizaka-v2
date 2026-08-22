@@ -749,7 +749,7 @@ export const posts = {
   // 更新日期
   updatedAt: (date: string) => `更新於${date}`,
   // 頁面字串
-  recommendedBooks: "推薦書籍",
+  recommendedBooks: "隨機推薦",
   viewMore: "查看更多",
   defaultType: "Blog",
 } as const;
@@ -779,7 +779,7 @@ export const homeFeed = {
   viewGridLabel: "網格模式",
   defaultCategory: "站內更新",
   untitledArticle: "未命名文章",
-  defaultBookMeta: "推薦書籍",
+  defaultBookMeta: "隨機推薦",
   defaultBookDesc: "百合作品推薦條目",
   untitledBook: "未命名作品",
   timeTbd: "時間待定",
