@@ -19,6 +19,19 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
 
         const supabase = getSupabaseAdmin();
 
+        // Prevent performing actions on other admins
+        const { data: targetRoleData } = await supabase
+            .from("user_roles")
+            .select("roles(name)")
+            .eq("user_id", targetId)
+            .maybeSingle();
+
+        // @ts-ignore
+        const isTargetAdmin = targetRoleData?.roles?.name === "admin";
+        if (isTargetAdmin && targetId !== user.id) {
+            return NextResponse.json({ message: "不能對其他管理員進行操作" }, { status: 403 });
+        }
+
         // 1) Handle is_suspended update
         if (body.is_suspended !== undefined) {
             if (typeof body.is_suspended !== "boolean") {
@@ -56,6 +69,10 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
             const validRoles = ["admin", "editor", "viewer"];
             if (!validRoles.includes(body.role)) {
                 return NextResponse.json({ message: "Invalid role" }, { status: 400 });
+            }
+
+            if (body.role === "admin") {
+                return NextResponse.json({ message: "不能將其他使用者升級為管理員" }, { status: 403 });
             }
 
             if (targetId === user.id) {
@@ -124,6 +141,19 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
         }
 
         const supabase = getSupabaseAdmin();
+
+        // Prevent performing actions on other admins
+        const { data: targetRoleData } = await supabase
+            .from("user_roles")
+            .select("roles(name)")
+            .eq("user_id", targetId)
+            .maybeSingle();
+
+        // @ts-ignore
+        const isTargetAdmin = targetRoleData?.roles?.name === "admin";
+        if (isTargetAdmin) {
+            return NextResponse.json({ message: "不能對其他管理員進行操作" }, { status: 403 });
+        }
 
         // Get before data for delete audit log
         const { data: beforeUser } = await supabase

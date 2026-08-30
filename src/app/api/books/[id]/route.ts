@@ -89,6 +89,7 @@ export async function PUT(
             isbn: payload.isbn?.trim() || null,
             image_url: payload.image_url ?? null,
             description: payload.description ?? null,
+            comment: payload.comment ?? null,
             publish_date: payload.publish_date ?? null,
             publish_place: payload.publish_place ?? null,
             language: payload.language ?? null,
@@ -121,7 +122,10 @@ export async function PUT(
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+            if (error.code === '23505') {
+                return NextResponse.json({ error: "ISBN already exists in the database" }, { status: 409 });
+            }
+            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         if (data) {

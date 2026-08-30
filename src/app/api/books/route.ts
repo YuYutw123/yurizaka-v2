@@ -19,11 +19,11 @@ export async function GET(request: Request) {
 
         const supabase = getSupabaseAdmin();
 
-        const selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, status, book_types(types(id, name))";
+        const selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types(types(id, name))";
 
         let q = supabase
             .from("books")
-            .select(type ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, book_types!inner(types!inner(id, name))" : selectStr, { count: "exact" })
+            .select(type ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types!inner(types!inner(id, name))" : selectStr, { count: "exact" })
             .is("deleted_at", null);
 
         if (type) {
@@ -147,6 +147,7 @@ export async function POST(request: Request) {
             isbn: payload.isbn?.trim() || null,
             image_url: payload.image_url ?? null,
             description: payload.description ?? null,
+            comment: payload.comment ?? null,
             publish_date: payload.publish_date ?? null,
             publish_place: payload.publish_place ?? null,
             language: payload.language ?? null,
@@ -169,7 +170,10 @@ export async function POST(request: Request) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+            if (error.code === '23505') {
+                return NextResponse.json({ error: "ISBN already exists in the database" }, { status: 409 });
+            }
+            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
         }
 
         if (data) {

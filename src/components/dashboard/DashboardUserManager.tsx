@@ -298,14 +298,17 @@ export default function DashboardUserManager({ currentUserId }: DashboardUserMan
                                             <Table.Td>
                                                 <Select
                                                     value={u.role}
-                                                    data={[
-                                                        { value: "admin", label: "admin" },
-                                                        { value: "editor", label: "editor" },
-                                                        { value: "viewer", label: "viewer" },
-                                                    ]}
+                                                    data={
+                                                        u.role === "admin"
+                                                            ? [{ value: "admin", label: "admin" }]
+                                                            : [
+                                                                { value: "editor", label: "editor" },
+                                                                { value: "viewer", label: "viewer" },
+                                                              ]
+                                                    }
                                                     size="xs"
                                                     w={100}
-                                                    disabled={u.id === currentUserId}
+                                                    disabled={u.id === currentUserId || u.role === "admin"}
                                                     onChange={(val) => {
                                                         if (val) handleRoleChange(u.id, val);
                                                     }}
@@ -338,11 +341,12 @@ export default function DashboardUserManager({ currentUserId }: DashboardUserMan
                                                         color={u.is_suspended ? "green" : "orange"}
                                                         size="xs"
                                                         onClick={() => handleSuspendUser(u.id, u.is_suspended)}
+                                                        disabled={u.id === currentUserId || u.role === "admin"}
                                                         leftSection={u.is_suspended ? <RestoreRoundedIcon fontSize="small" /> : <BlockRoundedIcon fontSize="small" />}
                                                     >
                                                         {u.is_suspended ? dashStr.users.actions.unsuspend : dashStr.users.actions.suspend}
                                                     </Button>
-                                                    <ActionIcon variant="light" color="red" onClick={() => handleDeleteUser(u.id)}>
+                                                    <ActionIcon variant="light" color="red" onClick={() => handleDeleteUser(u.id)} disabled={u.id === currentUserId || u.role === "admin"}>
                                                         <DeleteRoundedIcon fontSize="small" />
                                                     </ActionIcon>
                                                 </div>

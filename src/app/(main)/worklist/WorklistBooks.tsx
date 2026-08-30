@@ -358,7 +358,7 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                                             case "comment":
                                                 return (
                                                     <Table.Td key={col.key} className="max-w-xs truncate">
-                                                        {book.description ?? "—"}
+                                                        {book.comment ?? "—"}
                                                     </Table.Td>
                                                 );
                                             default:

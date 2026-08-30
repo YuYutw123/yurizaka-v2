@@ -44,7 +44,7 @@ export async function GET(request: Request) {
                 is_suspended,
                 user_roles(roles(name)),
                 comments(count),
-                user_book_lists(count)
+                user_book_lists(is_public)
             `)
             .is("deleted_at", null)
             .order(sortBy, { ascending: sortOrder === "asc" })
@@ -65,7 +65,7 @@ export async function GET(request: Request) {
             is_suspended: u.is_suspended,
             role: u.user_roles?.[0]?.roles?.name || "viewer",
             comment_count: u.comments?.[0]?.count || 0,
-            public_booklist_count: u.user_book_lists?.[0]?.count || 0
+            public_booklist_count: u.user_book_lists?.filter((list: any) => list.is_public).length || 0
         }));
 
         return NextResponse.json({

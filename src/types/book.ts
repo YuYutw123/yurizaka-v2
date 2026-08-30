@@ -23,7 +23,8 @@ export type BookRecord = {
     rating?: string | null;
     status?: string | null;
     description?: string | null;
-    alt_titles?: string[];
+    comment?: string | null;
+    alt_titles?: string[] | null;
     series_name?: string | null;
     series_comment?: string | null;
     created_at?: string;

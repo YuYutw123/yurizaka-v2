@@ -433,6 +433,8 @@ export const dashboard = {
     imageUrlPlaceholder: "https://...",
     descriptionLabel: "簡介",
     descriptionPlaceholder: "書籍簡介…",
+    commentLabel: "備註",
+    commentPlaceholder: "新增備註…",
     altTitlesLabel: "別名 (多個請用逗號分隔)",
     altTitlesPlaceholder: "原文名、翻譯名…",
     seriesName: "系列名稱",
@@ -671,6 +673,7 @@ export const books = {
   bookmarkOpFailed: "操作失敗，請稍後再試。",
   noCover: "無封面",
   descriptionTitle: "作品簡介",
+  commentTitle: "備註",
   status:"狀態",
 
   // 書籍頁面

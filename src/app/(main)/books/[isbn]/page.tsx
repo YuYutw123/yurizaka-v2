@@ -40,6 +40,7 @@ type BookRow = {
     rating_avg: number | null;
     rating_count: number | null;
     description: string | null;
+    comment: string | null;
     series_name: string | null;
     series_comment: string | null;
 };
@@ -54,7 +55,7 @@ async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
 
     let query = supabase
         .from("books")
-        .select("id, title, alt_titles, author, publisher, publish_date, publish_place, language, edition, binding, rating, isbn, image_url, status, book_types(types(id, name)), related_links, rating_avg, rating_count, description, series_name, series_comment")
+        .select("id, title, alt_titles, author, publisher, publish_date, publish_place, language, edition, binding, rating, isbn, image_url, status, book_types(types(id, name)), related_links, rating_avg, rating_count, description, comment, series_name, series_comment")
         .is("deleted_at", null);
 
     if (isToken) {
@@ -130,6 +131,7 @@ export default async function BookDetailPage({ params }: PageProps) {
             .from("books")
             .select("id, title, isbn, image_url, series_comment")
             .eq("series_name", book.series_name)
+            .neq("id", book.id)
             .is("deleted_at", null)
             .order("series_comment", { ascending: true });
         if (data) seriesBooks = data;
@@ -247,6 +249,17 @@ export default async function BookDetailPage({ params }: PageProps) {
                                 </h2>
                                 <p className="mt-2 text-sm text-[#6b5462] leading-relaxed whitespace-pre-wrap">
                                     {book.description}
+                                </p>
+                            </div>
+                        )}
+
+                        {book.comment && (
+                            <div className="border-t border-[#f3d5e4]/60 pt-4">
+                                <h2 className="text-sm font-semibold text-[#1e1220]">
+                                    {booksStr.commentTitle}
+                                </h2>
+                                <p className="mt-2 text-sm text-[#6b5462] leading-relaxed whitespace-pre-wrap">
+                                    {book.comment}
                                 </p>
                             </div>
                         )}

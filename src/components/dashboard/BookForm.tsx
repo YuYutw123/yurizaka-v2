@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, TextInput, Textarea, Select, Grid, Loader, Alert, TagsInput } from "@mantine/core";
+import { IconAlertCircle } from "@tabler/icons-react";
 import type { BookRecord } from "@/types/book";
 import { dashboard as dashStr, common as commonStr } from "@/lib/strings";
 
@@ -15,9 +16,7 @@ interface BookFormProps {
 export default function BookForm({ book, redirectAfterSave = "/dashboard/books" }: BookFormProps) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [fetchingIsbn, setFetchingIsbn] = useState(false);
     const [error, setError] = useState("");
-    const [fetchMessage, setFetchMessage] = useState({ type: "", text: "" });
     const [availableTypes, setAvailableTypes] = useState<string[]>([]);
 
     const [formData, setFormData] = useState<Partial<BookRecord>>({
@@ -35,6 +34,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
         types: [],
         image_url: "",
         description: "",
+        comment: "",
         alt_titles: [],
         series_name: "",
         series_comment: "",
@@ -61,6 +61,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                     : [],
                 image_url: book.image_url || "",
                 description: book.description || "",
+                comment: book.comment || "",
                 alt_titles: book.alt_titles || [],
                 series_name: book.series_name || "",
                 series_comment: book.series_comment || "",
@@ -84,50 +85,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
         setFormData((prev: Partial<BookRecord>) => ({ ...prev, [field]: value }));
     };
 
-    const handleFetchIsbn = async () => {
-        if (!formData.isbn) return;
 
-        setFetchingIsbn(true);
-        setFetchMessage({ type: "", text: "" });
-
-        try {
-            const gasUrl = process.env.NEXT_PUBLIC_GAS_ISBN_URL;
-            if (!gasUrl) {
-                throw new Error("NEXT_PUBLIC_GAS_ISBN_URL is not configured.");
-            }
-
-            const res = await fetch(`${gasUrl}?isbn=${encodeURIComponent(formData.isbn)}`);
-            const json = await res.json();
-
-            if (!res.ok || json.error) {
-                throw new Error(json.error || dashStr.books.fetchIsbnFailed);
-            }
-
-            const data = json.data;
-            if (data) {
-                setFormData((prev: Partial<BookRecord>) => ({
-                    ...prev,
-                    title: data.title || prev.title,
-                    author: data.author || prev.author,
-                    publisher: data.publisher || prev.publisher,
-                    publish_date: data.publishDate ? data.publishDate.replace(/\//g, '-') : prev.publish_date,
-                    publish_place: data.publishPlace || prev.publish_place,
-                    edition: data.edition || prev.edition,
-                    language: data.language || prev.language,
-                    binding: data.binding || prev.binding,
-                    rating: data.rating || prev.rating,
-                    image_url: data.imageUrl || prev.image_url,
-                    description: data.description || prev.description,
-                }));
-                setFetchMessage({ type: "success", text: dashStr.books.fetchIsbnSuccess });
-            }
-        } catch (err: unknown) {
-            console.error("Fetch ISBN error:", err);
-            setFetchMessage({ type: "error", text: (err instanceof Error ? err.message : String(err)) || dashStr.books.fetchIsbnFailed });
-        } finally {
-            setFetchingIsbn(false);
-        }
-    };
 
     const handleSave = async () => {
         if (!formData.title) {
@@ -196,39 +154,12 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
             </div>
 
             {error && (
-                <div className="p-3 bg-red-50 text-red-600 rounded-lg text-sm">
+                <Alert variant="light" color="red" icon={<IconAlertCircle />} className="shadow-sm">
                     {error}
-                </div>
+                </Alert>
             )}
 
             <div className="space-y-4">
-                {/* ISBN Fetching Section */}
-                <div className="p-4 bg-pink-50/50 rounded-lg border border-pink-100">
-                    <div className="flex items-end gap-2">
-                        <TextInput
-                            label={dashStr.books.isbnLabel}
-                            placeholder={dashStr.books.isbnPlaceholder}
-                            value={formData.isbn || ""}
-                            onChange={(e) => handleChange("isbn", e.currentTarget.value)}
-                            className="flex-1"
-                        />
-                        <Button
-                            variant="light"
-                            color="pink"
-                            onClick={handleFetchIsbn}
-                            loading={fetchingIsbn}
-                            disabled={!formData.isbn}
-                        >
-                            {dashStr.books.fetchIsbn}
-                        </Button>
-                    </div>
-                    {fetchMessage.text && (
-                        <p className={`mt-2 text-sm ${fetchMessage.type === "error" ? "text-red-500" : "text-green-600"}`}>
-                            {fetchMessage.text}
-                        </p>
-                    )}
-                </div>
-
                 <Grid>
                     <Grid.Col span={{ base: 12, sm: 6 }}>
                         <TextInput
@@ -291,6 +222,14 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                             value={formData.publish_date || ""}
                             onChange={(e) => handleChange("publish_date", e.currentTarget.value)}
                             type="date"
+                        />
+                    </Grid.Col>
+                    <Grid.Col span={{ base: 12, sm: 12 }}>
+                        <TextInput
+                            label={dashStr.books.isbnLabel}
+                            placeholder={dashStr.books.isbnPlaceholder}
+                            value={formData.isbn || ""}
+                            onChange={(e) => handleChange("isbn", e.currentTarget.value)}
                         />
                     </Grid.Col>
 
@@ -368,6 +307,16 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                             placeholder={dashStr.books.descriptionPlaceholder}
                             value={formData.description || ""}
                             onChange={(e) => handleChange("description", e.currentTarget.value)}
+                            minRows={4}
+                            autosize
+                        />
+                    </Grid.Col>
+                    <Grid.Col span={12}>
+                        <Textarea
+                            label={dashStr.books.commentLabel}
+                            placeholder={dashStr.books.commentPlaceholder}
+                            value={formData.comment || ""}
+                            onChange={(e) => handleChange("comment", e.currentTarget.value)}
                             minRows={4}
                             autosize
                         />
