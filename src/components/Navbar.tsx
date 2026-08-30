@@ -37,6 +37,7 @@ export default function Navbar() {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const navItems = navItemsTheme;
     const [isScrolled, setIsScrolled] = useState(false);
+    const [isSpinning, setIsSpinning] = useState(false);
     const [user, setUser] = useState<{ id: string; role: string; username?: string; avatarUrl?: string | null } | null>(null);
     const profileHref = user?.role === "viewer" ? "/settings" : "/dashboard";
 
@@ -123,7 +124,14 @@ export default function Navbar() {
                     <img
                         src="/logo.png"
                         className="h-[60px] md:h-[50px] mr-2 transition-transform duration-500 ease-in-out hover:rotate-[360deg]"
+                        style={isSpinning ? { animation: "spin 0.5s ease-in-out 1" } : undefined}
                         alt=""
+                        onClick={() => {
+                            if (!isSpinning) {
+                                setIsSpinning(true);
+                                setTimeout(() => setIsSpinning(false), 500);
+                            }
+                        }}
                     />
                     <Link href="/">{title}</Link>
                 </h1>
