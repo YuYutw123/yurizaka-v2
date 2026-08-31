@@ -35,7 +35,7 @@ export default function AuthCallbackPage() {
                 if (res.ok) {
                     const payload = await res.json().catch(() => null);
                     if (payload?.role === "viewer") {
-                        window.location.href = "/settings";
+                        window.location.href = "/";
                     } else {
                         window.location.href = "/dashboard";
                     }
