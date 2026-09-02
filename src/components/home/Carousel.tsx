@@ -12,24 +12,23 @@ type CarouselProps = {
 };
 
 const Carousel: React.FC<CarouselProps> = ({ items = [] }) => {
-	const autoplay = useRef(Autoplay({ delay: 2000 }));
+	const autoplay = useRef(Autoplay({ delay: 5000 }));
 
 	if (!items || items.length === 0) return null;
 
 	const slides = items.map((item) => (
 		<MantineCarousel.Slide key={item.id}>
-			<Card shadow="sm" className="w-full h-full flex flex-col overflow-hidden" radius={0}>
-				<Card.Section className="flex-1 min-h-0 overflow-hidden">
-					<Anchor href={item.link_to} target="_blank" rel="noopener noreferrer">
-						<Image
-							src={item.image_url || ""}
-							alt={item.title}
-							className="w-full h-full"
-							fit="contain"
-							radius={0}
-						/>
-					</Anchor>
-				</Card.Section>
+			<Card shadow="sm" padding={0} className="w-full h-full p-0 border-0" radius={0}>
+				<Anchor href={item.link_to} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center w-full h-full">
+                    <Image
+                        src={item.image_url || ""}
+                        alt={item.title}
+                        className="h-full object-center mx-auto"
+                        fit="cover"
+                        w="auto"
+                        radius={0}
+                    />
+                </Anchor>
 			</Card>
 		</MantineCarousel.Slide>
 	));
