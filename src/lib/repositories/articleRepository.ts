@@ -165,7 +165,7 @@ export async function listArticlesPaged(options: ArticleListOptions = {}) {
     const to = from + pageSize - 1;
 
     const [{ data: rows, error: listError }, { count, error: countError }] = await Promise.all([
-        listQuery.is("deleted_at", null).order(sortCol, { ascending }).range(from, to),
+        listQuery.is("deleted_at", null).order(sortCol, { ascending }).order("id", { ascending }).range(from, to),
         countQuery.is("deleted_at", null),
     ]);
 

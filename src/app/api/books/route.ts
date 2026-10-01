@@ -37,35 +37,35 @@ export async function GET(request: Request) {
             }
         }
 
-        // Apply sorting
+        // Apply sorting with id tie-breaker for stable pagination
         switch (sort) {
             case "title-asc":
-                q = q.order("title", { ascending: true });
+                q = q.order("title", { ascending: true }).order("id", { ascending: true });
                 break;
             case "title-desc":
-                q = q.order("title", { ascending: false });
+                q = q.order("title", { ascending: false }).order("id", { ascending: false });
                 break;
             case "author-asc":
-                q = q.order("author", { ascending: true });
+                q = q.order("author", { ascending: true }).order("id", { ascending: true });
                 break;
             case "author-desc":
-                q = q.order("author", { ascending: false });
+                q = q.order("author", { ascending: false }).order("id", { ascending: false });
                 break;
             case "publisher-asc":
-                q = q.order("publisher", { ascending: true });
+                q = q.order("publisher", { ascending: true }).order("id", { ascending: true });
                 break;
             case "publisher-desc":
-                q = q.order("publisher", { ascending: false });
+                q = q.order("publisher", { ascending: false }).order("id", { ascending: false });
                 break;
             case "publish-date-asc":
-                q = q.order("publish_date", { ascending: true, nullsFirst: false });
+                q = q.order("publish_date", { ascending: true, nullsFirst: false }).order("id", { ascending: true });
                 break;
             case "publish-date-desc":
-                q = q.order("publish_date", { ascending: false, nullsFirst: false });
+                q = q.order("publish_date", { ascending: false, nullsFirst: false }).order("id", { ascending: false });
                 break;
             case "relevance":
             default:
-                q = q.order("created_at", { ascending: false });
+                q = q.order("created_at", { ascending: false }).order("id", { ascending: false });
                 break;
         }
 
