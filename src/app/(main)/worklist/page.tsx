@@ -9,7 +9,15 @@ import type { BookRecord, SortOption, TypeCount } from "@/types/book";
 import { worklist as wlStr } from "@/lib/strings";
 import PageHero from "@/components/ui/PageHero";
 import EmptyState from "@/components/ui/EmptyState";
+import { loadSessionState, rememberSearchUrl, saveSessionState } from "@/lib/lastSearch";
 import "./worklist.css";
+
+type WorklistSearchState = {
+    searchQuery: string;
+    sortOption: SortOption;
+    viewMode: "grid" | "list";
+    page: number;
+};
 
 export default function WorklistPage() {
     const [types, setTypes] = useState<TypeCount[]>([]);
@@ -27,6 +35,27 @@ export default function WorklistPage() {
     const booksPerPage = 12;
 
     const COUNTS_CACHE_KEY = "worklist_type_counts";
+    const SEARCH_STATE_KEY = "worklist_search_state";
+    // 上一次的篩選條件；用來判斷條件真的改變時才把頁碼重設為 1
+    const filterKeyRef = useRef<string | null>(null);
+
+    // 還原上次的搜尋條件（從「我的收藏」等頁面回到搜尋列表時使用）
+    useEffect(() => {
+        rememberSearchUrl("/worklist");
+        const saved = loadSessionState<WorklistSearchState>(SEARCH_STATE_KEY);
+        if (!saved) return;
+        if (typeof saved.searchQuery === "string") {
+            setSearchQuery(saved.searchQuery);
+            setDebouncedSearchQuery(saved.searchQuery);
+        }
+        if (saved.sortOption) setSortOption(saved.sortOption);
+        if (saved.viewMode === "grid" || saved.viewMode === "list") setViewMode(saved.viewMode);
+        if (typeof saved.page === "number" && saved.page > 0) setPage(saved.page);
+    }, []);
+
+    useEffect(() => {
+        saveSessionState<WorklistSearchState>(SEARCH_STATE_KEY, { searchQuery, sortOption, viewMode, page });
+    }, [searchQuery, sortOption, viewMode, page]);
 
     // Load saved type on mount
     useEffect(() => {
@@ -124,9 +153,12 @@ export default function WorklistPage() {
         return () => clearTimeout(timer);
     }, [searchQuery]);
 
-    // Reset page to 1 on filters or sorting changes
+    // Reset page to 1 on filters or sorting changes（首次套用 / 還原條件時不重設）
     useEffect(() => {
-        setPage(1);
+        if (!selected) return;
+        const key = `${selected}|${debouncedSearchQuery}|${sortOption}`;
+        if (filterKeyRef.current !== null && filterKeyRef.current !== key) setPage(1);
+        filterKeyRef.current = key;
     }, [selected, debouncedSearchQuery, sortOption]);
 
     // Scroll to top when page changes
@@ -152,7 +184,9 @@ export default function WorklistPage() {
         params.set("page", String(page));
         params.set("limit", String(booksPerPage));
 
-        void fetch(`/api/books?${params.toString()}`)
+        // 條件改變時取消舊請求，避免較慢的舊結果覆蓋新結果
+        const controller = new AbortController();
+        void fetch(`/api/books?${params.toString()}`, { signal: controller.signal })
             .then((r) => r.json())
             .then((data) => {
                 if (data && Array.isArray(data.books)) {
@@ -164,10 +198,14 @@ export default function WorklistPage() {
                 }
             })
             .catch(() => {
+                if (controller.signal.aborted) return;
                 setBooks([]);
                 setTotalBooks(0);
             })
-            .finally(() => setBooksLoading(false));
+            .finally(() => {
+                if (!controller.signal.aborted) setBooksLoading(false);
+            });
+        return () => controller.abort();
     }, [selected, debouncedSearchQuery, sortOption, page]);
 
     function scrollButtonIntoView(index: number) {
