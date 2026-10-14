@@ -136,7 +136,7 @@ export default async function ExplorePage(props: {
                                         ))}
                                     </div>
                                 ) : (
-                                    <BookCoverPlaceholder text={expStr.emptyList} className="bg-transparent border-none text-pink-200 w-16" />
+                                    <BookCoverPlaceholder size="sm" bordered={false} label={list.book_count > 0 ? undefined : expStr.emptyList} className="w-16" />
                                 )}
                             </div>
 
@@ -223,7 +223,7 @@ export default async function ExplorePage(props: {
                                             {comment.book.imageUrl ? (
                                                 <img src={comment.book.imageUrl} alt={comment.book.title} className="w-full h-full object-cover" />
                                             ) : (
-                                                <BookCoverPlaceholder text="" className="bg-transparent border-none text-pink-200" />
+                                                <BookCoverPlaceholder size="xs" bordered={false} />
                                             )}
                                         </div>
                                     </Link>

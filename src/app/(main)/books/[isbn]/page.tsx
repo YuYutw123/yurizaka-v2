@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -202,8 +203,8 @@ export default async function BookDetailPage({ params }: PageProps) {
                                 className="w-full rounded-xl border border-[#f3d5e4] object-cover"
                             />
                         ) : (
-                            <div className="flex h-64 items-center justify-center rounded-xl border border-[#f3d5e4] bg-[#fcecf6] text-sm text-[#b86a94]">
-                                {booksStr.noCover}
+                            <div className="h-64">
+                                <BookCoverPlaceholder size="lg" className="rounded-xl" />
                             </div>
                         )}
                         {/* {book.status && (
