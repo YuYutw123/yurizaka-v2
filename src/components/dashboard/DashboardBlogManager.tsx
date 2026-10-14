@@ -1,7 +1,9 @@
 "use client";
 
-import { IconDotsVertical, IconEye, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { inputClass } from "@/components/ui/fieldStyles";
+import Button from "@/components/ui/Button";
 import Link from "next/link";
+import { IconDotsVertical, IconEye, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { formatDate } from "@/lib/utils";
@@ -87,13 +89,14 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                     <h1 className="text-3xl font-bold text-[#2d1c26]">{dashStr.blog.pageTitle}</h1>
                     <p className="mt-1 text-sm text-[#8c7382]">{dashStr.blog.pageDesc}</p>
                 </div>
-                <Link
+                <Button
+                    variant="primary"
+                    size="sm"
                     href="/dashboard/blog/new"
-                    className="inline-flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 w-fit"
                 >
-                    <IconPlus size={20} />
+                    <IconPlus size={16} />
                     <span>{dashStr.blog.addArticle}</span>
-                </Link>
+                </Button>
             </div>
 
             <section className="space-y-4">
@@ -103,14 +106,15 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder={dashStr.blog.searchPlaceholder}
-                            className="rounded-lg border border-[#f3d5e4] px-3 h-[38px] text-sm"
+                            className={inputClass({ className: "w-auto! h-[38px] py-0!" })}
                         />
-                        <button
+                        <Button
+                            variant="primary"
+                            size="sm"
                             type="submit"
-                            className="rounded-lg bg-pink-600 px-4 h-[38px] text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 flex items-center justify-center cursor-pointer"
                         >
                             {dashStr.blog.search}
-                        </button>
+                        </Button>
                     </form>
                     <div className="flex items-center gap-3">
                         <label className="flex items-center gap-2 text-sm text-[#6b5462]">
@@ -118,7 +122,7 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                             <select
                                 value={sort}
                                 onChange={handleSortChange}
-                                className="rounded-lg border border-[#f3d5e4] px-3 h-[38px] text-sm bg-white"
+                                className={inputClass({ className: "w-auto! h-[38px] py-0! bg-white" })}
                             >
                                 {SORT_OPTIONS.map((option) => (
                                     <option key={option.value} value={option.value}>
@@ -132,7 +136,7 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                             <select
                                 value={statusFilter}
                                 onChange={handleStatusChange}
-                                className="rounded-lg border border-[#f3d5e4] px-3 h-[38px] text-sm bg-white"
+                                className={inputClass({ className: "w-auto! h-[38px] py-0! bg-white" })}
                             >
                                 {STATUS_OPTIONS.map((option) => (
                                     <option key={option.value} value={option.value}>

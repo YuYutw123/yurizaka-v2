@@ -1,5 +1,6 @@
 "use client";
 
+import IconButton from "@/components/ui/IconButton";
 import { IconBookmark, IconBookmarkFilled } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -255,33 +256,21 @@ export default function BookmarkButton({ bookId, size = "md", isLoggedIn }: Book
             position="bottom-end"
             offset={8}
             shadow="xl"
-            radius="lg"
+            radius="0.75rem"
             withinPortal
             closeOnClickOutside={!submitting}
         >
             <Popover.Target>
-                <button
-                    type="button"
+                <IconButton
+                    label={bookmarked ? bookStr.manageFolders : bookStr.bookmark}
+                    tone={bookmarked || open ? "active" : "secondary"}
+                    size={size === "sm" ? "sm" : "md"}
                     onClick={handleButtonClick}
-                    disabled={submitting}
+                    loading={submitting}
                     aria-expanded={open}
-                    className={`inline-flex items-center justify-center rounded-full border shadow-sm transition hover:scale-110 duration-200 cursor-pointer disabled:opacity-60 ${sizeClass} ${
-                        bookmarked
-                            ? "border-pink-300 bg-pink-50 text-pink-600"
-                            : open
-                              ? "border-pink-400 bg-pink-50 text-pink-500"
-                              : "border-pink-200 bg-white text-pink-400 hover:text-pink-500 hover:border-pink-200"
-                    }`}
-                    title={bookmarked ? bookStr.manageFolders : bookStr.bookmark}
                 >
-                    {submitting ? (
-                        <div className={spinnerClass} />
-                    ) : bookmarked ? (
-                        <IconBookmarkFilled className={iconClass} />
-                    ) : (
-                        <IconBookmark className={iconClass} />
-                    )}
-                </button>
+                    {bookmarked ? <IconBookmarkFilled className={iconClass} /> : <IconBookmark className={iconClass} />}
+                </IconButton>
             </Popover.Target>
             <Popover.Dropdown p={0} className="border-brand-border">
                 <BookmarkFolderPicker

@@ -1,5 +1,6 @@
 "use client";
 
+import { inputClass } from "@/components/ui/fieldStyles";
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { bookmarks as bmStr } from "@/lib/strings";
 
@@ -19,7 +20,7 @@ export default function BookmarkFilter({ query, resultCount, onChange }: Bookmar
                     value={query}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={bmStr.searchPlaceholder}
-                    className="w-full rounded-xl border border-brand-border bg-white pl-9 pr-8 py-2 text-sm text-brand-text placeholder:text-[#c9a8b8] focus:outline-none focus:ring-1 focus:ring-pink-300 shadow-sm"
+                    className={inputClass({ icon: "both" })}
                 />
                 {query && (
                     <button

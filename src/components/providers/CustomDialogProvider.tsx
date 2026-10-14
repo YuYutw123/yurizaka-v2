@@ -88,7 +88,6 @@ export function CustomDialogProvider({ children }: { children: React.ReactNode }
                         <Button
                             variant="subtle"
                             color="gray"
-                            radius="md"
                             onClick={() => handleClose(false)}
                         >
                             {commonStr.cancel}
@@ -96,7 +95,6 @@ export function CustomDialogProvider({ children }: { children: React.ReactNode }
                     )}
                     <Button
                         color="pink"
-                        radius="md"
                         onClick={() => handleClose(true)}
                         style={{
                             backgroundColor: "#ec4899",

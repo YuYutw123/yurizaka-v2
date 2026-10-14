@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/ui/Button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -202,12 +203,13 @@ export default function DashboardCarouselManager({
                         {dashStr.carousel.totalCount(items.length)}
                         {isReordering && <span className="ml-2 text-[#8c7382]">{dashStr.carousel.reorderSaving}</span>}
                     </div>
-                    <Link
+                    <Button
+                        variant="primary"
+                        size="sm"
                         href="/dashboard/carousels/new"
-                        className="rounded-lg bg-pink-900 px-4 py-2 text-sm font-medium text-white text-center"
                     >
                         {dashStr.carousel.addCarousel}
-                    </Link>
+                    </Button>
                 </div>
 
                 {reorderError && (
@@ -255,13 +257,11 @@ export default function DashboardCarouselManager({
                     >
                         <div className="flex items-center justify-between border-b border-[#f3d5e4] px-4 py-3">
                             <p className="text-sm font-semibold text-[#2d1c26]">{preview.title}</p>
-                            <button
-                                type="button"
+                            <Button
                                 onClick={() => setPreview(null)}
-                                className="rounded-lg border border-[#f3d5e4] px-2 py-1 text-xs text-[#6b5462]"
                             >
                                 {dashStr.carousel.close}
-                            </button>
+                            </Button>
                         </div>
                         <div className="max-h-[80vh] overflow-auto bg-black">
                             <img

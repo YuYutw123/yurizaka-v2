@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Button from "@/components/ui/Button";
+import Chip from "@/components/ui/Chip";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useBookmarks } from "@/components/bookmarks/useBookmarks";
 import ListPicker from "@/components/bookmarks/ListPicker";
@@ -10,9 +11,6 @@ import BookmarkFilter from "@/components/bookmarks/BookmarkFilter";
 import BookmarkCard from "@/components/bookmarks/BookmarkCard";
 import type { ActiveListId, BookList, BookmarkedBook } from "@/components/bookmarks/types";
 import { bookmarks as bmStr } from "@/lib/strings";
-
-const headerLinkClass =
-    "inline-flex items-center gap-1.5 rounded-xl border border-brand-border bg-white px-3 py-1.5 text-xs font-semibold text-brand-muted shadow-sm hover:bg-pink-50 hover:border-pink-300 hover:text-pink-700 transition";
 
 export default function BookmarksPage() {
     const { bookmarks, lists, loading, removeBookmark, saveNote, createList, deleteList, updateList, toggleBookInList } = useBookmarks();
@@ -77,17 +75,13 @@ export default function BookmarksPage() {
                     </div>
                     <div className="flex items-center gap-2">
                         {/* 作品列表會自動還原上次的搜尋條件與頁碼 */}
-                        <Link href="/worklist" className={headerLinkClass}>
-                            <IconArrowLeft size={14} />
+                        <Button href="/worklist" icon={<IconArrowLeft size={14} />}>
                             {bmStr.backToBooks}
-                        </Link>
-                        <Link href="/explore" className={headerLinkClass}>
-                            <IconSearch size={14} />
+                        </Button>
+                        <Button href="/explore" icon={<IconSearch size={14} />}>
                             {bmStr.exploreSearch}
-                        </Link>
-                        <span className="w-fit rounded-full bg-pink-50 px-3 py-1 text-xs font-semibold text-pink-700 border border-pink-100">
-                            {bmStr.totalCount(bookmarks.length)}
-                        </span>
+                        </Button>
+                        <Chip>{bmStr.totalCount(bookmarks.length)}</Chip>
                     </div>
                 </div>
             </div>
@@ -127,21 +121,18 @@ export default function BookmarksPage() {
                             {filterQuery ? (
                                 <>
                                     <p className="text-brand-soft text-sm mb-2">{bmStr.searchNoResult(filterQuery)}</p>
-                                    <button onClick={() => setFilterQuery("")} className="text-xs text-pink-500 hover:text-pink-700 transition">
+                                    <Button variant="ghost" onClick={() => setFilterQuery("")}>
                                         {bmStr.clearSearch}
-                                    </button>
+                                    </Button>
                                 </>
                             ) : (
                                 <>
                                     <p className="text-brand-soft text-sm mb-4">
                                         {activeListId === "all" ? bmStr.noBooks.all : bmStr.noBooks.list}
                                     </p>
-                                    <Link
-                                        href="/worklist"
-                                        className="inline-flex rounded-full bg-pink-500 px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-pink-600 transition"
-                                    >
+                                    <Button href="/worklist" variant="primary" size="sm">
                                         {bmStr.exploreBooks}
-                                    </Link>
+                                    </Button>
                                 </>
                             )}
                         </div>

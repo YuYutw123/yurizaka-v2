@@ -59,7 +59,6 @@ export default function CommentsTab({ active }: { active: boolean }) {
                         setPage(1);
                     }}
                     data={SORT_OPTIONS}
-                    radius="md"
                 />
             </div>
             <div className="relative overflow-x-auto">

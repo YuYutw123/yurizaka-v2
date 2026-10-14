@@ -78,7 +78,7 @@ function BookGridCard({ book, isLoggedIn }: { book: BookRecord; isLoggedIn?: boo
                             </Text>
                         )}
                         {book.edition ? (
-                            <Badge variant="light" color={getEditionBadgeColor(book.edition)} radius="sm" tt="none">
+                            <Badge variant="light" color={getEditionBadgeColor(book.edition)} tt="none">
                                 {book.edition}
                             </Badge>
                         ) : null}
@@ -329,7 +329,7 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                                                 return (
                                                     <Table.Td key={col.key} style={{ whiteSpace: "nowrap" }}>
                                                         {book.edition ? (
-                                                            <Badge variant="light" color={getEditionBadgeColor(book.edition)} radius="sm" tt="none" style={{ whiteSpace: "nowrap" }}>
+                                                            <Badge variant="light" color={getEditionBadgeColor(book.edition)} tt="none" style={{ whiteSpace: "nowrap" }}>
                                                                 {book.edition}
                                                             </Badge>
                                                         ) : "—"}

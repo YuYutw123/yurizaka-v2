@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Button from "@/components/ui/Button";
 import { Tabs } from "@mantine/core";
 import { IconBook2, IconCategory, IconPlus } from "@tabler/icons-react";
 import BooksTab from "./books/BooksTab";
@@ -18,13 +18,14 @@ export default function DashboardBookManager() {
                     <h1 className="text-2xl font-bold text-brand-text">{dashStr.books.pageTitle}</h1>
                     <p className="text-sm text-brand-soft mt-1">{dashStr.books.pageDesc}</p>
                 </div>
-                <Link
+                <Button
+                    variant="primary"
+                    size="sm"
                     href="/dashboard/books/new"
-                    className="inline-flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 w-fit"
                 >
-                    <IconPlus size={20} />
+                    <IconPlus size={16} />
                     <span>{dashStr.books.addBook}</span>
-                </Link>
+                </Button>
             </div>
 
             <Tabs defaultValue="books" color="pink" variant="outline" radius="lg">

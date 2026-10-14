@@ -129,7 +129,6 @@ export default function DashboardImageManager() {
                                 ...STORAGE_TOP_FOLDERS.map((f) => ({ value: f, label: imgStr.folders[f] })),
                             ]}
                             allowDeselect={false}
-                            radius="md"
                             className="w-full sm:w-48"
                         />
                         <SegmentedControl
@@ -144,7 +143,6 @@ export default function DashboardImageManager() {
                                 { value: "unused", label: imgStr.filter.unused },
                             ]}
                             color="pink"
-                            radius="md"
                         />
                     </div>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Button from "@/components/ui/Button";
 import { IconExternalLink, IconPencil } from "@tabler/icons-react";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/server/requireAuth";
@@ -84,20 +85,21 @@ export default async function DashboardSystemPage() {
 
                             <div className="flex gap-2 mt-auto pt-2 border-t border-pink-100/50">
                                 {article ? (
-                                    <Link
+                                    <Button
+                                        variant="primary"
+                                        className="flex-1"
                                         href={`/dashboard/blog/${article.id}?redirect=/dashboard/system`}
-                                        className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-pink-500 px-3 py-2 text-xs font-semibold text-white hover:bg-pink-600 transition"
                                     >
                                         <IconPencil size={14} />
                                         {dashStr.systemPage.editContent}
-                                    </Link>
+                                    </Button>
                                 ) : (
-                                    <Link
+                                    <Button
+                                        className="flex-1"
                                         href={`/dashboard/blog/new?type=system&slug=${item.slug}`}
-                                        className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-pink-50 px-4 py-2 text-xs font-semibold text-pink-600 hover:bg-pink-100 transition"
                                     >
                                         {dashStr.systemPage.addArticleWithSlug(item.slug)}
-                                    </Link>
+                                    </Button>
                                 )}
                                 <Link
                                     href={item.path}

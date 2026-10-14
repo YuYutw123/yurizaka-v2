@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { segmentedGroupClass, segmentedItemClass } from "@/components/ui/segmentedStyles";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import { useState } from "react";
 import Link from "next/link";
@@ -18,20 +19,24 @@ export default function BookSeriesSection({ seriesName, seriesBooks }: BookSerie
     if (!seriesBooks || seriesBooks.length === 0) return null;
 
     return (
-        <section className="rounded-2xl border border-[#f3d5e4] bg-white p-6 shadow-sm sm:p-8 overflow-hidden">
+        <section className="rounded-2xl border border-brand-border bg-white p-6 shadow-sm sm:p-8 overflow-hidden">
             <SectionHeading rightSlot={
-                <div className="flex items-center gap-1 rounded-lg border border-pink-100 bg-pink-50/50 p-1">
+                <div className={segmentedGroupClass} role="group">
                     <button
+                        type="button"
                         onClick={() => setViewMode("cover")}
-                        className={`px-3 py-1 text-xs font-medium rounded transition ${viewMode === "cover" ? "bg-white text-pink-600 shadow-sm" : "text-pink-400 hover:text-pink-600"}`}
+                        aria-pressed={viewMode === "cover"}
+                        className={segmentedItemClass(viewMode === "cover", "px-3 py-1")}
                     >
-                        僅封面
+                        {booksStr.seriesViewCover}
                     </button>
                     <button
+                        type="button"
                         onClick={() => setViewMode("card")}
-                        className={`px-3 py-1 text-xs font-medium rounded transition ${viewMode === "card" ? "bg-white text-pink-600 shadow-sm" : "text-pink-400 hover:text-pink-600"}`}
+                        aria-pressed={viewMode === "card"}
+                        className={segmentedItemClass(viewMode === "card", "px-3 py-1")}
                     >
-                        詳細資訊
+                        {booksStr.seriesViewCard}
                     </button>
                 </div>
             }>

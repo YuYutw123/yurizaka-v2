@@ -64,7 +64,6 @@ export default function ExploreSearch() {
                     }
                 }}
                 className="w-full text-brand-text"
-                radius="xl"
                 size="md"
             />
         </div>

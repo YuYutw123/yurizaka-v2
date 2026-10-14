@@ -1,5 +1,7 @@
 "use client";
 
+import Button from "@/components/ui/Button";
+import { inputClass } from "@/components/ui/fieldStyles";
 import { useState } from "react";
 import { IconBookmarkFilled, IconBookmarkOff, IconCheck, IconFolderOpen, IconPlus } from "@tabler/icons-react";
 import { books as bookStr, bookmarks as bmStr } from "@/lib/strings";
@@ -50,7 +52,7 @@ export default function BookmarkFolderPicker(props: BookmarkFolderPickerProps) {
     const canUnbookmark = checkedIds.length === 0;
 
     return (
-        <div className="w-60 overflow-hidden rounded-2xl">
+        <div className="w-60 overflow-hidden rounded-xl">
             <div className="px-4 py-3 border-b border-brand-line bg-gradient-to-r from-pink-50/60 to-white flex items-center gap-2">
                 <IconFolderOpen size={15} className="text-pink-400" />
                 <span className="text-xs font-bold text-brand-text">{mode === "manage" ? bookStr.manageFolders : bookStr.selectFolder}</span>
@@ -101,72 +103,42 @@ export default function BookmarkFolderPicker(props: BookmarkFolderPickerProps) {
                                 if (e.key === "Escape") closeCreate();
                             }}
                             placeholder={bookStr.folderNamePlaceholder}
-                            className="w-full rounded-lg border border-brand-border px-2.5 py-1.5 text-xs text-brand-text placeholder:text-[#c9a8b8] focus:outline-none focus:ring-1 focus:ring-pink-300"
+                            className={inputClass({ size: "xs" })}
                         />
                         <div className="flex gap-1.5">
-                            <button
-                                type="button"
-                                onClick={createFolder}
-                                disabled={saving || !name.trim()}
-                                className="flex-1 rounded-lg bg-pink-500 py-1 text-xs font-semibold text-white hover:bg-pink-600 disabled:opacity-50 transition"
-                            >
-                                {saving ? bmStr.creating : bookStr.createAndAdd}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={closeCreate}
-                                className="flex-1 rounded-lg border border-brand-border py-1 text-xs text-brand-muted hover:bg-pink-50 transition"
-                            >
+                            <Button variant="primary" size="xs" className="flex-1" onClick={createFolder} loading={saving} disabled={!name.trim()}>
+                                {bookStr.createAndAdd}
+                            </Button>
+                            <Button size="xs" className="flex-1" onClick={closeCreate}>
                                 {bmStr.cancel}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 ) : (
-                    <button
-                        type="button"
-                        onClick={() => setCreating(true)}
-                        className="flex items-center gap-1 text-xs text-brand-soft hover:text-pink-600 transition"
-                    >
-                        <IconPlus size={14} />
+                    <Button variant="ghost" size="xs" className="-ml-2" icon={<IconPlus size={14} />} onClick={() => setCreating(true)}>
                         {bookStr.createNewFolder}
-                    </button>
+                    </Button>
                 )}
             </div>
 
             <div className="px-4 pb-3">
                 {mode === "add" ? (
-                    <button
-                        type="button"
-                        onClick={props.onConfirm}
-                        disabled={submitting}
-                        className="w-full rounded-xl bg-pink-500 py-2 text-sm font-bold text-white hover:bg-pink-600 disabled:opacity-50 transition shadow-sm flex items-center justify-center gap-1.5"
-                    >
-                        {submitting ? (
-                            <span className="h-4 w-4 animate-spin rounded-full border-2 border-pink-200 border-t-white" />
-                        ) : (
-                            <>
-                                <IconBookmarkFilled size={15} />
-                                {checkedIds.length > 0 ? bookStr.bookmarkWithFolders(checkedIds.length) : bookStr.bookmark}
-                            </>
-                        )}
-                    </button>
+                    <Button variant="primary" size="sm" fullWidth onClick={props.onConfirm} loading={submitting} icon={<IconBookmarkFilled size={15} />}>
+                        {checkedIds.length > 0 ? bookStr.bookmarkWithFolders(checkedIds.length) : bookStr.bookmark}
+                    </Button>
                 ) : (
                     <>
-                        <button
-                            type="button"
+                        <Button
+                            variant="danger"
+                            size="sm"
+                            fullWidth
                             onClick={props.onUnbookmark}
-                            disabled={submitting || !canUnbookmark || busyListId !== null}
-                            className="w-full rounded-xl border border-rose-100 bg-white py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50 transition flex items-center justify-center gap-1.5"
+                            loading={submitting}
+                            disabled={!canUnbookmark || busyListId !== null}
+                            icon={<IconBookmarkOff size={15} />}
                         >
-                            {submitting ? (
-                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-rose-200 border-t-rose-500" />
-                            ) : (
-                                <>
-                                    <IconBookmarkOff size={15} />
-                                    {bookStr.unbookmark}
-                                </>
-                            )}
-                        </button>
+                            {bookStr.unbookmark}
+                        </Button>
                         {!canUnbookmark && <p className="mt-1.5 text-[11px] leading-4 text-brand-soft">{bookStr.removeBookmarkHint}</p>}
                     </>
                 )}

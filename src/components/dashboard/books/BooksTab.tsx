@@ -118,7 +118,6 @@ export default function BooksTab({ types }: BooksTabProps) {
                         onChange={(val) => updateQueryParams({ type: val || "", page: 1 })}
                         data={[{ value: "", label: dashStr.books.filterTypeAll }, ...types.map((t) => ({ value: t.name, label: t.name }))]}
                         className="w-32 sm:w-40"
-                        radius="md"
                     />
                     <Select
                         placeholder={dashStr.books.sortLabel}
@@ -129,7 +128,6 @@ export default function BooksTab({ types }: BooksTabProps) {
                             label: dashStr.books.sortOptions[value as keyof typeof dashStr.books.sortOptions],
                         }))}
                         className="w-40"
-                        radius="md"
                     />
                 </Group>
             </div>

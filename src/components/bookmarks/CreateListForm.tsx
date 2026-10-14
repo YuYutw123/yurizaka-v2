@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { IconPlaylistAdd, IconPlus } from "@tabler/icons-react";
 import { bookmarks as bmStr } from "@/lib/strings";
+import Button from "@/components/ui/Button";
+import { ToggleChip } from "@/components/ui/Chip";
+import { inputClass } from "@/components/ui/fieldStyles";
 
 type CreateListFormProps = {
     /** chip：行動端橫向滑動列；panel：桌面端側邊面板 */
@@ -39,48 +42,37 @@ export default function CreateListForm({ variant, open, onOpenChange, onCreate }
     if (variant === "chip") {
         if (!open) {
             return (
-                <button
-                    onClick={() => onOpenChange(true)}
-                    className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-white px-3 py-1.5 text-xs font-medium text-brand-soft hover:text-pink-600 transition shrink-0"
-                >
+                <ToggleChip active={false} onClick={() => onOpenChange(true)}>
                     <IconPlus size={12} />
                     {bmStr.createList}
-                </button>
+                </ToggleChip>
             );
         }
         return (
-            <div className="flex items-center gap-1.5 bg-white border border-brand-border rounded-full px-2.5 py-1 shrink-0">
+            <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-pink-300 bg-white px-2.5 py-1 shadow-sm">
                 <input
                     autoFocus
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder={bmStr.listNamePlaceholder}
-                    className="w-20 bg-transparent text-xs text-brand-text focus:outline-none"
+                    className="w-24 bg-transparent text-xs text-brand-text placeholder:text-[#c9a8b8] focus:outline-none"
                 />
-                <button
-                    onClick={submit}
-                    disabled={saving}
-                    className="text-xs font-semibold text-pink-500 hover:text-pink-600 disabled:opacity-50"
-                >
-                    {saving ? bmStr.creating : bmStr.create}
-                </button>
-                <button onClick={close} className="text-xs text-brand-muted hover:text-pink-600">
+                <Button variant="ghost" size="xs" className="px-1.5! py-0.5! text-pink-600" onClick={submit} loading={saving}>
+                    {bmStr.create}
+                </Button>
+                <Button variant="ghost" size="xs" className="px-1.5! py-0.5!" onClick={close}>
                     {bmStr.cancel}
-                </button>
+                </Button>
             </div>
         );
     }
 
     if (!open) {
         return (
-            <button
-                onClick={() => onOpenChange(true)}
-                className="flex w-full items-center gap-1 text-xs text-brand-soft hover:text-pink-600 transition"
-            >
-                <IconPlaylistAdd size={20} />
+            <Button variant="ghost" size="xs" fullWidth className="justify-start!" icon={<IconPlaylistAdd size={16} />} onClick={() => onOpenChange(true)}>
                 {bmStr.createList}
-            </button>
+            </Button>
         );
     }
     return (
@@ -91,22 +83,15 @@ export default function CreateListForm({ variant, open, onOpenChange, onCreate }
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={bmStr.listNamePlaceholder}
-                className="w-full rounded-lg border border-brand-border px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-pink-300"
+                className={inputClass({ size: "xs" })}
             />
-            <div className="flex gap-1">
-                <button
-                    onClick={submit}
-                    disabled={saving}
-                    className="flex-1 rounded-lg bg-pink-500 py-1 text-xs font-semibold text-white hover:bg-pink-600 disabled:opacity-50 transition"
-                >
-                    {saving ? bmStr.creating : bmStr.create}
-                </button>
-                <button
-                    onClick={close}
-                    className="flex-1 rounded-lg border border-brand-border py-1 text-xs text-brand-muted hover:bg-pink-50 transition"
-                >
+            <div className="flex gap-1.5">
+                <Button variant="primary" size="xs" fullWidth className="flex-1" onClick={submit} loading={saving}>
+                    {bmStr.create}
+                </Button>
+                <Button size="xs" fullWidth className="flex-1" onClick={close}>
                     {bmStr.cancel}
-                </button>
+                </Button>
             </div>
         </div>
     );

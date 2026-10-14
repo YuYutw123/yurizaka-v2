@@ -1,7 +1,8 @@
 "use client";
 
+import { inputClass } from "@/components/ui/fieldStyles";
+import Button from "@/components/ui/Button";
 import { uploadImage } from "@/lib/uploadImage";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Carousel } from "@/types/carousel";
@@ -142,7 +143,7 @@ export default function CarouselComposer({
                         <input
                             name="title"
                             defaultValue={carousel?.title ?? ""}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                             required
                         />
                     </label>
@@ -152,7 +153,7 @@ export default function CarouselComposer({
                             name="link_to"
                             defaultValue={carousel?.link_to ?? ""}
                             placeholder={dashStr.carouselComposer.linkPlaceholder}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                         />
                     </label>
                     <label className="flex flex-col gap-1 text-[#6b5462] md:col-span-2">
@@ -162,7 +163,7 @@ export default function CarouselComposer({
                             value={imageUrl}
                             onChange={(event) => setImageUrl(event.target.value)}
                             placeholder="https://..."
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                         />
                     </label>
                     <div className="flex flex-col gap-2 text-[#6b5462] md:col-span-2">
@@ -210,7 +211,7 @@ export default function CarouselComposer({
                             name="image_asset_id"
                             value={imageAssetId}
                             onChange={(event) => setImageAssetId(event.target.value)}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                         />
                     </label>
                     <label className="flex flex-col gap-1 text-[#6b5462] md:col-span-2">
@@ -218,7 +219,7 @@ export default function CarouselComposer({
                         <input
                             name="tags"
                             defaultValue={carousel?.tags.join(", ") ?? ""}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                         />
                     </label>
                 </div>
@@ -227,19 +228,20 @@ export default function CarouselComposer({
             {error && <p className="text-sm text-red-500">{error}</p>}
 
             <div className="flex flex-wrap gap-3">
-                <button
+                <Button
+                    variant="primary"
+                    size="sm"
+                    loading={loading}
                     type="submit"
-                    disabled={loading}
-                    className="rounded-lg bg-pink-500 px-4 py-2 text-white hover:bg-pink-600 disabled:opacity-60"
                 >
                     {loading ? dashStr.carouselComposer.saving : carousel ? dashStr.carouselComposer.update : dashStr.carouselComposer.save}
-                </button>
-                <Link
+                </Button>
+                <Button
+                    size="sm"
                     href="/dashboard/carousels"
-                    className="rounded-lg border border-[#f3d5e4] px-4 py-2 text-[#6b5462] hover:bg-pink-50"
                 >
                     {dashStr.carouselComposer.back}
-                </Link>
+                </Button>
             </div>
         </form>
     );

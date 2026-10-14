@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import Link from "next/link";
+import { inputClass } from "@/components/ui/fieldStyles";
+import Button from "@/components/ui/Button";
 import { useEffect, useRef, useState } from "react";
 import { Autocomplete, Loader } from "@mantine/core";
 import dynamic from "next/dynamic";
@@ -239,11 +240,11 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                 <div className="grid gap-4 md:grid-cols-2">
                     <label className="flex flex-col gap-1 text-[#6b5462]">
                         {dashStr.composer.title}
-                        <input name="title" defaultValue={article?.title} className="rounded-lg border border-[#f3d5e4] px-3 py-2" required />
+                        <input name="title" defaultValue={article?.title} className={inputClass()} required />
                     </label>
                     <label className="flex flex-col gap-1 text-[#6b5462]">
                         {dashStr.composer.date}
-                        <input type="date" name="date" defaultValue={article?.date?.slice(0, 10)} className="rounded-lg border border-[#f3d5e4] px-3 py-2" required />
+                        <input type="date" name="date" defaultValue={article?.date?.slice(0, 10)} className={inputClass()} required />
                     </label>
                     <label className="flex flex-col gap-1 text-[#6b5462]">
                         {dashStr.composer.readTime}
@@ -251,7 +252,7 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                             name="readTime"
                             defaultValue={article?.readTime ?? ""}
                             placeholder="7 min"
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                         />
                     </label>
                     <label className="flex flex-col gap-1 text-[#6b5462]">
@@ -273,7 +274,7 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                             name="thumbnail"
                             value={thumbnail}
                             onChange={(e) => setThumbnail(e.target.value)}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                         />
                     </label>
                     <label className="flex flex-col gap-1 text-[#6b5462]">
@@ -282,7 +283,7 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                             name="slug"
                             defaultValue={article?.slug ?? ""}
                             placeholder={dashStr.composer.slugPlaceholder}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                         />
                         <span className="text-xs text-[#8c7382]">
                             {dashStr.composer.slugHint}
@@ -293,7 +294,7 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                         <select
                             name="status"
                             defaultValue={article?.status ?? "draft"}
-                            className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                            className={inputClass()}
                         >
                             <option value="draft">{dashStr.composer.statusDraft}</option>
                             <option value="published">{dashStr.composer.statusPublished}</option>
@@ -310,7 +311,7 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                         name="description"
                         defaultValue={article?.description ?? ""}
                         rows={3}
-                        className="rounded-lg border border-[#f3d5e4] px-3 py-2"
+                        className={inputClass()}
                         placeholder={dashStr.composer.summaryPlaceholder}
                     />
                 </label>
@@ -338,13 +339,12 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                         />
                     </div>
                 </div>
-                <button
-                    type="button"
+                <Button
+                    size="sm"
                     onClick={() => setShowPreview((prev) => !prev)}
-                    className="rounded-lg border border-[#e9c2d7] px-3 py-2 text-sm text-[#6b5462] cursor-pointer hover:bg-pink-100"
                 >
                     {showPreview ? dashStr.composer.hidePreview : dashStr.composer.showPreview}
-                </button>
+                </Button>
                 {showPreview && (
                     <div className="rounded-xl border border-[#f3d5e4] p-4">
                         <div className={`markdown ${markdownStyles.markdown} prose prose-pink max-w-none px-4 py-1`}>
@@ -367,27 +367,27 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
             {error && <p className="text-sm text-red-500">{error}</p>}
 
             <div className="flex flex-wrap gap-3">
-                <button
+                <Button
+                    variant="primary"
+                    size="sm"
+                    loading={loading}
                     type="submit"
-                    disabled={loading}
-                    className="rounded-lg bg-pink-500 px-4 py-2 text-white hover:bg-pink-600 disabled:opacity-60"
                 >
                     {loading ? dashStr.composer.saving : article ? dashStr.composer.update : dashStr.composer.save}
-                </button>
-                <Link
+                </Button>
+                <Button
+                    size="sm"
                     href="/dashboard/blog"
-                    className="rounded-lg border border-[#f3d5e4] px-4 py-2 text-[#6b5462] hover:bg-pink-50"
                 >
                     {dashStr.composer.back}
-                </Link>
+                </Button>
                 {!article && (
-                    <button
-                        type="button"
+                    <Button
+                        size="sm"
                         onClick={() => setMarkdown(dashStr.composer.defaultContent)}
-                        className="rounded-lg border border-[#f3d5e4] px-4 py-2 text-[#6b5462] hover:bg-pink-50"
                     >
                         {dashStr.composer.reset}
-                    </button>
+                    </Button>
                 )}
             </div>
         </form>

@@ -1,5 +1,10 @@
 "use client";
 
+import Button from "@/components/ui/Button";
+import Chip from "@/components/ui/Chip";
+import IconButton from "@/components/ui/IconButton";
+import { menuItemClass, menuPanelClass } from "@/components/ui/menuStyles";
+import { posts as postsStr } from "@/lib/strings";
 import { IconDots } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,6 +21,8 @@ type CommentItem = {
 type CommentsProps = {
     articleId: string;
 };
+
+const cStr = postsStr.comments;
 
 export default function Comments({ articleId }: CommentsProps) {
     const [comments, setComments] = useState<CommentItem[]>([]);
@@ -63,7 +70,7 @@ export default function Comments({ articleId }: CommentsProps) {
             })
             .catch(() => {
                 if (!mounted) return;
-                setError("留言載入失敗");
+                setError(cStr.loadFailed);
             })
             .finally(() => {
                 if (!mounted) return;
@@ -110,7 +117,7 @@ export default function Comments({ articleId }: CommentsProps) {
             });
             if (!res.ok) {
                 const payload = await res.json().catch(() => null);
-                throw new Error(payload?.message || "送出留言失敗");
+                throw new Error(payload?.message || cStr.submitFailed);
             }
             const payload = await res.json();
             const next = payload?.comment as CommentItem | undefined;
@@ -124,7 +131,7 @@ export default function Comments({ articleId }: CommentsProps) {
                 setContent("");
             }
         } catch (err) {
-            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "送出留言失敗";
+            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : cStr.submitFailed;
             setError(message);
         } finally {
             setSubmitting(false);
@@ -146,7 +153,7 @@ export default function Comments({ articleId }: CommentsProps) {
             });
             if (!res.ok) {
                 const payload = await res.json().catch(() => null);
-                throw new Error(payload?.message || "更新留言失敗");
+                throw new Error(payload?.message || cStr.updateFailed);
             }
             const payload = await res.json();
             const updated = payload?.comment as CommentItem | undefined;
@@ -158,7 +165,7 @@ export default function Comments({ articleId }: CommentsProps) {
                 setIsEditing(false);
             }
         } catch (err) {
-            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "更新留言失敗";
+            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : cStr.updateFailed;
             setError(message);
         } finally {
             setSubmitting(false);
@@ -167,7 +174,7 @@ export default function Comments({ articleId }: CommentsProps) {
 
     async function handleDelete() {
         if (!existingComment) return;
-        if (!confirm("確定要刪除您的留言嗎？")) return;
+        if (!confirm(cStr.deleteConfirm)) return;
 
         setSubmitting(true);
         setError(null);
@@ -178,13 +185,13 @@ export default function Comments({ articleId }: CommentsProps) {
             });
             if (!res.ok) {
                 const payload = await res.json().catch(() => null);
-                throw new Error(payload?.message || "刪除留言失敗");
+                throw new Error(payload?.message || cStr.deleteFailed);
             }
             setComments((prev) => prev.filter((c) => c.id !== existingComment.id));
             setContent("");
             setIsEditing(false);
         } catch (err) {
-            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "刪除留言失敗";
+            const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : cStr.deleteFailed;
             setError(message);
         } finally {
             setSubmitting(false);
@@ -193,51 +200,42 @@ export default function Comments({ articleId }: CommentsProps) {
 
     return (
         <section className="mt-10 bg-white mb-12">
-            <h3 className="text-lg font-semibold text-[#1e1220]">留言</h3>
+            <h3 className="text-lg font-semibold text-[#1e1220]">{cStr.title}</h3>
             {loggedIn ? (
                 (!existingComment || isEditing) && (
                     <div id="comment-form" className="scroll-mt-20">
                         <form onSubmit={isEditing ? handleUpdate : handleSubmit} className="mt-4">
-                            <div className="relative rounded-xl border border-[#f3d5e4] bg-white p-5 shadow-sm transition hover:shadow-md focus-within:border-pink-300 focus-within:ring-1 focus-within:ring-pink-300/30">
+                            <div className="relative rounded-2xl border border-brand-border bg-white p-5 shadow-sm transition hover:shadow-md focus-within:border-pink-300 focus-within:ring-1 focus-within:ring-pink-300/30">
                                 {isEditing && (
-                                    <div className="text-xs font-semibold text-[#8c7382] mb-2">編輯您的留言</div>
+                                    <div className="text-xs font-semibold text-[#8c7382] mb-2">{cStr.editing}</div>
                                 )}
                                 <textarea
                                     id="comment-input-area"
                                     value={content}
                                     onChange={(event) => setContent(event.target.value)}
-                                    placeholder="分享你的想法..."
+                                    placeholder={cStr.placeholder}
                                     rows={3}
-                                    className="w-full resize-none border-0 p-0 text-sm focus:outline-none focus:ring-0 text-[#1e1220] placeholder-[#b86a94]/50"
-                                    style={{ fontSize: "14px" }}
+                                    className="w-full resize-none border-0 p-0 text-sm focus:outline-none focus:ring-0 text-brand-text placeholder:text-[#c9a8b8]"
                                 />
                                 <div className="flex items-center justify-between border-t border-pink-50 pt-3 mt-2">
-                                    <div className="text-xs text-red-500">
+                                    <div className="text-xs text-rose-600">
                                         {error}
                                     </div>
                                     <div className="flex gap-2">
                                         {isEditing && (
-                                            <button
-                                                type="button"
+                                            <Button
                                                 onClick={() => {
                                                     setIsEditing(false);
                                                     setContent("");
                                                     setError(null);
                                                 }}
-                                                className="rounded-full border border-[#f3d5e4] bg-white px-4 py-1 text-xs font-semibold text-[#6b5462] hover:bg-pink-50 transition cursor-pointer"
-                                                style={{ fontSize: "12px" }}
                                             >
-                                                取消
-                                            </button>
+                                                {cStr.cancel}
+                                            </Button>
                                         )}
-                                        <button
-                                            type="submit"
-                                            disabled={submitting}
-                                            className="rounded-full bg-pink-500 px-4 py-1 text-xs font-semibold text-white shadow-sm hover:bg-pink-600 transition disabled:opacity-50 cursor-pointer"
-                                            style={{ fontSize: "12px" }}
-                                        >
-                                            {submitting ? "處理中..." : isEditing ? "更新" : "送出留言"}
-                                        </button>
+                                        <Button type="submit" variant="primary" loading={submitting}>
+                                            {isEditing ? cStr.update : cStr.submit}
+                                        </Button>
                                     </div>
                                 </div>
                             </div>
@@ -246,22 +244,22 @@ export default function Comments({ articleId }: CommentsProps) {
                 )
             ) : (
                 <p className="mt-3 text-sm text-[#6b5462]">
-                    需要登入才能留言。<Link href="/login" className="text-pink-600">前往登入</Link>
+                    {cStr.loginRequired}<Link href="/login" className="font-semibold text-pink-600 hover:underline">{cStr.goLogin}</Link>
                 </p>
             )}
 
             <div className="mt-6 space-y-4">
                 {loading ? (
-                    <p className="text-sm text-[#6b5462]">載入中...</p>
+                    <p className="text-sm text-brand-muted">{cStr.loading}</p>
                 ) : comments.length === 0 ? (
-                    <p className="text-sm text-[#6b5462]">目前沒有留言。</p>
+                    <p className="text-sm text-brand-muted">{cStr.empty}</p>
                 ) : (
                     sortedComments.map((item) => {
                         const isCurrentUser = currentUser && item.userId === currentUser.id;
                         return (
                             <div
                                 key={item.id}
-                                className={`relative rounded-xl border p-5 shadow-sm transition hover:shadow-md overflow-visible ${isCurrentUser
+                                className={`relative rounded-2xl border p-5 shadow-sm transition hover:shadow-md overflow-visible ${isCurrentUser
                                     ? "bg-[#fff5f9] border-pink-300 ring-1 ring-pink-300/30"
                                     : "border-[#f3d5e4] bg-white"
                                     }`}
@@ -277,9 +275,7 @@ export default function Comments({ articleId }: CommentsProps) {
                                                 {item.displayName}
                                             </span>
                                             {isCurrentUser && (
-                                                <span className="ml-2 rounded bg-pink-50 px-1.5 py-0.5 text-[10px] font-semibold text-pink-600 border border-pink-100">
-                                                    我的留言
-                                                </span>
+                                                <Chip size="xs" className="ml-2">{cStr.mine}</Chip>
                                             )}
                                         </div>
                                     </div>
@@ -289,19 +285,19 @@ export default function Comments({ articleId }: CommentsProps) {
                                         </span>
                                         {isCurrentUser && (
                                             <div className="relative">
-                                                <button
-                                                    type="button"
+                                                <IconButton
+                                                    label={cStr.moreOptions}
+                                                    tone="ghost"
+                                                    aria-expanded={openMenuId === item.id}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         setOpenMenuId(openMenuId === item.id ? null : item.id);
                                                     }}
-                                                    className="text-pink-400 hover:text-pink-600 transition p-1 rounded-lg hover:bg-pink-50 cursor-pointer border-0 bg-transparent"
-                                                    aria-label="更多選項"
                                                 >
-                                                    <IconDots size={20} />
-                                                </button>
+                                                    <IconDots size={18} />
+                                                </IconButton>
                                                 {openMenuId === item.id && (
-                                                    <div className="absolute right-0 mt-1 w-32 rounded-md px-1 border border-pink-200 bg-white py-1 shadow-lg z-20 text-xs text-gray-800">
+                                                    <div className={`absolute right-0 mt-1 w-32 ${menuPanelClass}`}>
                                                         <button
                                                             type="button"
                                                             onClick={(e) => {
@@ -318,9 +314,9 @@ export default function Comments({ articleId }: CommentsProps) {
                                                                     }
                                                                 }, 50);
                                                             }}
-                                                            className="flex w-full items-center px-3 py-2 text-left text-pink-700 hover:bg-pink-50 font-medium cursor-pointer border-0 bg-transparent"
+                                                            className={menuItemClass()}
                                                         >
-                                                            編輯留言
+                                                            {cStr.edit}
                                                         </button>
                                                         <button
                                                             type="button"
@@ -329,9 +325,9 @@ export default function Comments({ articleId }: CommentsProps) {
                                                                 setOpenMenuId(null);
                                                                 handleDelete();
                                                             }}
-                                                            className="flex w-full items-center px-3 py-2 text-left text-rose-600 hover:bg-rose-50 font-medium cursor-pointer border-0 bg-transparent"
+                                                            className={menuItemClass("danger")}
                                                         >
-                                                            刪除留言
+                                                            {cStr.delete}
                                                         </button>
                                                     </div>
                                                 )}
