@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 /**
  * 各 type 的書本數量，與書籍列表使用完全相同的查詢邏輯：
@@ -66,6 +67,6 @@ export async function GET() {
         const message = err instanceof Error ? err.message : String(err);
         console.error("[GET /api/books/types/counts]", message);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

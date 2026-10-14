@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
 import { syncBookTypes } from "@/lib/typesHelper";
 import { writeAuditLog } from "@/lib/auditLogger";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function GET(request: Request) {
     try {
@@ -78,7 +79,7 @@ export async function GET(request: Request) {
         if (error) {
             console.error("Failed to load books:", error);
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         const formattedData = (data as any[])?.map(book => ({
@@ -97,7 +98,7 @@ export async function GET(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -105,7 +106,7 @@ export async function POST(request: Request) {
     try {
         const user = await requireAuth();
         if (!user || (user.role !== "admin" && user.role !== "editor")) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const payload = await request.json();
@@ -171,9 +172,9 @@ export async function POST(request: Request) {
         if (error) {
             console.error(error.message);
             if (error.code === '23505') {
-                return NextResponse.json({ error: "ISBN already exists in the database" }, { status: 409 });
+                return NextResponse.json({ error: apiStr.isbnExists }, { status: 409 });
             }
-            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+            return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         if (data) {
@@ -185,6 +186,6 @@ export async function POST(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

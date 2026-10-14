@@ -2,12 +2,13 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiErrors as apiStr, apiFallbacks as apiFb } from "@/lib/strings";
 
 export async function GET(request: Request) {
     try {
         const user = await requireAuth();
         if (user.role !== "admin") {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const url = new URL(request.url);
@@ -72,20 +73,20 @@ export async function GET(request: Request) {
             username: c.users?.username || c.users?.email || "Unknown",
             user_suspended: c.users?.is_suspended || false,
             target_id: c.article_id,
-            target_title: c.articles?.title || "未知文章",
+            target_title: c.articles?.title || apiFb.unknownArticle,
             target_slug: c.articles?.slug ? `/posts/${c.articles.slug}` : null,
             type: "article" as const
         }));
 
         const bookComments = (ratingsRes.data || []).map((r: any) => ({
             id: r.id,
-            content: r.comment || "(僅評分，無評論文字)",
+            content: r.comment || apiFb.ratingOnly,
             created_at: r.created_at,
             user_id: r.user_id,
             username: r.users?.username || r.users?.email || "Unknown",
             user_suspended: r.users?.is_suspended || false,
             target_id: r.book_id,
-            target_title: r.books?.title || "未知書籍",
+            target_title: r.books?.title || apiFb.unknownBook,
             target_slug: r.books?.isbn ? `/books/${r.books.isbn}` : null,
             type: "book" as const
         }));
@@ -110,6 +111,6 @@ export async function GET(request: Request) {
 
     } catch (err: unknown) {
         console.error((err instanceof Error ? err.message : String(err)) || "Internal Server Error");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 }

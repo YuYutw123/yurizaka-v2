@@ -84,6 +84,13 @@ export const auth = {
   adminOnlyDesc: "您沒有權限訪問此頁面，請使用管理員帳號登入。",
   backToHome: "返回首頁",
   loginWelcome: "歡迎登入百合坂，管理您的收藏與設定",
+  callbackTitle: "登入中…",
+  callbackDesc: "正在完成驗證。",
+  backToLogin: "回登入頁",
+  noSession: "沒有取得登入工作階段，請重新登入。",
+  noDashboardPermission: "你沒有權限登入後台",
+  missingCode: "缺少登入驗證碼，請重新登入。",
+  pkceMissing: "PKCE 驗證資訊遺失：通常是 redirect URL 跟發起登入的網域不同。請確認 Supabase Auth 的 Redirect URLs 有包含目前使用的網址。",
 } as const;
 
 // ────────────────────────────────────────────────
@@ -118,6 +125,8 @@ export const settings = {
 export const bookmarks = {
   pageTitle: "我的收藏書籍",
   pageSubtitle: "管理收藏、備註與書單",
+  backToSearch: "回到搜尋列表",
+  exploreSearch: "探索搜尋",
   totalCount: (n: number) => `共 ${n} 本`,
   // 書單面板
   sidebarHeader: "書單",
@@ -165,6 +174,7 @@ export const bookmarks = {
   // 移除收藏
   removeConfirm: "確定要將這本書移出收藏嗎？",
   removeBookmark: "移出收藏",
+  removeFailed: "移除失敗",
   removeFromListsFirst: "這本書已經加入書單。請先將這本書從書單中移除，才能取消收藏！",
 } as const;
 
@@ -259,11 +269,63 @@ export const dashboard = {
     carouselManagement: "輪播管理",
     userManager: "使用者管理",
     logManager: "系統日誌",
+    imageManager: "圖片管理",
     closeMenuLabel: "關閉選單",
     expandLabel: "展開側邊欄",
     collapseLabel: "縮起側邊欄",
     openMenuLabel: "開啟選單",
     personalSettingsTitle: "個人設定",
+  },
+
+  // 圖片管理 (Image Manager)
+  images: {
+    pageTitle: "圖片管理",
+    pageDesc: (bucket: string) => `管理 Supabase Storage（${bucket}）中的所有圖片。刪除會永久移除檔案，無法還原。`,
+    searchPlaceholder: "搜尋檔名或路徑…",
+    filter: {
+      all: "全部",
+      used: "使用中",
+      unused: "未使用",
+    },
+    summary: (count: number, size: string) => `共 ${count} 張・${size}`,
+    selectedCount: (n: number) => `已選取 ${n} 張`,
+    selectAllOnPage: "全選本頁",
+    refresh: "重新整理",
+    clearSelection: "取消選取",
+    deleteSelected: "刪除選取",
+    delete: "刪除",
+    copyUrl: "複製網址",
+    copied: "已複製圖片網址",
+    openOriginal: "開啟原圖",
+    unused: "未使用",
+    usedBy: (n: number) => `使用中（${n}）`,
+    usageType: {
+      article: "文章",
+      carousel: "輪播",
+      book: "書籍",
+    },
+    untitled: "（未命名）",
+    folderAll: "所有資料夾",
+    folders: {
+      articles: "文章 articles/",
+      carousels: "輪播 carousels/",
+      books: "書籍 books/",
+      misc: "其他 misc/",
+      posts: "舊版上傳 posts/",
+    },
+    usageLabel: (type: string, title: string) => `${type}「${title}」`,
+    deletedUsage: "（已刪除）",
+    moreUsageCount: (n: number) => `＋${n} 處`,
+    ownerArticle: (title: string) => `所屬文章：${title}`,
+    ownerArticleMissing: "所屬文章不存在（可能是未儲存的新文章）",
+    empty: "沒有符合條件的圖片",
+    loadFailed: "無法載入圖片清單",
+    deleteFailed: "刪除失敗，請稍後再試",
+    deleteSuccess: (n: number) => `已永久刪除 ${n} 張圖片`,
+    confirmTitle: "永久刪除圖片",
+    confirmDelete: (n: number) => `確定要永久刪除 ${n} 張圖片嗎？檔案會從 Storage 移除，無法還原。`,
+    confirmInUse: (lines: string) => `以下圖片仍在使用中，刪除後這些頁面會出現破圖：\n\n${lines}\n\n確定仍要永久刪除嗎？`,
+    moreUsages: (n: number) => `…以及另外 ${n} 處`,
   },
 
   // 使用者管理 (User Manager)
@@ -333,6 +395,10 @@ export const dashboard = {
     },
     unknownArticle: "未知文章",
     noDesc: "無描述",
+    targetType: {
+      book: "書籍",
+      article: "文章",
+    },
   },
 
   systemPage: {
@@ -593,6 +659,35 @@ export const dashboard = {
     imageUploadFailed: "圖片上傳失敗",
     editorNotFound: "找不到編輯器輸入框",
     defaultContent: "## 文章內容",
+    uploadingImage: "圖片上傳中…",
+  },
+
+  // 文章編輯頁下方的圖片管理
+  articleImages: {
+    title: "本文章使用的圖片",
+    desc: "內文與縮圖用到的圖片，以及上傳到本文章資料夾但尚未使用的圖片。刪除會從 Storage 永久移除檔案。",
+    upload: "上傳圖片",
+    uploading: "上傳中…",
+    refresh: "重新整理",
+    empty: "本文章尚未使用任何圖片。可直接在內文貼上圖片，或按「上傳圖片」。",
+    loadFailed: "無法載入本文章的圖片資料夾",
+    badges: {
+      content: "內文",
+      thumbnail: "縮圖",
+      unused: "未使用",
+      external: "外部圖片",
+      legacy: "舊路徑",
+    },
+    insert: "插入內文",
+    setThumbnail: "設為縮圖",
+    copyMarkdown: "複製 Markdown",
+    copied: "已複製",
+    delete: "刪除",
+    confirmTitle: "永久刪除圖片",
+    confirmDelete: "確定要永久刪除這張圖片嗎？檔案會從 Storage 移除，無法還原。",
+    confirmDeleteUsed: "這張圖片正在本文章中使用，刪除後會同時從內文／縮圖移除引用（記得儲存文章）。確定要永久刪除嗎？",
+    deleteFailed: "刪除失敗，請稍後再試",
+    unsavedHint: "內文已變更，儲存文章後才會生效",
   },
 
   // 輪播管理（Carousel Manager）
@@ -671,6 +766,16 @@ export const books = {
   bookmarkFailed: "收藏失敗",
   bookmarkLoginRequired: "請先登入以收藏此書籍！",
   bookmarkOpFailed: "操作失敗，請稍後再試。",
+  selectFolder: "選擇收藏夾",
+  selectFolderSubtitle: "選擇要收錄這本書的收藏夾：",
+  bookmarkedSuccess: "已加入收藏",
+  createNewFolder: "新增收藏夾",
+  folderNamePlaceholder: "輸入收藏夾名稱…",
+  createAndAdd: "建立並加入",
+  noListsYet: "尚無收藏夾，可直接在下方建立",
+  bookmarkWithFolders: (n: number) => `加入收藏（${n} 個收藏夾）`,
+  manageFolders: "已收藏・管理收藏夾",
+  removeBookmarkHint: "請先取消勾選所有收藏夾，才能取消收藏",
   noCover: "無封面",
   descriptionTitle: "作品簡介",
   commentTitle: "備註",
@@ -777,21 +882,24 @@ export const systemPage = {
 // ────────────────────────────────────────────────
 export const homeFeed = {
   sectionTitle: "最新",
-  sectionTitleHighlight: "動態",
-  viewListLabel: "列表模式",
-  viewGridLabel: "網格模式",
   defaultCategory: "站內更新",
   untitledArticle: "未命名文章",
   defaultBookMeta: "隨機推薦",
   defaultBookDesc: "百合作品推薦條目",
   untitledBook: "未命名作品",
-  timeTbd: "時間待定",
-  untitledEvent: "未命名活動",
-  eventDescPlaceholder: "活動內容待更新",
   paginationPerPage: "每頁",
   paginationSuffix: "筆",
   newBooksTitle: "近期新作品",
   moreBooks: "看更多作品",
+  seeMore: "查看更多",
+  loadFailed: "無法載入內容，請稍後再試",
+  empty: "目前沒有內容",
+  // 首頁動態區塊；category 需與 articles.type 的值一致
+  sections: [
+    { category: "資訊", title: "資訊" },
+    { category: "公告", title: "公告" },
+    { category: "徵稿", title: "徵稿" },
+  ],
 } as const;
 
 // ────────────────────────────────────────────────
@@ -837,6 +945,7 @@ export const common = {
   noCover: "無封面",
   dialogAlertTitle: "系統提示",
   dialogConfirmTitle: "確認提示",
+  runningStages: ["跑...", "跑跑...", "跑跑跑..."],
 } as const;
 
 // ────────────────────────────────────────────────
@@ -897,3 +1006,53 @@ export const publicBooklists = {
   bookCount: (n: number) => `${n} 本`,
 } as const;
 
+
+// ────────────────────────────────────────────────
+// API 回應訊息（API Routes）
+// ────────────────────────────────────────────────
+export const apiErrors = {
+  internal: "伺服器發生錯誤，請稍後再試",
+  unauthorized: "請先登入",
+  forbidden: "沒有權限執行此操作",
+  notFound: "找不到資料",
+  accountSuspended: "帳號已被停權",
+  invalidCredentials: "帳號或密碼錯誤",
+  invalidAccessToken: "登入憑證無效",
+  invalidFormData: "表單資料格式錯誤",
+  invalidRole: "無效的角色",
+  roleNotFound: "找不到此角色",
+  usernameRequired: "請輸入使用者名稱",
+  logIdRequired: "缺少紀錄 ID",
+  missingField: (field: string) => `缺少必要欄位：${field}`,
+  invalidUserPayload: "請提供 is_suspended 或 role",
+  invalidSuspendedValue: "is_suspended 必須為布林值",
+  articleNotFound: "找不到文章",
+  bookNotFound: "找不到作品",
+  bookmarkNotFound: "找不到收藏",
+  isbnExists: "此 ISBN 已存在於資料庫",
+  bookmarkInLists: "此作品仍在書單中，請先從書單移除",
+  onlyImages: "僅支援上傳圖片",
+  fileTooLarge: "檔案過大（上限 10MB）",
+  cannotModifyOtherAdmins: "不能對其他管理員進行操作",
+  cannotSuspendSelf: "不能停權自己",
+  cannotPromoteToAdmin: "不能將其他使用者升級為管理員",
+  cannotChangeOwnRole: "不能修改自己的權限",
+  cannotDeleteSelf: "不能刪除自己",
+  duplicateComment: "您已在此文章留下過留言",
+  booklistNameRequired: "書單名稱為必填",
+  booklistUnavailable: "此書單不存在或尚未公開",
+  loggedOut: "已登出",
+  deleted: "刪除成功",
+  invalidImagePaths: "請提供要刪除的圖片路徑",
+  storageRollbackUnsupported: "已從 Storage 刪除的檔案無法還原",
+} as const;
+
+// API 回傳資料中使用的預設顯示文字
+export const apiFallbacks = {
+  user: "使用者",
+  you: "你",
+  reader: "讀者",
+  unknownArticle: "未知文章",
+  unknownBook: "未知書籍",
+  ratingOnly: "(僅評分，無評論文字)",
+} as const;

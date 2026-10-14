@@ -2,13 +2,14 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr, apiFallbacks as apiFb } from "@/lib/strings";
 
 export async function GET(request: Request) {
     try {
         const url = new URL(request.url);
         const bookId = url.searchParams.get("bookId");
         if (!bookId) {
-            return NextResponse.json({ error: "Missing bookId" }, { status: 400 });
+            return NextResponse.json({ error: apiStr.missingField("bookId") }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -21,12 +22,12 @@ export async function GET(request: Request) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         const ratings = (data ?? []).map((row) => {
             const userObj = (row as any).users;
-            const displayName = userObj?.username || userObj?.email || "使用者";
+            const displayName = userObj?.username || userObj?.email || apiFb.user;
             return {
                 id: row.id,
                 rating: row.rating,
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -49,15 +50,15 @@ export async function POST(request: Request) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
         if (user.is_suspended) {
-            return NextResponse.json({ message: "Account suspended" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.accountSuspended }, { status: 403 });
         }
 
         const { bookId, rating, comment } = await request.json();
         if (!bookId || typeof rating !== "number") {
-            return NextResponse.json({ message: "Missing bookId or rating" }, { status: 400 });
+            return NextResponse.json({ message: apiStr.missingField("bookId, rating") }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         await refreshBookRatingCache(supabase, bookId);
@@ -87,7 +88,7 @@ export async function POST(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -95,16 +96,16 @@ export async function DELETE(request: Request) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
         if (user.is_suspended) {
-            return NextResponse.json({ message: "Account suspended" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.accountSuspended }, { status: 403 });
         }
 
         const url = new URL(request.url);
         const bookId = url.searchParams.get("bookId");
         if (!bookId) {
-            return NextResponse.json({ error: "Missing bookId" }, { status: 400 });
+            return NextResponse.json({ error: apiStr.missingField("bookId") }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -116,7 +117,7 @@ export async function DELETE(request: Request) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         await refreshBookRatingCache(supabase, bookId);
@@ -125,7 +126,7 @@ export async function DELETE(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 

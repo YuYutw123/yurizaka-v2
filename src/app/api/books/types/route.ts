@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function GET() {
     try {
@@ -15,7 +16,7 @@ export async function GET() {
 
         if (typesError) {
             console.error(typesError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         const types = (typesData || []).map((t) => ({
@@ -37,7 +38,7 @@ export async function GET() {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -45,12 +46,12 @@ export async function POST(request: Request) {
     try {
         const user = await requireAuth();
         if (!user || (user.role !== "admin" && user.role !== "editor")) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const { name, sort_order, columns } = await request.json();
         if (!name) {
-            return NextResponse.json({ error: "Missing name" }, { status: 400 });
+            return NextResponse.json({ error: apiStr.missingField("name") }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -66,13 +67,13 @@ export async function POST(request: Request) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         return NextResponse.json(data, { status: 201 });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

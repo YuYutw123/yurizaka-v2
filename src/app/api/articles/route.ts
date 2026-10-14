@@ -6,6 +6,7 @@ import { writeAuditLog } from "@/lib/auditLogger";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import type { UserRole } from "@/types/user";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 const secret = process.env.JWT_SECRET ?? "";
 
@@ -39,7 +40,7 @@ export async function GET(request: Request) {
         const message = err instanceof Error ? err.message : String(err);
         console.error("[GET /api/articles]", message);
         console.error(message);
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
         const user = await requireAuth();
         const allowed = ["admin", "editor", "author", "writer"];
         if (!user || !allowed.includes(user.role)) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
         const payload = await request.json();
         // writer 自動帶入自己的 author_id
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
         const article = await createArticle(payload);
         if (!article) {
             console.error("Failed to create article");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
         }
         await writeAuditLog(user.id, 'CREATE', 'articles', article.id, null, article);
         return NextResponse.json({ id: article.id }, { status: 201 });
@@ -66,9 +67,9 @@ export async function POST(request: Request) {
         const message = err instanceof Error ? err.message : String(err);
         console.error("[POST /api/articles]", message);
         if (message === "UNAUTHORIZED") {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
         console.error(message);
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 }

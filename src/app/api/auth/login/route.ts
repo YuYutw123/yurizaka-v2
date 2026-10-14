@@ -3,6 +3,7 @@ import { authenticate } from "@/lib/auth";
 import { signToken } from "@/lib/jwt";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 function getAdminEmailAllowlist() {
     const single = process.env.ADMIN_EMAIL?.trim();
@@ -42,12 +43,12 @@ export async function POST(request: Request) {
         const supabase = getSupabaseServerClient();
         if (!supabase) {
             console.error("Missing Supabase env vars");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
         }
 
         const { data, error } = await supabase.auth.getUser(body.access_token);
         if (error || !data?.user) {
-            return NextResponse.json({ message: "Invalid access token" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.invalidAccessToken }, { status: 401 });
         }
 
         const email = data.user.email ?? null;
@@ -110,7 +111,7 @@ export async function POST(request: Request) {
     // Legacy username/password login (kept for compatibility)
     const { username, password } = body as { username?: string; password?: string };
     const user = await authenticate(username ?? "", password ?? "");
-    if (!user) return NextResponse.json({ message: "Invalid credentials" }, { status: 401 });
+    if (!user) return NextResponse.json({ message: apiStr.invalidCredentials }, { status: 401 });
 
     const token = signToken(user);
     const res = NextResponse.json({ id: user.id, role: user.role });

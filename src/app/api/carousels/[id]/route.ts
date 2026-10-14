@@ -7,20 +7,21 @@ import {
 } from "@/lib/repositories/carouselRepository";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { writeAuditLog } from "@/lib/auditLogger";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 type ParamsPromise = Promise<{ id: string }>;
 
 export async function GET(_req: Request, { params }: { params: ParamsPromise }) {
     const { id } = await params;
     const carousel = await getCarouselById(id);
-    if (!carousel) return NextResponse.json({ message: "Not found" }, { status: 404 });
+    if (!carousel) return NextResponse.json({ message: apiStr.notFound }, { status: 404 });
     return NextResponse.json({ carousel });
 }
 
 export async function PUT(request: Request, { params }: { params: ParamsPromise }) {
     const user = await requireAuth();
     if (!user || (user.role !== "admin" && user.role !== "editor")) {
-        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+        return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
     }
     const { id } = await params;
     const payload = await request.json();
@@ -41,7 +42,7 @@ export async function PUT(request: Request, { params }: { params: ParamsPromise 
 export async function DELETE(_req: Request, { params }: { params: ParamsPromise }) {
     const user = await requireAuth();
     if (!user || (user.role !== "admin" && user.role !== "editor")) {
-        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+        return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
     }
     const { id } = await params;
 
