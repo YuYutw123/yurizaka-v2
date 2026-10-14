@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
+import RunningLoader from "@/components/ui/RunningLoader";
 
 export default function RouteLoadingViewport({
     children,
@@ -32,7 +33,7 @@ export default function RouteLoadingViewport({
                 }`}
                 aria-hidden={!loading}
             >
-                <div className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-200 border-t-blue-500" />
+                {loading && <RunningLoader size="md" />}
             </div>
         </div>
     );
