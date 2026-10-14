@@ -2,12 +2,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { getBooklistPreviews } from "@/lib/repositories/booklistRepository";
 import { publicBooklists as pbStr, explore as expStr } from "@/lib/strings";
 import SectionHeading from "@/components/ui/SectionHeading";
 import EmptyState from "@/components/ui/EmptyState";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import PageHero from "@/components/ui/PageHero";
-import BooklistsClientControls from "./BooklistsClientControls";
+import BooklistsControls from "./BooklistsControls";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -46,36 +47,7 @@ export default async function PublicBooklistsPage(props: { searchParams: SearchP
 
     const { data: listsData } = await query.limit(50);
 
-    const listIds = (listsData ?? []).map((l) => l.id);
-    let itemsMap: Record<string, string[]> = {};
-    let countMap: Record<string, number> = {};
-
-    if (listIds.length > 0) {
-        const { data: items } = await supabase
-            .from("user_book_list_items")
-            .select("list_id, user_books(books(image_url))")
-            .in("list_id", listIds)
-            .limit(listIds.length * 4);
-
-        for (const item of (items ?? []) as any[]) {
-            const listId = item.list_id as string;
-            const img = (item.user_books as any)?.books?.image_url;
-            if (!itemsMap[listId]) itemsMap[listId] = [];
-            if (img && itemsMap[listId].length < 3) {
-                itemsMap[listId].push(img);
-            }
-        }
-
-        const { data: counts } = await supabase
-            .from("user_book_list_items")
-            .select("list_id")
-            .in("list_id", listIds);
-
-        for (const row of (counts ?? []) as any[]) {
-            const lid = row.list_id as string;
-            countMap[lid] = (countMap[lid] ?? 0) + 1;
-        }
-    }
+    const previews = await getBooklistPreviews((listsData ?? []).map((l) => l.id));
 
     const lists = (listsData ?? []).map((l: any) => ({
         id: l.id,
@@ -84,8 +56,8 @@ export default async function PublicBooklistsPage(props: { searchParams: SearchP
         share_slug: l.share_token.substring(0, 8).toUpperCase(),
         created_at: l.created_at,
         author: l.users?.username ?? null,
-        coverImages: itemsMap[l.id] ?? [],
-        book_count: countMap[l.id] ?? 0,
+        coverImages: previews[l.id]?.coverImages ?? [],
+        book_count: previews[l.id]?.bookCount ?? 0,
     }));
 
     return (
@@ -93,7 +65,7 @@ export default async function PublicBooklistsPage(props: { searchParams: SearchP
             <PageHero title={pbStr.pageTitle} description={pbStr.pageDesc} />
 
             <div className="mx-auto max-w-5xl px-4 sm:px-8 py-8">
-                <BooklistsClientControls initialQuery={q} initialSort={sort} />
+                <BooklistsControls initialQuery={q} initialSort={sort} />
 
                 <div className="mt-8">
                     {lists.length === 0 ? (
@@ -121,7 +93,7 @@ export default async function PublicBooklistsPage(props: { searchParams: SearchP
                                                 ))}
                                             </div>
                                         ) : (
-                                            <BookCoverPlaceholder text={expStr.emptyList} className="bg-transparent border-none text-pink-200 w-16" />
+                                            <BookCoverPlaceholder size="sm" bordered={false} label={list.book_count > 0 ? undefined : expStr.emptyList} className="w-16" />
                                         )}
                                     </div>
 

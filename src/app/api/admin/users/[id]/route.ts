@@ -1,12 +1,21 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiErrors as apiStr } from "@/lib/strings";
+
+type RoleRow = { roles?: { name?: string } | { name?: string }[] | null } | null;
+
+/** Supabase 關聯查詢的 roles 可能是物件或陣列 */
+function roleNameOf(row: RoleRow): string | undefined {
+    const roles = row?.roles;
+    return Array.isArray(roles) ? roles[0]?.name : roles?.name;
+}
 
 export async function PUT(request: Request, props: { params: Promise<{ id: string }> }) {
     try {
         const user = await requireAuth();
         if (user.role !== "admin") {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const params = await props.params;
@@ -14,7 +23,7 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
         const body = await request.json();
 
         if (body.is_suspended === undefined && body.role === undefined) {
-            return NextResponse.json({ message: "Invalid payload: must provide is_suspended or role" }, { status: 400 });
+            return NextResponse.json({ message: apiStr.invalidUserPayload }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -26,20 +35,19 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
             .eq("user_id", targetId)
             .maybeSingle();
 
-        // @ts-ignore
-        const isTargetAdmin = targetRoleData?.roles?.name === "admin";
+        const isTargetAdmin = roleNameOf(targetRoleData) === "admin";
         if (isTargetAdmin && targetId !== user.id) {
-            return NextResponse.json({ message: "不能對其他管理員進行操作" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.cannotModifyOtherAdmins }, { status: 403 });
         }
 
         // 1) Handle is_suspended update
         if (body.is_suspended !== undefined) {
             if (typeof body.is_suspended !== "boolean") {
-                return NextResponse.json({ message: "Invalid payload: is_suspended must be boolean" }, { status: 400 });
+                return NextResponse.json({ message: apiStr.invalidSuspendedValue }, { status: 400 });
             }
 
             if (targetId === user.id) {
-                return NextResponse.json({ message: "不能停權自己" }, { status: 400 });
+                return NextResponse.json({ message: apiStr.cannotSuspendSelf }, { status: 400 });
             }
 
             // Get beforeData for audit logging
@@ -68,15 +76,15 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
         if (body.role !== undefined) {
             const validRoles = ["admin", "editor", "viewer"];
             if (!validRoles.includes(body.role)) {
-                return NextResponse.json({ message: "Invalid role" }, { status: 400 });
+                return NextResponse.json({ message: apiStr.invalidRole }, { status: 400 });
             }
 
             if (body.role === "admin") {
-                return NextResponse.json({ message: "不能將其他使用者升級為管理員" }, { status: 403 });
+                return NextResponse.json({ message: apiStr.cannotPromoteToAdmin }, { status: 403 });
             }
 
             if (targetId === user.id) {
-                return NextResponse.json({ message: "不能修改自己的權限" }, { status: 400 });
+                return NextResponse.json({ message: apiStr.cannotChangeOwnRole }, { status: 400 });
             }
 
             // Find target role's ID
@@ -87,7 +95,7 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
                 .maybeSingle();
             if (roleError) throw roleError;
             if (!roleRow) {
-                return NextResponse.json({ message: "Role not found" }, { status: 400 });
+                return NextResponse.json({ message: apiStr.roleNotFound }, { status: 400 });
             }
 
             // Get before data from user_roles
@@ -122,7 +130,7 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
         return NextResponse.json({ success: true });
     } catch (err: unknown) {
         console.error((err instanceof Error ? err.message : String(err)) || "Internal Server Error");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -130,14 +138,14 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
     try {
         const user = await requireAuth();
         if (user.role !== "admin") {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const params = await props.params;
         const targetId = params.id;
 
         if (targetId === user.id) {
-            return NextResponse.json({ message: "不能刪除自己" }, { status: 400 });
+            return NextResponse.json({ message: apiStr.cannotDeleteSelf }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -149,10 +157,9 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
             .eq("user_id", targetId)
             .maybeSingle();
 
-        // @ts-ignore
-        const isTargetAdmin = targetRoleData?.roles?.name === "admin";
+        const isTargetAdmin = roleNameOf(targetRoleData) === "admin";
         if (isTargetAdmin) {
-            return NextResponse.json({ message: "不能對其他管理員進行操作" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.cannotModifyOtherAdmins }, { status: 403 });
         }
 
         // Get before data for delete audit log
@@ -178,6 +185,6 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
         return NextResponse.json({ success: true });
     } catch (err: unknown) {
         console.error((err instanceof Error ? err.message : String(err)) || "Internal Server Error");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 }

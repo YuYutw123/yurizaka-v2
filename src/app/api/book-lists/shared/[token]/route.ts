@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -20,10 +21,10 @@ export async function GET(_request: Request, { params }: Params) {
 
         if (listError) {
             console.error(listError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
         if (!list) {
-            return NextResponse.json({ message: "此書單不存在或尚未公開" }, { status: 404 });
+            return NextResponse.json({ message: apiStr.booklistUnavailable }, { status: 404 });
         }
 
         // 透過 junction table 取得此書單的 user_book_ids
@@ -34,7 +35,7 @@ export async function GET(_request: Request, { params }: Params) {
 
         if (itemsError) {
             console.error(itemsError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         const userBookIds = (listItems ?? []).map((i) => i.user_book_id);
@@ -68,7 +69,7 @@ export async function GET(_request: Request, { params }: Params) {
 
             if (booksError) {
                 console.error(booksError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
             }
 
             books = (userBooks ?? []).map((row: any) => {
@@ -110,6 +111,6 @@ export async function GET(_request: Request, { params }: Params) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

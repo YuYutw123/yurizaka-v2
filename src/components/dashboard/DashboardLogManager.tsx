@@ -1,5 +1,7 @@
 "use client";
 
+import { STORAGE_TARGET_TYPE } from "@/lib/auditTargets";
+import { IconEye, IconRestore } from "@tabler/icons-react";
 import { useEffect, useState, useCallback } from "react";
 import {
     Table,
@@ -15,8 +17,6 @@ import {
     ScrollArea
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import RestoreRoundedIcon from "@mui/icons-material/RestoreRounded";
-import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import { dashboard as dashStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
 import { diffJson } from "diff";
@@ -167,21 +167,24 @@ export default function DashboardLogManager() {
                                         </Table.Td>
                                         <Table.Td>
                                             <ActionIcon variant="subtle" color="pink" onClick={() => handleViewDetails(log)}>
-                                                <VisibilityRoundedIcon fontSize="small" />
+                                                <IconEye size={20} />
                                             </ActionIcon>
                                         </Table.Td>
                                         <Table.Td>
-                                            <Button 
-                                                variant="light" 
-                                                color="orange" 
-                                                size="xs" 
-                                                leftSection={<RestoreRoundedIcon fontSize="small" />}
-                                                onClick={() => handleRollback(log.id)}
-                                                loading={rollingBack === log.id}
-                                                disabled={rollingBack !== null && rollingBack !== log.id}
-                                            >
-                                                {dashStr.logs.rollback}
-                                            </Button>
+                                            {/* Storage 檔案刪除無法還原 */}
+                                            {log.target_type !== STORAGE_TARGET_TYPE && (
+                                                <Button
+                                                    variant="light"
+                                                    color="orange"
+                                                    size="xs"
+                                                    leftSection={<IconRestore size={20} />}
+                                                    onClick={() => handleRollback(log.id)}
+                                                    loading={rollingBack === log.id}
+                                                    disabled={rollingBack !== null && rollingBack !== log.id}
+                                                >
+                                                    {dashStr.logs.rollback}
+                                                </Button>
+                                            )}
                                         </Table.Td>
                                     </Table.Tr>
                                 ))}

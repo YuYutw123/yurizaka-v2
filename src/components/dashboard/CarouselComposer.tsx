@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadImage } from "@/lib/uploadImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -42,21 +43,11 @@ export default function CarouselComposer({
         setError("");
 
         try {
-            const body = new FormData();
-            body.append("file", file, file.name || "image");
-            const res = await fetch("/api/uploads/image", {
-                method: "POST",
-                body,
+            const { url } = await uploadImage(file, {
+                scope: "carousels",
+                fallbackError: dashStr.carouselComposer.imageUploadFailed,
             });
-
-            if (!res.ok) {
-                const payload = await res.json().catch(() => null);
-                throw new Error(payload?.message || dashStr.carouselComposer.imageUploadFailed);
-            }
-
-            const payload2 = (await res.json()) as { url?: string };
-            if (!payload2?.url) throw new Error(dashStr.carouselComposer.imageUploadFailed);
-            setImageUrl(payload2.url);
+            setImageUrl(url);
         } catch (err) {
             const message = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : dashStr.carouselComposer.imageUploadFailed;
             setError(message);

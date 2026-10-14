@@ -1,17 +1,38 @@
+import { IconBook } from "@tabler/icons-react";
 import { common as commonStr } from "@/lib/strings";
 
+type PlaceholderSize = "xs" | "sm" | "md" | "lg";
+
 interface BookCoverPlaceholderProps {
+    /** 依容器大小選擇：xs 表格縮圖、sm 小卡片、md 一般卡片、lg 詳情頁大封面 */
+    size?: PlaceholderSize;
+    /** 外層容器已有邊框時設為 false，避免雙重邊框 */
+    bordered?: boolean;
+    /** 預設為「無封面」；非書籍封面的空狀態（例如空書單）可自訂 */
+    label?: string;
     className?: string;
-    text?: string;
 }
 
-export default function BookCoverPlaceholder({ className = "", text }: BookCoverPlaceholderProps) {
+const SIZE_STYLES: Record<PlaceholderSize, { icon: number; text: string; gap: string }> = {
+    xs: { icon: 14, text: "text-[9px]", gap: "gap-0.5" },
+    sm: { icon: 18, text: "text-[10px]", gap: "gap-1" },
+    md: { icon: 24, text: "text-xs", gap: "gap-1.5" },
+    lg: { icon: 40, text: "text-sm", gap: "gap-2" },
+};
+
+/** 全站統一的「無封面」佔位圖：淡粉底＋書本圖示＋「無封面」 */
+export default function BookCoverPlaceholder({ size = "md", bordered = true, label, className = "" }: BookCoverPlaceholderProps) {
+    const s = SIZE_STYLES[size];
     return (
-        <div className={`flex h-full w-full flex-col items-center justify-center gap-1 text-[#c9a8b8] bg-pink-50/50 border border-pink-100 rounded-lg ${className}`}>
-            <svg className="w-6 h-6 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            <span className="text-[10px]">{text ?? commonStr.noCover}</span>
+        <div
+            role="img"
+            aria-label={label ?? commonStr.noCover}
+            className={`flex h-full w-full flex-col items-center justify-center ${s.gap} bg-pink-50/60 text-[#c9a8b8] ${
+                bordered ? "rounded-lg border border-pink-100" : ""
+            } ${className}`}
+        >
+            <IconBook size={s.icon} stroke={1.5} className="shrink-0 opacity-70" />
+            <span className={`${s.text} leading-none whitespace-nowrap`}>{label ?? commonStr.noCover}</span>
         </div>
     );
 }

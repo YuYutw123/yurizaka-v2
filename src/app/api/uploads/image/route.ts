@@ -1,26 +1,12 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiErrors as apiStr } from "@/lib/strings";
+import { buildProxiedPublicUrl, getImageBucket } from "@/lib/storage";
+import { buildUploadFolder, isUploadScope, isUuid, type UploadScope } from "@/lib/storagePaths";
+import { canManageArticleImages } from "@/server/articleImageAccess";
 
 export const runtime = "nodejs";
-
-function buildProxiedPublicUrl(publicUrl: string) {
-    const proxyBase =
-        process.env.IMAGE_PROXY_BASE_URL?.trim() ||
-        process.env.NEXT_PUBLIC_IMAGE_PROXY_BASE_URL?.trim();
-    if (!proxyBase) return publicUrl;
-
-    try {
-        const proxy = new URL(proxyBase);
-        const original = new URL(publicUrl);
-        const proxyPathBase = proxy.pathname.replace(/\/$/, "");
-        const originalPath = original.pathname;
-
-        return `${proxy.origin}${proxyPathBase}${originalPath}${original.search}`;
-    } catch {
-        return publicUrl;
-    }
-}
 
 function sanitizeFileName(name: string) {
     const base = name.replace(/\\/g, "/").split("/").pop() || "image";
@@ -32,56 +18,53 @@ function sanitizeFileName(name: string) {
         .slice(0, 120);
 }
 
-function toPathSegment(n: number) {
-    return String(n).padStart(2, "0");
-}
-
 export async function POST(request: Request) {
-    let user: { id: string; role: string } | null = null;
+    let user: Awaited<ReturnType<typeof requireAuth>>;
     try {
-        user = (await requireAuth()) as unknown as { id: string; role: string };
-    } catch (err) {
-        const msg = err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "UNAUTHORIZED";
-        if (msg === "UNAUTHORIZED") {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-        }
-        console.error("Auth error");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        user = await requireAuth();
+    } catch {
+        return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
     }
 
-    if (!user || (user.role !== "admin" && user.role !== "editor" && user.role !== "author")) {
-        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-    }
-
-    const bucket = process.env.SUPABASE_STORAGE_BUCKET?.trim() || "article_images";
+    const bucket = getImageBucket();
 
     const formData = await request.formData().catch(() => null);
     if (!formData) {
-        return NextResponse.json({ message: "Invalid form data" }, { status: 400 });
+        return NextResponse.json({ message: apiStr.invalidFormData }, { status: 400 });
     }
 
     const file = formData.get("file");
     if (!(file instanceof File)) {
-        return NextResponse.json({ message: "Missing file" }, { status: 400 });
+        return NextResponse.json({ message: apiStr.missingField("file") }, { status: 400 });
+    }
+
+    // 依用途分資料夾：文章圖片放 articles/{articleId}/，其餘依用途與年月分類
+    const scopeField = formData.get("scope");
+    const scope: UploadScope = isUploadScope(scopeField) ? scopeField : "misc";
+    const ownerId = formData.get("ownerId");
+    if (scope === "articles") {
+        if (!isUuid(ownerId)) {
+            return NextResponse.json({ message: apiStr.missingField("ownerId") }, { status: 400 });
+        }
+        if (!(await canManageArticleImages(user, ownerId))) {
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
+        }
+    } else if (!["admin", "editor", "author"].includes(user.role)) {
+        return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
     }
 
     const contentType = file.type || "application/octet-stream";
     if (!contentType.startsWith("image/")) {
-        return NextResponse.json({ message: "Only image uploads are supported" }, { status: 400 });
+        return NextResponse.json({ message: apiStr.onlyImages }, { status: 400 });
     }
 
     const maxBytes = 10 * 1024 * 1024; // 10MB
     if (file.size > maxBytes) {
-        return NextResponse.json({ message: "File too large (max 10MB)" }, { status: 413 });
+        return NextResponse.json({ message: apiStr.fileTooLarge }, { status: 413 });
     }
 
-    const now = new Date();
-    const yyyy = String(now.getFullYear());
-    const mm = toPathSegment(now.getMonth() + 1);
-
     const safeName = sanitizeFileName(file.name || "image");
-    const id = crypto.randomUUID();
-    const objectPath = `posts/${yyyy}/${mm}/${id}-${safeName}`;
+    const objectPath = `${buildUploadFolder(scope, isUuid(ownerId) ? ownerId : null)}/${crypto.randomUUID()}-${safeName}`;
 
     const supabase = getSupabaseAdmin();
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -95,7 +78,7 @@ export async function POST(request: Request) {
 
     if (uploadError) {
         console.error(uploadError.message || "Upload failed");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 
     const { data } = supabase.storage.from(bucket).getPublicUrl(objectPath);

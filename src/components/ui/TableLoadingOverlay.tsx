@@ -1,16 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import RunningLoader from "@/components/ui/RunningLoader";
 
 interface TableLoadingOverlayProps {
     visible: boolean;
 }
 
-const stages = ["跑...", "跑跑...", "跑跑跑..."];
-
 export default function TableLoadingOverlay({ visible }: TableLoadingOverlayProps) {
     const [mounted, setMounted] = useState(false);
-    const [stageIndex, setStageIndex] = useState(0);
 
     useEffect(() => {
         let timeout: ReturnType<typeof setTimeout>;
@@ -22,19 +20,6 @@ export default function TableLoadingOverlay({ visible }: TableLoadingOverlayProp
         return () => clearTimeout(timeout);
     }, [visible, mounted]);
 
-    useEffect(() => {
-        if (!visible) {
-            setStageIndex(0);
-            return;
-        }
-
-        const id = setInterval(() => {
-            setStageIndex((prev) => (prev + 1) % stages.length);
-        }, 400);
-
-        return () => clearInterval(id);
-    }, [visible]);
-
     if (!mounted) return null;
 
     return (
@@ -43,12 +28,7 @@ export default function TableLoadingOverlay({ visible }: TableLoadingOverlayProp
                 visible ? "opacity-100" : "opacity-0"
             }`}
         >
-            <div className="flex flex-col items-center gap-2 px-4 py-4 text-center">
-                <span className="h-8 w-8 animate-spin rounded-full border-4 border-pink-200 border-t-pink-500" />
-                <p className="text-xs font-semibold text-pink-600">
-                    {stages[stageIndex]}
-                </p>
-            </div>
+            <RunningLoader size="sm" className="px-4 py-4" />
         </div>
     );
 }

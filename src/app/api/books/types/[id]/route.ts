@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function PUT(request: Request, props: { params: Promise<{ id: string }> }) {
     try {
@@ -8,12 +9,12 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
         const id = params.id;
         const user = await requireAuth();
         if (!user || (user.role !== "admin" && user.role !== "editor")) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const { name, sort_order, columns } = await request.json();
         if (!name) {
-            return NextResponse.json({ error: "Missing name" }, { status: 400 });
+            return NextResponse.json({ error: apiStr.missingField("name") }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -30,14 +31,14 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         return NextResponse.json(data);
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -47,7 +48,7 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
         const id = params.id;
         const user = await requireAuth();
         if (!user || (user.role !== "admin" && user.role !== "editor")) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -58,13 +59,13 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         return NextResponse.json({ ok: true });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

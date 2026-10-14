@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -10,7 +11,7 @@ export async function PATCH(request: Request, { params }: Params) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
 
         const { id } = await params;
@@ -33,10 +34,10 @@ export async function PATCH(request: Request, { params }: Params) {
 
         if (checkError) {
             console.error(checkError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
         if (!existing) {
-            return NextResponse.json({ message: "Not found" }, { status: 404 });
+            return NextResponse.json({ message: apiStr.notFound }, { status: 404 });
         }
 
         const updates: any = {};
@@ -53,7 +54,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         return NextResponse.json({
@@ -63,7 +64,7 @@ export async function PATCH(request: Request, { params }: Params) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -72,7 +73,7 @@ export async function DELETE(_request: Request, { params }: Params) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
 
         const { id } = await params;
@@ -88,10 +89,10 @@ export async function DELETE(_request: Request, { params }: Params) {
 
         if (checkError) {
             console.error(checkError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
         if (!existing) {
-            return NextResponse.json({ message: "Not found" }, { status: 404 });
+            return NextResponse.json({ message: apiStr.notFound }, { status: 404 });
         }
 
         // 先手動刪除 user_book_list_items 的關聯內容，避免無法刪除
@@ -102,7 +103,7 @@ export async function DELETE(_request: Request, { params }: Params) {
 
         if (itemsError) {
             console.error(itemsError.message);
-            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+            return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         const { error } = await supabase
@@ -112,13 +113,13 @@ export async function DELETE(_request: Request, { params }: Params) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         return NextResponse.json({ success: true });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

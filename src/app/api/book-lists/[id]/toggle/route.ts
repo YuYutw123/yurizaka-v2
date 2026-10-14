@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -9,7 +10,7 @@ export async function POST(request: Request, { params }: Params) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
 
         const { id: listId } = await params;
@@ -17,7 +18,7 @@ export async function POST(request: Request, { params }: Params) {
         const { userBookId } = body as { userBookId?: string };
 
         if (!userBookId) {
-            return NextResponse.json({ message: "Missing userBookId" }, { status: 400 });
+            return NextResponse.json({ message: apiStr.missingField("userBookId") }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -32,10 +33,10 @@ export async function POST(request: Request, { params }: Params) {
 
         if (listError) {
             console.error(listError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
         if (!list) {
-            return NextResponse.json({ message: "Not found" }, { status: 404 });
+            return NextResponse.json({ message: apiStr.notFound }, { status: 404 });
         }
 
         // 確認 user_book 屬於此使用者
@@ -48,10 +49,10 @@ export async function POST(request: Request, { params }: Params) {
 
         if (ubError) {
             console.error(ubError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
         if (!userBook) {
-            return NextResponse.json({ message: "Bookmark not found" }, { status: 404 });
+            return NextResponse.json({ message: apiStr.bookmarkNotFound }, { status: 404 });
         }
 
         // 檢查是否已在書單中
@@ -64,7 +65,7 @@ export async function POST(request: Request, { params }: Params) {
 
         if (checkError) {
             console.error(checkError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         if (existing) {
@@ -76,7 +77,7 @@ export async function POST(request: Request, { params }: Params) {
 
             if (deleteError) {
                 console.error(deleteError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
             }
 
             return NextResponse.json({ inList: false });
@@ -88,7 +89,7 @@ export async function POST(request: Request, { params }: Params) {
 
             if (insertError) {
                 console.error(insertError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
             }
 
             return NextResponse.json({ inList: true });
@@ -96,6 +97,6 @@ export async function POST(request: Request, { params }: Params) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

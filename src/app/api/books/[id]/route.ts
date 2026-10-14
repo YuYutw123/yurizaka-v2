@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
 import { syncBookTypes } from "@/lib/typesHelper";
 import { writeAuditLog } from "@/lib/auditLogger";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function GET(
     request: Request,
@@ -21,10 +22,10 @@ export async function GET(
 
         if (error) {
             if (error.code === "PGRST116") {
-                return NextResponse.json({ error: "Book not found" }, { status: 404 });
+                return NextResponse.json({ error: apiStr.bookNotFound }, { status: 404 });
             }
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         if (data) {
@@ -36,7 +37,7 @@ export async function GET(
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 export async function PUT(
@@ -46,7 +47,7 @@ export async function PUT(
     try {
         const user = await requireAuth();
         if (!user || (user.role !== "admin" && user.role !== "editor")) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const { id } = await params;
@@ -123,9 +124,9 @@ export async function PUT(
         if (error) {
             console.error(error.message);
             if (error.code === '23505') {
-                return NextResponse.json({ error: "ISBN already exists in the database" }, { status: 409 });
+                return NextResponse.json({ error: apiStr.isbnExists }, { status: 409 });
             }
-            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+            return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         if (data) {
@@ -137,7 +138,7 @@ export async function PUT(
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -148,7 +149,7 @@ export async function DELETE(
     try {
         const user = await requireAuth();
         if (!user || (user.role !== "admin" && user.role !== "editor")) {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const { id } = await params;
@@ -169,7 +170,7 @@ export async function DELETE(
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         if (beforeData) {
@@ -180,6 +181,6 @@ export async function DELETE(
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

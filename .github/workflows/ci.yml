@@ -1,0 +1,89 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+# 同一個分支 / PR 有新的 push 時，取消還在跑的舊流程
+concurrency:
+    group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        name: Typecheck, lint & test
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v4
+
+            # pnpm 版本取自 package.json 的 packageManager 欄位
+            - uses: pnpm/action-setup@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Typecheck
+              run: pnpm typecheck
+
+            - name: Lint
+              run: pnpm lint
+
+            - name: Test
+              run: pnpm test:coverage
+
+            - name: Upload coverage report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: coverage
+                  path: coverage/
+                  retention-days: 7
+                  if-no-files-found: ignore
+
+    build:
+        name: Build
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        needs: check
+        # 只用假的環境變數確認可以成功建置；不會連到正式的 Supabase
+        env:
+            JWT_SECRET: ci-dummy-secret
+            NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+            NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy-anon-key
+            SUPABASE_SERVICE_ROLE_KEY: ci-dummy-service-key
+            NEXT_PUBLIC_SITE_URL: http://localhost:3000
+            NEXT_TELEMETRY_DISABLED: 1
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: pnpm/action-setup@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Cache Next.js build
+              uses: actions/cache@v4
+              with:
+                  path: .next/cache
+                  key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
+                  restore-keys: |
+                      nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+            - name: Build
+              run: pnpm build

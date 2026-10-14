@@ -1,23 +1,9 @@
 "use client";
 
+import { IconArticle, IconBook2, IconBookmark, IconBriefcase, IconBrowser, IconCarouselHorizontal, IconHistory, IconId, IconLayoutDashboard, IconLayoutSidebarLeftCollapse, IconLibraryPhoto, IconLogout, IconMenu2, IconPhoto, IconSettings, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useTransition, useState } from "react";
-import SpaceDashboardRoundedIcon from "@mui/icons-material/SpaceDashboardRounded";
-import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
-import ViewCarouselRoundedIcon from "@mui/icons-material/ViewCarouselRounded";
-import BadgeRoundedIcon from "@mui/icons-material/BadgeRounded";
-import CollectionsRoundedIcon from "@mui/icons-material/CollectionsRounded";
-import WorkRoundedIcon from "@mui/icons-material/WorkRounded";
-import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import MenuOpenIcon from '@mui/icons-material/MenuOpen';
-import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
-import MenuIcon from '@mui/icons-material/Menu';
-import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
-import BookmarkRoundedIcon from "@mui/icons-material/BookmarkRounded";
-import WebRoundedIcon from "@mui/icons-material/WebRounded";
-import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import { dashboard as dashStr, auth } from "@/lib/strings";
 
 type NavItem = {
@@ -64,35 +50,36 @@ export default function Sidebar({
         ? []
         : user.role === "viewer"
             ? [
-                { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: BookmarkRoundedIcon },
-                { title: dashStr.sidebar.personalSettings, href: "/settings", icon: SettingsRoundedIcon }
+                { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
+                { title: dashStr.sidebar.personalSettings, href: "/settings", icon: IconSettings }
             ]
             : user.role === "writer"
                 ? [
-                    { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: ArticleRoundedIcon },
-                    { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: BookmarkRoundedIcon },
-                    { title: dashStr.sidebar.personalSettings, href: "/settings", icon: SettingsRoundedIcon },
+                    { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle },
+                    { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
+                    { title: dashStr.sidebar.personalSettings, href: "/settings", icon: IconSettings },
                 ]
             : user.role === "admin"
                 ? [
-                    { title: dashStr.sidebar.dashboardTitle, href: "/dashboard", icon: SpaceDashboardRoundedIcon },
-                    { title: dashStr.sidebar.userManager, href: "/dashboard/users", icon: BadgeRoundedIcon },
-                    { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: MenuBookRoundedIcon },
-                    { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: ArticleRoundedIcon },
-                    { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: WebRoundedIcon },
-                    { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: ViewCarouselRoundedIcon },
-                    { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: HistoryRoundedIcon },
-                    { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: BookmarkRoundedIcon },
-                    { title: dashStr.sidebar.personalSettings, href: "/settings", icon: SettingsRoundedIcon },
+                    { title: dashStr.sidebar.dashboardTitle, href: "/dashboard", icon: IconLayoutDashboard },
+                    { title: dashStr.sidebar.userManager, href: "/dashboard/users", icon: IconId },
+                    { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: IconBook2 },
+                    { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle },
+                    { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: IconBrowser },
+                    { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: IconCarouselHorizontal },
+                    { title: dashStr.sidebar.imageManager, href: "/dashboard/images", icon: IconPhoto },
+                    { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: IconHistory },
+                    { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
+                    { title: dashStr.sidebar.personalSettings, href: "/settings", icon: IconSettings },
                 ]
             : [
                 // editor / author
-                { title: dashStr.sidebar.dashboardTitle, href: "/dashboard", icon: SpaceDashboardRoundedIcon },
-                { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: MenuBookRoundedIcon },
-                { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: ArticleRoundedIcon },
-                { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: ViewCarouselRoundedIcon },
-                { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: BookmarkRoundedIcon },
-                { title: dashStr.sidebar.personalSettings, href: "/settings", icon: SettingsRoundedIcon },
+                { title: dashStr.sidebar.dashboardTitle, href: "/dashboard", icon: IconLayoutDashboard },
+                { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: IconBook2 },
+                { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle },
+                { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: IconCarouselHorizontal },
+                { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
+                { title: dashStr.sidebar.personalSettings, href: "/settings", icon: IconSettings },
             ];
 
     const handleLogout = () => {
@@ -153,7 +140,7 @@ export default function Sidebar({
                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg md:hidden text-pink-600 hover:bg-pink-50"
                             aria-label={dashStr.sidebar.closeMenuLabel}
                         >
-                            <CloseRoundedIcon fontSize="small" />
+                            <IconX size={20} />
                         </button>
                         <button
                             type="button"
@@ -161,7 +148,7 @@ export default function Sidebar({
                             className="hidden h-9 w-9 items-center justify-center rounded-lg border border-pink-100 text-pink-600 transition hover:bg-pink-50 md:inline-flex"
                             aria-label={isCollapsed ? dashStr.sidebar.expandLabel : dashStr.sidebar.collapseLabel}
                         >
-                            {isCollapsed ? <MenuIcon fontSize="small" /> : <MenuOpenIcon fontSize="small" />}
+                            {isCollapsed ? <IconMenu2 size={20} /> : <IconLayoutSidebarLeftCollapse size={20} />}
                         </button>
                     </div>
                 </div>
@@ -180,7 +167,7 @@ export default function Sidebar({
                                     } ${isCollapsed ? "md:gap-0 md:justify-center md:px-2" : ""}`}
                             >
                                 <Icon
-                                    fontSize="small"
+                                    size={20}
                                     className={
                                         active
                                             ? "text-pink-600"
@@ -199,8 +186,8 @@ export default function Sidebar({
                     className={`cursor-pointer mt-auto flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition text-[#6b5462] hover:bg-pink-50 hover:text-pink-600 ${isCollapsed ? "md:justify-center md:px-2" : ""
                         }`}
                 >
-                    <LogoutRoundedIcon
-                        fontSize="small"
+                    <IconLogout
+                        size={20}
                         className="text-[#a48a99]"
                     />
                     <span className={isCollapsed ? "md:hidden" : ""}>{auth.logout}</span>

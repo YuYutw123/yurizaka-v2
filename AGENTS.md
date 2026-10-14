@@ -12,8 +12,8 @@
 | Framework | Next.js 15 App Router |
 | Language | TypeScript (Strict Mode) |
 | Styling | Tailwind CSS v4 + Vanilla CSS (Used in combination) |
-| UI Library | Mantine v7 (UI components only; use Tabler Icons for icons) |
-| Supplementary Icons | Material UI Icons (`@mui/icons-material`) |
+| UI Library | Mantine v8 (UI components only) |
+| Icons | Tabler Icons (`@tabler/icons-react`) only — do not add other icon libraries |
 | Database | Supabase (PostgreSQL) |
 | String Management | Centralized in `src/lib/strings.ts` |
 
@@ -33,8 +33,6 @@
 | **Server Components** | No suffix (default is server component) | `BookDetailPage`, `SystemPage` |
 | **Client Components** | No `Client` suffix (`"use client"` directive is sufficient) | `WorklistBooks`, `BookRatingsSection` |
 
-> ⚠️ Exception: `SharedBooklistClient.tsx` has a legacy `Client` suffix. New components should **not** follow this pattern.
-
 ### 2.2 Component Directory Structure
 
 ```
@@ -50,11 +48,14 @@ src/
 ├── components/
 │   ├── ui/                     # ← Pure UI, generic components without business logic
 │   ├── books/                  # Book-related components
-│   ├── dashboard/              # Admin dashboard components
-│   ├── home/                   # Homepage components
+│   ├── dashboard/              # Admin dashboard components (books/, users/ = per-tab sub-components)
+│   ├── bookmarks/              # My bookmarks / booklists (settings/bookmarks)
+│   ├── home/                   # Homepage components (showcase/ = per-section feed)
+│   ├── layout/                 # Navbar, Footer, SystemPage
 │   ├── posts/                  # Article/post-related components
 │   ├── utils/                  # Routing/loading utility components
 │   └── providers/              # Context Providers
+├── hooks/                      # Shared React hooks (e.g. useQueuedFetch)
 ├── lib/
 │   ├── strings.ts              # ← All UI strings must be centralized here
 │   ├── utils.ts                # ← Pure helper functions (formatDate, timeAgo, etc.)
@@ -158,6 +159,9 @@ Each `export const` represents a functional block, named in lowercase English:
 | `systemPage` | System pages (privacy policy, terms of service, about page) |
 | `notFound` | 404 page |
 | `common` | General button labels and common prompt messages |
+| `homeFeed` | Homepage feed sections |
+| `apiErrors` | Messages returned by API routes (`import { apiErrors as apiStr }`) |
+| `apiFallbacks` | Fallback display values inside API responses (`apiFb`) |
 
 ### 4.3 Import Alias Convention
 
@@ -196,7 +200,7 @@ Before building a new page or feature, **always check if the following reusable 
 |---|---|---|
 | `PageHero` | `title`, `description`, `maxWidth?`, `children?` | Clean hero section header |
 | `EmptyState` | `message`, `icon?` | Dashed border empty state prompt box |
-| `BookCoverPlaceholder` | `size?` | SVG book cover placeholder |
+| `BookCoverPlaceholder` | `size?: "xs"\|"sm"\|"md"\|"lg"`, `bordered?`, `label?` | The only allowed "no cover" display (book icon + 無封面) |
 | `ViewToggle` | `value: "grid"\|"list"`, `onChange` | Grid/List view toggle buttons |
 | `SectionHeading` | `children`, `rightSlot?` | H2 section header with a pink accent line |
 
@@ -264,8 +268,26 @@ import { formatDate, timeAgo } from "@/lib/utils";
 
 ---
 
-## 13. RWD (Responsive Web Design) Rules
+## 13. Splitting Large Components
+
+- Keep components under ~300 lines. When a page/manager grows larger, move data + API calls into a `useXxx` hook and split UI into sub-components inside a feature folder (see `components/bookmarks/`, `components/dashboard/books/`).
+- Pages with multiple independently-loaded sections (e.g. the homepage) should let each section request its own data through a shared `createRequestQueue()` + `useQueuedFetch`, so requests run sequentially instead of all at once.
+
+## 14. RWD (Responsive Web Design) Rules
 
 - **Mobile-First Consideration**: All new components and pages must be fully responsive and optimized for mobile screens.
 - **Table Constraints**: Data tables (such as Mantine `<Table>`) must not compress and break the layout on small screens. Always wrap them in a horizontal scroll container (e.g., `<div className="relative overflow-x-auto">`) and set a minimum width (e.g., `style={{ minWidth: 800 }}`) on the table itself to maintain readability.
 - **Flex/Grid Wrapping**: Use responsive Tailwind classes (e.g., `flex-col sm:flex-row` or `grid-cols-1 sm:grid-cols-2`) for forms, toolbars, and card layouts to ensure UI elements stack cleanly on narrow viewports.
+
+## 15. Testing & CI
+
+- **Framework**: Vitest + Testing Library. Run `pnpm test` (once), `pnpm test:watch`, `pnpm test:coverage`.
+- **Location**: colocate tests as `*.test.ts(x)` next to the source file. Tests that need the DOM start with `// @vitest-environment jsdom`.
+- **Supabase**: never hit a real database in tests. Mock `@/lib/supabaseAdmin` with `createSupabaseMock()` from `test/supabaseMock.ts`; mock `@/server/requireAuth` for API route permission tests.
+- **What must be tested**: pure helpers in `lib/`, repositories (query building + mapping), API route validation and permissions, and hooks with non-trivial state.
+- **CI** (`.github/workflows/ci.yml`) runs `typecheck → lint → test → build` on every push to `main` and every PR. Keep ESLint at **0 errors**; Vitest does not typecheck, so `pnpm typecheck` must pass too.
+- **Git hooks** (Husky, installed automatically by `pnpm install`):
+  - `pre-commit` → lint-staged: `eslint --fix` on staged files + `vitest related` for staged `src/` files
+  - `commit-msg` → `scripts/check-commit-msg.mjs` enforces `<type>(scope?): <description>` (see §9; also allows `test`, `ci`, `perf`, `build`, `revert`)
+  - `pre-push` → `pnpm typecheck && pnpm test`
+  - Do not bypass hooks with `--no-verify` unless explicitly asked.

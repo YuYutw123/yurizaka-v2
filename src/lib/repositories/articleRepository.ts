@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { isUuid } from "@/lib/storagePaths";
 import { toSlug } from "@/lib/slugify";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { Article, ArticleInput } from "@/types/article";
@@ -242,7 +243,8 @@ export async function listPublishedArticlesMeta(): Promise<ArticleMeta[]> {
 }
 
 
-type CreateArticlePayload = ArticleInput & { slug?: string; categoryName?: string };
+/** id：前端預先產生的文章 id（讓新文章上傳的圖片直接放進 articles/{id}/） */
+type CreateArticlePayload = ArticleInput & { id?: string; slug?: string; categoryName?: string };
 type UpdateArticlePayload = Partial<ArticleInput> & { slug?: string; categoryName?: string };
 
 function getPayloadContent(input: CreateArticlePayload | UpdateArticlePayload) {
@@ -265,6 +267,7 @@ export async function createArticle(input: CreateArticlePayload) {
     const { data, error } = await supabase
         .from("articles")
         .insert({
+            ...(isUuid(input.id) ? { id: input.id } : {}),
             slug,
             title: input.title,
             content: getPayloadContent(input),

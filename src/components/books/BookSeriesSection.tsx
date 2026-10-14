@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import { useState } from "react";
 import Link from "next/link";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -48,7 +49,9 @@ export default function BookSeriesSection({ seriesName, seriesBooks }: BookSerie
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={sb.image_url} alt={sb.title} className={`${viewMode === "cover" ? "w-full aspect-[2/3]" : "w-16 h-24"} object-cover rounded shadow-sm shrink-0`} />
                         ) : (
-                            <div className={`${viewMode === "cover" ? "w-full aspect-[2/3]" : "w-16 h-24"} bg-pink-50 border border-pink-100 rounded flex items-center justify-center text-xs text-pink-300 shrink-0`}>無封面</div>
+                            <div className={`${viewMode === "cover" ? "w-full aspect-[2/3]" : "w-16 h-24"} shrink-0`}>
+                                <BookCoverPlaceholder size="sm" className="rounded" />
+                            </div>
                         )}
 
                         {viewMode === "cover" && (

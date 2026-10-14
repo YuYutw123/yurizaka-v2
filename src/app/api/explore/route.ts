@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { getBooklistPreviews } from "@/lib/repositories/booklistRepository";
+import { apiErrors as apiStr, apiFallbacks as apiFb } from "@/lib/strings";
 
 // GET /api/explore — 公開書單 + 最新評論（不需登入）
 export async function GET() {
@@ -16,25 +18,7 @@ export async function GET() {
             .limit(6);
 
         // 取得各書單的書籍數量 + 前三本封面
-        const listIds = (listsData ?? []).map((l) => l.id);
-        let itemsMap: Record<string, string[]> = {}; // listId → [imageUrl, ...]
-
-        if (listIds.length > 0) {
-            const { data: items } = await supabase
-                .from("user_book_list_items")
-                .select("list_id, user_books(books(image_url))")
-                .in("list_id", listIds)
-                .limit(listIds.length * 4);
-
-            for (const item of (items ?? []) as any[]) {
-                const listId = item.list_id;
-                const img = (item.user_books as any)?.books?.image_url;
-                if (!itemsMap[listId]) itemsMap[listId] = [];
-                if (img && itemsMap[listId].length < 3) {
-                    itemsMap[listId].push(img);
-                }
-            }
-        }
+        const previews = await getBooklistPreviews((listsData ?? []).map((l) => l.id));
 
         const lists = (listsData ?? []).map((l: any) => ({
             id: l.id,
@@ -43,24 +27,9 @@ export async function GET() {
             share_slug: l.share_token.substring(0, 8).toUpperCase(),
             created_at: l.created_at,
             author: l.users?.username ?? null,
-            coverImages: itemsMap[l.id] ?? [],
-            book_count: itemsMap[l.id]?.length ?? 0, // 僅近期取樣數，真實數量另計
+            coverImages: previews[l.id]?.coverImages ?? [],
+            book_count: previews[l.id]?.bookCount ?? 0,
         }));
-
-        // 取真實書籍數量
-        if (listIds.length > 0) {
-            const { data: counts } = await supabase
-                .from("user_book_list_items")
-                .select("list_id")
-                .in("list_id", listIds);
-            const countMap: Record<string, number> = {};
-            for (const row of (counts ?? []) as any[]) {
-                countMap[row.list_id] = (countMap[row.list_id] ?? 0) + 1;
-            }
-            for (const l of lists) {
-                l.book_count = countMap[l.id] ?? 0;
-            }
-        }
 
         // 2a. 文章評論（最新）
         const { data: commentsData } = await supabase
@@ -80,7 +49,7 @@ export async function GET() {
             type: "article" as const,
             content: row.content,
             createdAt: row.created_at,
-            author: row.users?.username ?? "讀者",
+            author: row.users?.username ?? apiFb.reader,
             article: row.articles
                 ? { id: row.articles.id, title: row.articles.title, slug: row.articles.slug }
                 : null,
@@ -110,7 +79,7 @@ export async function GET() {
             type: "book" as const,
             content: row.comment,
             createdAt: row.created_at,
-            author: row.users?.username ?? "讀者",
+            author: row.users?.username ?? apiFb.reader,
             article: null as null,
             book: row.books
                 ? {
@@ -133,6 +102,6 @@ export async function GET() {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

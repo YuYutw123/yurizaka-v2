@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function DELETE(request: Request, props: { params: Promise<{ id: string }> }) {
     try {
         const user = await requireAuth();
         if (user.role !== "admin") {
-            return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
         }
 
         const params = await props.params;
@@ -53,6 +54,6 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
         return NextResponse.json({ success: true });
     } catch (err: unknown) {
         console.error((err instanceof Error ? err.message : String(err)) || "Internal Server Error");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 }

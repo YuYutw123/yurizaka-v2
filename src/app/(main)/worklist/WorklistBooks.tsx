@@ -61,7 +61,7 @@ function BookGridCard({ book, isLoggedIn }: { book: BookRecord; isLoggedIn?: boo
                     </HoverCard>
                 ) : (
                     <div className="w-[88px] h-[124px] shrink-0">
-                        <BookCoverPlaceholder text="" />
+                        <BookCoverPlaceholder size="md" />
                     </div>
                 )}
                 <Stack gap={6} className="min-w-0 flex-1 pr-10">
@@ -288,7 +288,7 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                                             </HoverCard>
                                         ) : (
                                             <div className="w-10 h-14 shrink-0">
-                                                <BookCoverPlaceholder className="bg-transparent border-none text-pink-200 [&>svg]:w-4 [&>svg]:h-4" text="" />
+                                                <BookCoverPlaceholder size="xs" />
                                             </div>
                                         )}
                                     </Table.Td>

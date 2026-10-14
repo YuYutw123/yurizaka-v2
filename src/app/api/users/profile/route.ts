@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function PUT(request: Request) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
 
         const { username } = await request.json();
         if (!username || !username.trim()) {
-            return NextResponse.json({ message: "Username is required" }, { status: 400 });
+            return NextResponse.json({ message: apiStr.usernameRequired }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -24,7 +25,7 @@ export async function PUT(request: Request) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         return NextResponse.json({
@@ -36,6 +37,6 @@ export async function PUT(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

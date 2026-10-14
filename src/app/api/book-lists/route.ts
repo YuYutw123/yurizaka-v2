@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 // GET /api/book-lists — 取得登入使用者的所有書單（含書籍數量）
 export async function GET() {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -20,12 +21,12 @@ export async function GET() {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         // 透過 junction table 計算每個書單的書籍數量
         const listIds = (data ?? []).map((l) => l.id);
-        let countMap: Record<string, number> = {};
+        const countMap: Record<string, number> = {};
 
         if (listIds.length > 0) {
             const { data: counts, error: countError } = await supabase
@@ -51,7 +52,7 @@ export async function GET() {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -60,14 +61,14 @@ export async function POST(request: Request) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
 
         const body = await request.json().catch(() => ({}));
         const { name, description } = body as { name?: string; description?: string };
 
         if (!name?.trim()) {
-            return NextResponse.json({ message: "書單名稱為必填" }, { status: 400 });
+            return NextResponse.json({ message: apiStr.booklistNameRequired }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         return NextResponse.json({
@@ -95,6 +96,6 @@ export async function POST(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

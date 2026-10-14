@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/lib/jwt";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiFallbacks as apiFb } from "@/lib/strings";
 
 export async function GET(request: Request) {
     const cookieHeader = request.headers.get("cookie") ?? "";
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
             user: {
                 id: payload.id,
                 role,
-                username: dbUser?.username || dbUser?.email || "使用者",
+                username: dbUser?.username || dbUser?.email || apiFb.user,
                 email: dbUser?.email || "",
                 is_suspended: dbUser?.is_suspended || false,
                 avatarUrl,

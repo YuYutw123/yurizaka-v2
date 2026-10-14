@@ -184,7 +184,7 @@ function BookCard({ book }: { book: SearchBook }) {
                     {book.image_url ? (
                         <img src={book.image_url} alt={book.title || ""} className="w-full h-full object-cover" />
                     ) : (
-                        <BookCoverPlaceholder text={book.title || undefined} className="bg-transparent border-none text-pink-200" />
+                        <BookCoverPlaceholder size="sm" bordered={false} />
                     )}
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5 pr-8">

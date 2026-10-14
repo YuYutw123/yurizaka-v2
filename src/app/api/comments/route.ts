@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr, apiFallbacks as apiFb } from "@/lib/strings";
 
 export async function GET(request: Request) {
     const url = new URL(request.url);
@@ -18,12 +19,12 @@ export async function GET(request: Request) {
 
     if (error) {
         console.error(error.message);
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 
     const normalized = (data ?? []).map((row) => {
         const user = (row as { users?: { username?: string | null; email?: string | null } }).users;
-        const displayName = user?.username || user?.email || "使用者";
+        const displayName = user?.username || user?.email || apiFb.user;
         return {
             id: (row as { id: string }).id,
             content: (row as { content: string }).content,
@@ -39,10 +40,10 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     const user = await requireAuth();
     if (!user?.id) {
-        return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
     }
     if (user.is_suspended) {
-        return NextResponse.json({ message: "Account suspended" }, { status: 403 });
+        return NextResponse.json({ message: apiStr.accountSuspended }, { status: 403 });
     }
 
     const payload = await request.json().catch(() => null);
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
     const content = payload?.content as string | undefined;
 
     if (!articleId || !content || !content.trim()) {
-        return NextResponse.json({ message: "Missing content" }, { status: 400 });
+        return NextResponse.json({ message: apiStr.missingField("content") }, { status: 400 });
     }
 
     const supabase = getSupabaseAdmin();
@@ -65,10 +66,10 @@ export async function POST(request: Request) {
 
     if (checkError) {
         console.error(checkError.message);
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
     if (existing) {
-        return NextResponse.json({ message: "您已在此文章留下過留言" }, { status: 400 });
+        return NextResponse.json({ message: apiStr.duplicateComment }, { status: 400 });
     }
 
     const { data, error } = await supabase
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
 
     if (error || !data) {
         console.error(error?.message || "Failed to save");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
             content: data.content,
             createdAt: data.created_at,
             userId: data.user_id,
-            displayName: "你",
+            displayName: apiFb.you,
         },
     });
 }
@@ -100,10 +101,10 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
     const user = await requireAuth();
     if (!user?.id) {
-        return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
     }
     if (user.is_suspended) {
-        return NextResponse.json({ message: "Account suspended" }, { status: 403 });
+        return NextResponse.json({ message: apiStr.accountSuspended }, { status: 403 });
     }
 
     const payload = await request.json().catch(() => null);
@@ -111,7 +112,7 @@ export async function PUT(request: Request) {
     const content = payload?.content as string | undefined;
 
     if (!commentId || !content || !content.trim()) {
-        return NextResponse.json({ message: "Missing content" }, { status: 400 });
+        return NextResponse.json({ message: apiStr.missingField("content") }, { status: 400 });
     }
 
     const supabase = getSupabaseAdmin();
@@ -125,7 +126,7 @@ export async function PUT(request: Request) {
 
     if (error || !data) {
         console.error(error?.message || "Failed to update");
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -134,7 +135,7 @@ export async function PUT(request: Request) {
             content: data.content,
             createdAt: data.created_at,
             userId: data.user_id,
-            displayName: "你",
+            displayName: apiFb.you,
         },
     });
 }
@@ -142,17 +143,17 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
     const user = await requireAuth();
     if (!user?.id) {
-        return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
     }
     if (user.is_suspended) {
-        return NextResponse.json({ message: "Account suspended" }, { status: 403 });
+        return NextResponse.json({ message: apiStr.accountSuspended }, { status: 403 });
     }
 
     const url = new URL(request.url);
     const commentId = url.searchParams.get("commentId");
 
     if (!commentId) {
-        return NextResponse.json({ message: "Missing commentId" }, { status: 400 });
+        return NextResponse.json({ message: apiStr.missingField("commentId") }, { status: 400 });
     }
 
     const supabase = getSupabaseAdmin();
@@ -164,8 +165,8 @@ export async function DELETE(request: Request) {
 
     if (error) {
         console.error(error.message);
-        return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ message: apiStr.internal }, { status: 500 });
     }
 
-    return NextResponse.json({ message: "Deleted successfully" });
+    return NextResponse.json({ message: apiStr.deleted });
 }

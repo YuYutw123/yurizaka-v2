@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import "@/styles/globals.css";
 import RouteLoadingViewport from "@/components/utils/RouteLoadingViewport";
 import { supabase } from "@/lib/supabaseClient";
+import { auth as authStr } from "@/lib/strings";
 
 export default function AuthCallbackPage() {
     const router = useRouter();
@@ -43,7 +44,7 @@ export default function AuthCallbackPage() {
                 }
 
                 const payload = await res.json().catch(() => null);
-                setError(payload?.message || "你沒有權限登入後台");
+                setError(payload?.message || authStr.noDashboardPermission);
 
                 await supabase.auth.signOut();
                 await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
@@ -52,7 +53,7 @@ export default function AuthCallbackPage() {
             }
 
             if (oauthError) {
-                setError(oauthErrorDescription || oauthError || "Google 登入失敗");
+                setError(oauthErrorDescription || oauthError || authStr.googleLoginFailed);
                 setIsLoading(false);
                 return;
             }
@@ -83,14 +84,14 @@ export default function AuthCallbackPage() {
                     if (cancelled) return;
 
                     if (error) {
-                        setError(error.message || "Google 登入失敗");
+                        setError(error.message || authStr.googleLoginFailed);
                         setIsLoading(false);
                         return;
                     }
 
                     const accessToken = data.session?.access_token;
                     if (!accessToken) {
-                        setError("No session returned from Supabase.");
+                        setError(authStr.noSession);
                         setIsLoading(false);
                         return;
                     }
@@ -101,7 +102,7 @@ export default function AuthCallbackPage() {
             }
 
             if (!code) {
-                setError("Missing OAuth code.");
+                setError(authStr.missingCode);
                 setIsLoading(false);
                 return;
             }
@@ -111,10 +112,10 @@ export default function AuthCallbackPage() {
             if (cancelled) return;
 
             if (error) {
-                const msg = error.message || "Google 登入失敗";
+                const msg = error.message || authStr.googleLoginFailed;
                 if (msg.includes("PKCE code verifier not found")) {
                     setError(
-                        "PKCE 驗證資訊遺失：通常是 redirect URL 跟發起登入的網域不同。請確認 Supabase Auth 的 Redirect URLs 有包含目前使用的網址。"
+                        authStr.pkceMissing
                     );
                 } else {
                     setError(msg);
@@ -125,7 +126,7 @@ export default function AuthCallbackPage() {
 
             const accessToken = data.session?.access_token;
             if (!accessToken) {
-                setError("No session returned from Supabase.");
+                setError(authStr.noSession);
                 setIsLoading(false);
                 return;
             }
@@ -149,21 +150,21 @@ export default function AuthCallbackPage() {
 
                 <section className="relative w-full max-w-sm rounded-2xl border border-brand-border bg-white/80 backdrop-blur-md p-8 shadow-sm hover:shadow-md transition duration-200">
                     <h1 className="text-center text-2xl font-extrabold text-brand-text tracking-tight">
-                        登入中…
+                        {authStr.callbackTitle}
                     </h1>
                     {error ? (
                         <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
                             {error}
                         </div>
                     ) : (
-                        <p className="mt-2 text-center text-xs text-brand-muted">正在完成驗證。</p>
+                        <p className="mt-2 text-center text-xs text-brand-muted">{authStr.callbackDesc}</p>
                     )}
                     <button
                         type="button"
                         className="mt-6 w-full flex items-center justify-center gap-3 rounded-xl border border-brand-border bg-white py-2.5 text-sm text-brand-text hover:bg-pink-50/50 hover:border-pink-300 shadow-sm transition cursor-pointer font-semibold"
                         onClick={() => router.replace("/login")}
                     >
-                        回登入頁
+                        {authStr.backToLogin}
                     </button>
                 </section>
             </main>

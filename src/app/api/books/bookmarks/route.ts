@@ -2,12 +2,13 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function GET(request: Request) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
 
         const url = new URL(request.url);
@@ -18,17 +19,22 @@ export async function GET(request: Request) {
         if (bookId) {
             const { data, error } = await supabase
                 .from("user_books")
-                .select("id")
+                .select("id, user_book_list_items(list_id)")
                 .eq("user_id", user.id)
                 .eq("book_id", bookId)
                 .maybeSingle();
 
             if (error) {
                 console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+                return NextResponse.json({ error: apiStr.internal }, { status: 500 });
             }
 
-            return NextResponse.json({ bookmarked: !!data });
+            const items: { list_id: string }[] = (data?.user_book_list_items as any) ?? [];
+            return NextResponse.json({
+                bookmarked: !!data,
+                userBookId: data?.id ?? null,
+                listIds: items.map((i) => i.list_id),
+            });
         } else {
             // 查詢所有收藏 + 各書所屬的書單（多對多）
             const { data, error } = await supabase
@@ -48,7 +54,7 @@ export async function GET(request: Request) {
 
             if (error) {
                 console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
             }
 
             const bookmarks = (data ?? []).map((row: any) => {
@@ -72,7 +78,7 @@ export async function GET(request: Request) {
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -80,15 +86,15 @@ export async function POST(request: Request) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
         if (user.is_suspended) {
-            return NextResponse.json({ message: "Account suspended" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.accountSuspended }, { status: 403 });
         }
 
         const { bookId } = await request.json().catch(() => ({}));
         if (!bookId) {
-            return NextResponse.json({ message: "Missing bookId" }, { status: 400 });
+            return NextResponse.json({ message: apiStr.missingField("bookId") }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -102,7 +108,7 @@ export async function POST(request: Request) {
 
         if (checkError) {
             console.error(checkError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         if (existing) {
@@ -114,11 +120,11 @@ export async function POST(request: Request) {
             
             if (listError) {
                 console.error(listError.message);
-                return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+                return NextResponse.json({ error: apiStr.internal }, { status: 500 });
             }
 
             if (listItems && listItems.length > 0) {
-                return NextResponse.json({ error: "Has_Lists" }, { status: 409 });
+                return NextResponse.json({ error: apiStr.bookmarkInLists }, { status: 409 });
             }
 
             const { error: deleteError } = await supabase
@@ -128,26 +134,28 @@ export async function POST(request: Request) {
 
             if (deleteError) {
                 console.error(deleteError.message);
-                return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+                return NextResponse.json({ error: apiStr.internal }, { status: 500 });
             }
 
             return NextResponse.json({ bookmarked: false });
         } else {
-            const { error: insertError } = await supabase
+            const { data: inserted, error: insertError } = await supabase
                 .from("user_books")
-                .insert({ user_id: user.id, book_id: bookId });
+                .insert({ user_id: user.id, book_id: bookId })
+                .select("id")
+                .single();
 
             if (insertError) {
                 console.error(insertError.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
             }
 
-            return NextResponse.json({ bookmarked: true });
+            return NextResponse.json({ bookmarked: true, userBookId: inserted.id });
         }
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }
 
@@ -156,17 +164,17 @@ export async function PATCH(request: Request) {
     try {
         const user = await requireAuth();
         if (!user?.id) {
-            return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({ message: apiStr.unauthorized }, { status: 401 });
         }
         if (user.is_suspended) {
-            return NextResponse.json({ message: "Account suspended" }, { status: 403 });
+            return NextResponse.json({ message: apiStr.accountSuspended }, { status: 403 });
         }
 
         const body = await request.json().catch(() => ({}));
         const { userBookId, note } = body as { userBookId?: string; note?: string };
 
         if (!userBookId) {
-            return NextResponse.json({ message: "Missing userBookId" }, { status: 400 });
+            return NextResponse.json({ message: apiStr.missingField("userBookId") }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();
@@ -179,13 +187,13 @@ export async function PATCH(request: Request) {
 
         if (error) {
             console.error(error.message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
         }
 
         return NextResponse.json({ success: true });
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error(message);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: apiStr.internal }, { status: 500 });
     }
 }

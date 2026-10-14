@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function POST() {
-    const res = NextResponse.json({ message: "logged out" });
+    const res = NextResponse.json({ message: apiStr.loggedOut });
     res.cookies.set("token", "", {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
