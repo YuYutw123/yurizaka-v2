@@ -168,7 +168,7 @@ export default async function PostPage({ params }: PostPageProps) {
                                         ) : (
                                             <>
                                                 <div
-                                                    className={`markdown ${markdownStyles.markdown} ${admonitionStyles.admonitionWrapper} prose prose-pale max-w-none`}
+                                                    className={`markdown ${markdownStyles.markdown} ${admonitionStyles.admonitionWrapper} prose prose-pink max-w-none`}
                                                 >
                                                     <MarkdownRenderer content={article.content} />
                                                 </div>
