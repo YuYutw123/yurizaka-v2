@@ -6,7 +6,7 @@
 
 - **框架**: Next.js 15 (App Router)
 - **語言**: TypeScript
-- **樣式**: Tailwind CSS v4 + Mantine v7 (UI 元件庫) + Vanilla CSS Modules
+- **樣式**: Tailwind CSS v4 + Mantine v8 (UI 元件庫) + Tabler Icons + Vanilla CSS Modules
 - **資料庫**: Supabase (PostgreSQL)
 - **登入驗證**: Supabase Auth (Google OAuth)
 - **Markdown 引擎**: Remark / React Markdown，並自訂擴充語法 (Admonitions, Dropdowns, Spoilers 等)
