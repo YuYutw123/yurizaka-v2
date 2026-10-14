@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useBookmarks } from "@/components/bookmarks/useBookmarks";
@@ -10,7 +10,6 @@ import BookmarkFilter from "@/components/bookmarks/BookmarkFilter";
 import BookmarkCard from "@/components/bookmarks/BookmarkCard";
 import type { ActiveListId, BookList, BookmarkedBook } from "@/components/bookmarks/types";
 import { bookmarks as bmStr } from "@/lib/strings";
-import { getLastSearchUrl } from "@/lib/lastSearch";
 
 const headerLinkClass =
     "inline-flex items-center gap-1.5 rounded-xl border border-brand-border bg-white px-3 py-1.5 text-xs font-semibold text-brand-muted shadow-sm hover:bg-pink-50 hover:border-pink-300 hover:text-pink-700 transition";
@@ -20,9 +19,6 @@ export default function BookmarksPage() {
     const [activeListId, setActiveListId] = useState<ActiveListId>("all");
     const [filterQuery, setFilterQuery] = useState("");
     const [creatingList, setCreatingList] = useState(false);
-    // 回到使用者最後瀏覽的搜尋列表（作品列表或探索搜尋，含搜尋條件）
-    const [backToSearchHref, setBackToSearchHref] = useState("/worklist");
-    useEffect(() => setBackToSearchHref(getLastSearchUrl()), []);
 
     const uncategorizedCount = bookmarks.filter((b) => b.listIds.length === 0).length;
     const activeList = lists.find((l) => l.id === activeListId) ?? null;
@@ -80,9 +76,10 @@ export default function BookmarksPage() {
                         <p className="mt-1 text-sm text-[#8c7382]">{bmStr.pageSubtitle}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Link href={backToSearchHref} className={headerLinkClass}>
+                        {/* 作品列表會自動還原上次的搜尋條件與頁碼 */}
+                        <Link href="/worklist" className={headerLinkClass}>
                             <IconArrowLeft size={14} />
-                            {bmStr.backToSearch}
+                            {bmStr.backToBooks}
                         </Link>
                         <Link href="/explore" className={headerLinkClass}>
                             <IconSearch size={14} />

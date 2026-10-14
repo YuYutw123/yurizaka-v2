@@ -9,7 +9,7 @@ import type { BookRecord, SortOption, TypeCount } from "@/types/book";
 import { worklist as wlStr } from "@/lib/strings";
 import PageHero from "@/components/ui/PageHero";
 import EmptyState from "@/components/ui/EmptyState";
-import { loadSessionState, rememberSearchUrl, saveSessionState } from "@/lib/lastSearch";
+import { loadSessionState, saveSessionState } from "@/lib/sessionState";
 import "./worklist.css";
 
 type WorklistSearchState = {
@@ -41,7 +41,6 @@ export default function WorklistPage() {
 
     // 還原上次的搜尋條件（從「我的收藏」等頁面回到搜尋列表時使用）
     useEffect(() => {
-        rememberSearchUrl("/worklist");
         const saved = loadSessionState<WorklistSearchState>(SEARCH_STATE_KEY);
         if (!saved) return;
         if (typeof saved.searchQuery === "string") {
