@@ -1,66 +1,65 @@
 # 百合坂 v2 (Yurizaka v2)
 
-百合坂 v2 是一個以 Next.js 15 App Router 所建構的全端網頁應用，專注於百合作品（書籍、文章）的推薦、收藏、評論與社群分享。
+[![CI](https://github.com/YuYutw123/yurizaka-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/YuYutw123/yurizaka-v2/actions/workflows/ci.yml)
 
-## 系統架構與技術棧
+百合坂 v2 是以 Next.js 15 App Router 建構的全端網站，整合臺灣百合作品（書籍、文章）資訊，提供收藏、書單分享、評論與後台內容管理。
 
-- **框架**: Next.js 15 (App Router)
-- **語言**: TypeScript
-- **樣式**: Tailwind CSS v4 + Mantine v8 (UI 元件庫) + Tabler Icons + Vanilla CSS Modules
-- **資料庫**: Supabase (PostgreSQL)
-- **登入驗證**: Supabase Auth (Google OAuth)
-- **Markdown 引擎**: Remark / React Markdown，並自訂擴充語法 (Admonitions, Dropdowns, Spoilers 等)
+正式站：<https://yurizaka.com>
 
 ---
 
-## 主要功能模組
+## 技術棧
 
-### 1. 首頁與探索 (Home & Explore)
-- **首頁輪播圖 (Carousel)**: 首頁大圖輪播展示精選內容。
-- **最新動態 (Feed)**: 即時展示最新的站內文章與活動列表。
-- **公開書單分享**: 讓使用者可以探索由其他讀者建立的公開推薦書單。
-- **最新評論串**: 在探索頁面即時查看站內最新產生的書籍與文章評論。
-
-### 2. 作品列表 (Worklist)
-- **收錄清單**: 支援以分頁方式瀏覽全站的書籍資料庫。
-- **雙模式檢視**: 提供「網格模式 (Grid)」與「列表模式 (List)」無縫切換。
-- **排序與篩選**: 支援依出版日、評分等欄位排序，並具備搜尋書名、作者與出版社的功能。
-- **HoverCard 預覽**: 懸浮於書籍封面時，會自動彈出顯示該書籍的圖片與基本資訊。
-
-### 3. 書單與收藏系統 (Bookmarks & User Lists)
-- **加入收藏**: 任何登入的使用者皆可收藏喜愛的作品。
-- **自訂書單**: 允許使用者將收藏的書籍分類至自訂的書單中，並為每本書加上個人備註 (Note)。
-- **書單分享機制**:
-  - 書單可設定為「公開」或「僅自己可見」。
-  - 每個書單配有專屬的 `share_token`，可直接複製連結分享給其他人檢視。
-- **共用書單檢視頁 (`/booklist/[token]`)**: 未登入的訪客也可以透過專屬連結查看公開的書單內容與版主備註。
-
-### 4. 書籍詳情與評論 (Book Details & Ratings)
-- **詳細資訊展示**: 顯示出版日期、出版社、作者、ISBN、版本、語言等多維度資訊。
-- **評分與評論系統**:
-  - 登入後可針對單一書籍給予星級評分與文字評論。
-  - 即時計算並顯示全站平均評分與評分總數。
-
-### 5. 文章與部落格系統 (Articles & Blog)
-- **Markdown 渲染引擎**:
-  - 支援文章標題自動產生目錄 (Table of Contents, TOC)，提供側邊欄導航。
-  - **自訂擴充組件**:
-    - `:::spoiler 劇透警告` (防雷遮罩)
-    - `:::dropdown 展開詳細` (折疊面板)
-    - `:::info`, `:::warning` 等 Admonition 提示區塊。
-- **文章評論**: 每篇文章獨立的留言區。
-
-### 6. 後台管理系統 (Dashboard)
-- 權限管控：僅具備 Admin 權限的使用者可進入。
-- **文章編輯器 (Article Composer)**: 線上 Markdown 文章撰寫、編輯、預覽及發布管理。
-- **輪播圖管理 (Carousel Manager)**: 新增、預覽、編輯與排序首頁輪播圖設定。
+| 層次 | 技術 |
+|---|---|
+| 框架 | Next.js 15（App Router）、React 19 |
+| 語言 | TypeScript（strict） |
+| 樣式 | Tailwind CSS v4 ＋ CSS Modules |
+| UI 元件 | Mantine v8、Tabler Icons |
+| 資料庫 / 驗證 / 檔案 | Supabase（PostgreSQL、Auth Google OAuth、Storage） |
+| Markdown | react-markdown ＋ remark / rehype 自訂擴充 |
+| 測試 | Vitest ＋ Testing Library |
+| 部署 | Vercel |
 
 ---
 
-## 其他特色與設計規範
-- **集中式字串管理**: 所有的 UI 字串統一存放於 `src/lib/strings.ts`，方便日後維護與可能的多國語言擴充。
-- **品牌色系 Token**: 全站以粉棕色 (Pink-Brown) 作為品牌主題色，客製化所有元件 (Button, Input, Badge) 樣式。
-- **自訂 Loading 過場**: 使用自製的 RouteLoadingProvider 與 LoadingOverlay，讓 Next.js 頁面跳轉擁有平滑無縫的讀取體驗。
+## 快速開始
+
+需求：Node.js 22 以上、pnpm 10（版本寫在 `package.json` 的 `packageManager`）。
+
+```bash
+pnpm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+填好 `.env.local` 後啟動開發伺服器（<http://localhost:3000>）：
+
+```bash
+pnpm dev
+```
+
+### 環境變數
+
+完整範本見 [`.env.example`](.env.example)。
+
+| 變數 | 必填 | 說明 |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Supabase 專案網址 |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Supabase anon key（前端登入用） |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Supabase service role key（僅伺服器端使用） |
+| `JWT_SECRET` | ✅ | 簽發後台登入 cookie 的密鑰 |
+| `ADMIN_EMAIL` / `ADMIN_EMAILS` | ✅ | 允許以 Google 登入後台的 Email（多個以逗號分隔） |
+| `NEXT_PUBLIC_SITE_URL` / `DOMAIN` | | 網站網址，用於 sitemap 與 metadata |
+| `SUPABASE_STORAGE_BUCKET` | | 圖片 bucket，預設 `article_images` |
+| `IMAGE_PROXY_BASE_URL` | | 圖片代理網域（如 `https://img.yurizaka.com`），設定方式見 [IMAGE_DOMAIN_SETUP.md](IMAGE_DOMAIN_SETUP.md) |
+| `BASE_PATH` | | 部署在子路徑時使用 |
+
+### 資料庫
+
+資料表定義在 [`supabase.sql`](supabase.sql)，各表欄位說明在 [`database/docs/table/`](database/docs/table/)。
 
 ---
 
@@ -68,20 +67,118 @@
 
 | 指令 | 說明 |
 |---|---|
-| `pnpm dev` | 啟動開發伺服器 |
-| `pnpm build` | 正式建置 |
+| `pnpm dev` | 啟動開發伺服器（Turbopack） |
+| `pnpm build` / `pnpm start` | 正式建置 / 啟動 |
 | `pnpm typecheck` | TypeScript 型別檢查 |
 | `pnpm lint` | ESLint |
-| `pnpm test` / `pnpm test:watch` / `pnpm test:coverage` | Vitest 測試 |
+| `pnpm test` | 執行一次所有測試 |
+| `pnpm test:watch` | 監看模式 |
+| `pnpm test:coverage` | 測試並產生覆蓋率報告 |
 
-GitHub Actions（`.github/workflows/ci.yml`）會在 push 到 `main` 與每個 PR 執行 typecheck、lint、test 與 build。
+### 品質檢查
 
-### Git hooks（Husky）
-
-`pnpm install` 後自動啟用：
+**Git hooks**（Husky，`pnpm install` 後自動啟用）：
 
 | Hook | 內容 |
 |---|---|
 | `pre-commit` | 對本次變更的檔案執行 ESLint 自動修正，並跑相關測試 |
-| `commit-msg` | 檢查訊息格式 `<type>: <說明>`，例如 `feat: 新增圖片管理頁` |
+| `commit-msg` | 檢查訊息格式 `<type>: <說明>`，例如 `feat: 新增圖片管理頁`（type：feat、fix、refactor、style、docs、chore、test、ci、perf、build、revert） |
 | `pre-push` | 完整 typecheck 與全部測試 |
+
+**GitHub Actions**（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）：push 到 `main` 與每個 PR 會執行 typecheck → lint → test → build。
+
+**測試**：測試檔 `*.test.ts(x)` 放在原始檔旁邊；資料庫一律以 `test/supabaseMock.ts` mock，不會連到真的 Supabase。
+
+---
+
+## 功能
+
+### 前台
+
+| 頁面 | 功能 |
+|---|---|
+| 首頁 `/` | 輪播圖；「資訊 / 公告 / 徵稿」動態各自分頁載入，與隨機推薦作品依序請求，不會同時發出 |
+| 作品列表 `/worklist` | 依類型分頁瀏覽、搜尋書名 / 作者 / 出版社、排序、網格 / 列表切換、封面預覽；從其他頁面回來時會還原搜尋條件 |
+| 書籍詳情 `/books/[isbn]` | 出版資訊、系列作品、評分與評論 |
+| 探索 `/explore` | 全站搜尋（書籍、文章）、公開書單、最新評論 |
+| 公開書單 `/booklists`、`/booklist/[token]` | 瀏覽讀者分享的書單（訪客也能看） |
+| 文章 `/posts/[slug]` | Markdown 文章、目錄、留言 |
+
+**收藏與書單**（登入後）：
+- 收藏時可直接選擇要放進哪些收藏夾，也能當場新增；已收藏的書可再次打開調整收藏夾或取消收藏。
+- 「我的收藏」`/settings/bookmarks`：管理書單、備註、公開分享連結，並可一鍵回到最後瀏覽的搜尋列表。
+
+**Markdown 擴充語法**：`:::spoiler`（防雷）、`:::dropdown`（折疊）、`:::info` / `:::warning` 等提示區塊、自動產生目錄。
+
+### 後台 `/dashboard`
+
+| 功能 | admin | editor / author | writer |
+|---|:-:|:-:|:-:|
+| 書籍管理（含分類與欄位設定、拖曳排序） | ✅ | ✅ | |
+| 文章管理（Markdown 編輯、預覽、文章圖片管理） | ✅ | ✅ | 僅自己的文章 |
+| 輪播管理 | ✅ | ✅ | |
+| 使用者與內容管理（權限、停權、留言、公開書單） | ✅ | | |
+| 系統頁面（關於 / 隱私 / 條款） | ✅ | | |
+| 圖片管理 | ✅ | | |
+| 系統日誌（含還原） | ✅ | | |
+
+一般使用者（viewer）只能使用收藏與個人設定。
+
+- **文章圖片管理**：文章編輯頁下方列出內文與縮圖使用的圖片，以及上傳到該文章資料夾但未使用的圖片，可插入內文、設為縮圖、上傳、刪除。
+- **圖片管理**：列出 Storage 中所有圖片，標示被哪些文章 / 輪播 / 書籍使用（含已刪除的資料），可依資料夾與使用狀態篩選，刪除會永久移除檔案。
+- **稽核日誌**：後台所有新增 / 修改 / 刪除都會寫入 `logs`，可從系統日誌還原（Storage 檔案刪除除外）。
+
+### 圖片 Storage 資料夾
+
+```
+articles/{文章 id}/      文章內文與縮圖
+carousels/{年}/{月}/     輪播圖
+books/{年}/{月}/         書籍封面
+misc/{年}/{月}/          其他
+posts/{年}/{月}/         舊版上傳（保留，不再新增）
+```
+
+---
+
+## 專案結構
+
+```
+src/
+├── app/                 Next.js 路由
+│   ├── (main)/          前台頁面
+│   ├── api/             API Routes
+│   ├── dashboard/       後台
+│   ├── settings/        個人設定、我的收藏
+│   ├── booklist/        公開書單分享頁
+│   └── auth/、login/    登入流程
+├── components/
+│   ├── ui/              通用元件（PageHero、EmptyState、BookCoverPlaceholder、RunningLoader…）
+│   ├── layout/          Navbar、Footer、SystemPage
+│   ├── home/            首頁（showcase/ 為各動態區塊）
+│   ├── books/、bookmarks/、posts/
+│   ├── dashboard/       後台（books/、users/、images/、articles/ 為子元件）
+│   ├── providers/       Mantine 主題、對話框
+│   └── utils/           路由 / 後台載入狀態
+├── hooks/               共用 hooks
+├── lib/
+│   ├── strings.ts       所有 UI 與 API 文字
+│   ├── repositories/    資料存取層
+│   └── …                純函式工具（utils、storagePaths、requestQueue…）
+├── server/              僅限伺服器端（登入驗證、權限）
+├── styles/              globals.css（品牌色 token）、Markdown 樣式
+└── types/
+test/                    測試共用工具（Supabase mock）
+```
+
+---
+
+## 開發規範
+
+完整規範見 [AGENTS.md](AGENTS.md)，重點：
+
+- **文字**：畫面上的文字一律放在 `src/lib/strings.ts`，元件內不寫死中文；API 回應訊息放在 `apiErrors`。
+- **樣式**：使用品牌色 token（`brand-border`、`brand-text`…）；卡片圓角 16px（`rounded-2xl`），卡片內的控制項 8px（`rounded-lg`）。
+- **元件**：圖示只用 Tabler；沒有封面時一律使用 `<BookCoverPlaceholder>`；載入中使用 `<RunningLoader>`（跑跑跑…）。
+- **後台操作**：所有新增 / 修改 / 刪除都必須呼叫 `writeAuditLog`。
+- **元件大小**：單一元件盡量控制在 300 行內，資料與 API 呼叫放進 `useXxx` hook。
+- **Commit**：`<type>: <說明>`，例如 `fix: 修正作品列表分頁`。
