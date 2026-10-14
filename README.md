@@ -61,3 +61,27 @@
 - **集中式字串管理**: 所有的 UI 字串統一存放於 `src/lib/strings.ts`，方便日後維護與可能的多國語言擴充。
 - **品牌色系 Token**: 全站以粉棕色 (Pink-Brown) 作為品牌主題色，客製化所有元件 (Button, Input, Badge) 樣式。
 - **自訂 Loading 過場**: 使用自製的 RouteLoadingProvider 與 LoadingOverlay，讓 Next.js 頁面跳轉擁有平滑無縫的讀取體驗。
+
+---
+
+## 開發指令
+
+| 指令 | 說明 |
+|---|---|
+| `pnpm dev` | 啟動開發伺服器 |
+| `pnpm build` | 正式建置 |
+| `pnpm typecheck` | TypeScript 型別檢查 |
+| `pnpm lint` | ESLint |
+| `pnpm test` / `pnpm test:watch` / `pnpm test:coverage` | Vitest 測試 |
+
+GitHub Actions（`.github/workflows/ci.yml`）會在 push 到 `main` 與每個 PR 執行 typecheck、lint、test 與 build。
+
+### Git hooks（Husky）
+
+`pnpm install` 後自動啟用：
+
+| Hook | 內容 |
+|---|---|
+| `pre-commit` | 對本次變更的檔案執行 ESLint 自動修正，並跑相關測試 |
+| `commit-msg` | 檢查訊息格式 `<type>: <說明>`，例如 `feat: 新增圖片管理頁` |
+| `pre-push` | 完整 typecheck 與全部測試 |

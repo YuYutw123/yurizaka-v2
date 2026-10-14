@@ -278,3 +278,16 @@ import { formatDate, timeAgo } from "@/lib/utils";
 - **Mobile-First Consideration**: All new components and pages must be fully responsive and optimized for mobile screens.
 - **Table Constraints**: Data tables (such as Mantine `<Table>`) must not compress and break the layout on small screens. Always wrap them in a horizontal scroll container (e.g., `<div className="relative overflow-x-auto">`) and set a minimum width (e.g., `style={{ minWidth: 800 }}`) on the table itself to maintain readability.
 - **Flex/Grid Wrapping**: Use responsive Tailwind classes (e.g., `flex-col sm:flex-row` or `grid-cols-1 sm:grid-cols-2`) for forms, toolbars, and card layouts to ensure UI elements stack cleanly on narrow viewports.
+
+## 15. Testing & CI
+
+- **Framework**: Vitest + Testing Library. Run `pnpm test` (once), `pnpm test:watch`, `pnpm test:coverage`.
+- **Location**: colocate tests as `*.test.ts(x)` next to the source file. Tests that need the DOM start with `// @vitest-environment jsdom`.
+- **Supabase**: never hit a real database in tests. Mock `@/lib/supabaseAdmin` with `createSupabaseMock()` from `test/supabaseMock.ts`; mock `@/server/requireAuth` for API route permission tests.
+- **What must be tested**: pure helpers in `lib/`, repositories (query building + mapping), API route validation and permissions, and hooks with non-trivial state.
+- **CI** (`.github/workflows/ci.yml`) runs `typecheck → lint → test → build` on every push to `main` and every PR. Keep ESLint at **0 errors**; Vitest does not typecheck, so `pnpm typecheck` must pass too.
+- **Git hooks** (Husky, installed automatically by `pnpm install`):
+  - `pre-commit` → lint-staged: `eslint --fix` on staged files + `vitest related` for staged `src/` files
+  - `commit-msg` → `scripts/check-commit-msg.mjs` enforces `<type>(scope?): <description>` (see §9; also allows `test`, `ci`, `perf`, `build`, `revert`)
+  - `pre-push` → `pnpm typecheck && pnpm test`
+  - Do not bypass hooks with `--no-verify` unless explicitly asked.
