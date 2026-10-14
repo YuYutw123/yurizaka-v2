@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { TextInput, Loader } from "@mantine/core";
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { explore as expStr } from "@/lib/strings";
-import { rememberSearchUrl } from "@/lib/lastSearch";
 
 export default function ExploreSearch() {
     const router = useRouter();
@@ -17,12 +16,6 @@ export default function ExploreSearch() {
     useEffect(() => {
         setQuery(currentQuery);
     }, [currentQuery]);
-
-    // 記住目前的搜尋結果網址，讓「我的收藏」可以回到這裡
-    const paramsString = searchParams.toString();
-    useEffect(() => {
-        rememberSearchUrl(paramsString ? `/explore?${paramsString}` : "/explore");
-    }, [paramsString]);
 
     function handleSearch(val: string) {
         const trimmed = val.trim();

@@ -125,7 +125,7 @@ export const settings = {
 export const bookmarks = {
   pageTitle: "我的收藏書籍",
   pageSubtitle: "管理收藏、備註與書單",
-  backToSearch: "回到搜尋列表",
+  backToBooks: "回到書籍頁面",
   exploreSearch: "探索搜尋",
   totalCount: (n: number) => `共 ${n} 本`,
   // 書單面板
