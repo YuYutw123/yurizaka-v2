@@ -1,12 +1,11 @@
 "use client";
 
+import { IconSearch, IconX } from "@tabler/icons-react";
 import { useState, useTransition, ChangeEvent, FormEvent } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { publicBooklists as pbStr } from "@/lib/strings";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 
-export default function BooklistsClientControls({
+export default function BooklistsControls({
     initialQuery,
     initialSort,
 }: {
@@ -56,14 +55,14 @@ export default function BooklistsClientControls({
                     placeholder={pbStr.searchPlaceholder}
                     className="w-full rounded-full border border-[#f3d5e4] bg-white py-2 pl-10 pr-10 text-sm outline-none transition focus:border-pink-300 focus:ring-2 focus:ring-pink-100"
                 />
-                <SearchRoundedIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a48a99]" style={{ fontSize: 18 }} />
+                <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a48a99]" size={18} />
                 {query && (
                     <button
                         type="button"
                         onClick={handleClearSearch}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a48a99] hover:text-pink-500 transition"
                     >
-                        <CloseRoundedIcon style={{ fontSize: 16 }} />
+                        <IconX size={16} />
                     </button>
                 )}
             </form>

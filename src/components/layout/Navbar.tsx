@@ -4,27 +4,19 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import RouteProgressBar from "@/components/utils/RouteProgressBar";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-    faBars,
-    faTimes,
-    faHome,
-    faImages,
-    faUser,
-    IconDefinition,
-} from "@fortawesome/free-solid-svg-icons";
+import { IconHome, IconMenu2, IconPhoto, IconUser, IconX, type Icon } from "@tabler/icons-react";
 import { site, nav as navStr, auth } from "@/lib/strings";
 
 interface NavItem {
     label: string;
     href: string | string[];
-    icon: IconDefinition;
+    icon: Icon;
 }
 
 const navItemsTheme: NavItem[] = [
-    { label: navStr.items.home, href: "/", icon: faHome },
-    { label: navStr.items.worklist, href: ["/worklist", "/book"], icon: faUser },
-    { label: navStr.items.explore, href: "/explore", icon: faImages },
+    { label: navStr.items.home, href: "/", icon: IconHome },
+    { label: navStr.items.worklist, href: ["/worklist", "/book"], icon: IconUser },
+    { label: navStr.items.explore, href: "/explore", icon: IconPhoto },
 ];
 
 const title = site.name;
@@ -210,7 +202,7 @@ export default function Navbar() {
                         onClick={() => setMenuOpen((prev) => !prev)}
                         aria-label={navStr.toggleMenuLabel}
                     >
-                        <FontAwesomeIcon icon={menuOpen ? faTimes : faBars} />
+                        {menuOpen ? <IconX size="1em" /> : <IconMenu2 size="1em" />}
                     </div>
                 </div>
             </nav>
@@ -229,7 +221,7 @@ export default function Navbar() {
                         className="text-2xl text-white"
                         onClick={() => setMenuOpen(false)}
                     >
-                        <FontAwesomeIcon icon={faTimes} />
+                        <IconX size="1em" />
                     </button>
                 </div>
 
@@ -245,7 +237,7 @@ export default function Navbar() {
                                     }`}
                                 onClick={() => setMenuOpen(false)}
                             >
-                                <FontAwesomeIcon icon={item.icon} />
+                                <item.icon size="1em" />
                                 {item.label}
                             </Link>
                         </li>
@@ -272,7 +264,7 @@ export default function Navbar() {
                                 className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-pink-200 text-pink-900 font-bold text-md"
                                 onClick={() => setMenuOpen(false)}
                             >
-                                <FontAwesomeIcon icon={faUser} />
+                                <IconUser size="1em" />
                                 {navStr.profileMenu}
                             </Link>
                             <button

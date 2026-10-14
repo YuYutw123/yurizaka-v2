@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SystemPage, generateSystemPageMetadata } from "@/components/SystemPage";
+import { SystemPage, generateSystemPageMetadata } from "@/components/layout/SystemPage";
 import { systemPage } from "@/lib/strings";
 
 export async function generateMetadata(): Promise<Metadata> {

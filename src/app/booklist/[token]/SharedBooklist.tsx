@@ -50,7 +50,7 @@ function GridCard({ book, index }: { book: SharedBook; index: number }) {
                     <img src={book.imageUrl} alt={book.title}
                         className="h-full w-full object-contain transition duration-500 group-hover:scale-105" />
                 ) : (
-                    <BookCoverPlaceholder className="bg-transparent border-none text-pink-200 [&>svg]:w-10 [&>svg]:h-10 [&>svg]:opacity-100" text="" />
+                    <BookCoverPlaceholder size="lg" bordered={false} />
                 )}
                 {/* 序號浮標 */}
                 <div className="absolute top-3 left-3 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm border border-pink-100 flex items-center justify-center text-xs font-bold text-pink-600 shadow-sm">
@@ -133,7 +133,7 @@ function ListRow({ book, index }: { book: SharedBook; index: number }) {
                         <img src={book.imageUrl} alt={book.title}
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     ) : (
-                        <BookCoverPlaceholder className="bg-transparent border-none text-brand-soft" />
+                        <BookCoverPlaceholder size="md" bordered={false} />
                     )}
                 </div>
 
@@ -215,7 +215,7 @@ function ListRow({ book, index }: { book: SharedBook; index: number }) {
     );
 }
 
-export default function SharedBooklistClient({ list, books }: Props) {
+export default function SharedBooklist({ list, books }: Props) {
     const [viewMode, setViewMode] = useState<ViewMode>("list");
 
     const coverImages = books.filter((b) => b.imageUrl).slice(0, 3);

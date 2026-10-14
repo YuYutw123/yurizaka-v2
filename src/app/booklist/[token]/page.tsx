@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import SharedBooklistClient from "./SharedBooklistClient";
+import SharedBooklist from "./SharedBooklist";
 import "@/styles/globals.css";
 import { booklist as blStr } from "@/lib/strings";
 
@@ -39,5 +39,5 @@ export default async function SharedBooklistPage({ params }: Params) {
     const data = await fetchSharedList(token);
     if (!data) notFound();
 
-    return <SharedBooklistClient list={data.list} books={data.books} />;
+    return <SharedBooklist list={data.list} books={data.books} />;
 }

@@ -10,7 +10,7 @@ type HeroProps = {
     tags?: string[];
 };
 
-export default function Hero({ imageUrl, title, date, category, tags }: HeroProps) {
+export default function PostHero({ imageUrl, title, date, category, tags }: HeroProps) {
     const [isVisible, setIsVisible] = useState(false);
 
     useEffect(() => {

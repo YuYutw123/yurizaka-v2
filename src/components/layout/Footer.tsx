@@ -1,5 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
+import { IconMail } from "@tabler/icons-react";
 import { site, footer as footerStr } from "@/lib/strings";
 // interface FooterProps {
 //     viewCount: number | null;
@@ -62,7 +61,7 @@ export default function Footer() {
             <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-center md:text-left gap-4">
                 <div className="flex flex-col md:flex-row items-center gap-4">
                     <div className="flex items-center gap-2">
-                        <FontAwesomeIcon icon={faEnvelope} className="text-base mt-1" />
+                        <IconMail size="1em" className="text-base mt-1" />
                         <a
                             href="mailto:yurisaka0000@gmail.com"
                             className="text-sm hover:underline"

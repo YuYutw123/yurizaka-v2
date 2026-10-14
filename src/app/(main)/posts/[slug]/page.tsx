@@ -10,7 +10,7 @@ import markdownStyles from "@/styles/markdown.module.css";
 import admonitionStyles from "@/styles/admonition.module.css";
 import TocContainer from "@/components/posts/TocContainer";
 import MarkdownRenderer from "@/components/posts/Markdown";
-import Hero from "@/components/Hero";
+import PostHero from "@/components/posts/PostHero";
 import RouteLoadingOverlay from "@/components/utils/RouteLoadingOverlay";
 import RouteLoadingViewport from "@/components/utils/RouteLoadingViewport";
 import Comments from "@/components/posts/Comment";
@@ -130,7 +130,7 @@ export default async function PostPage({ params }: PostPageProps) {
 
     return (
         <div>
-            <Hero imageUrl={article.thumbnail ?? "https://yuyutw123.com/Gallery/image.jpg"} />
+            <PostHero imageUrl={article.thumbnail ?? "https://yuyutw123.com/Gallery/image.jpg"} />
             <div className={`relative min-h-screen mb-12 px-2 sm:px-6 lg:px-18 md:pb-12 md:pt-2 text-gray-900 ${topSpacing}`}>
                 <RouteLoadingViewport>
                     <RouteLoadingOverlay matchTarget={{ startsWith: ["/posts/"] }}>
