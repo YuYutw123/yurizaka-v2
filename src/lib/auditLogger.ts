@@ -1,4 +1,6 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { apiErrors } from "@/lib/strings";
+import { STORAGE_TARGET_TYPE } from "@/lib/auditTargets";
 
 export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE';
 
@@ -39,6 +41,11 @@ export async function rollbackAuditLog(logId: string) {
 
   const { action_type, target_type, target_id, before_data } = log;
   const tableName = target_type;
+
+  // Storage 檔案刪除後無法還原（只保留紀錄）
+  if (target_type === STORAGE_TARGET_TYPE) {
+    throw new Error(apiErrors.storageRollbackUnsupported);
+  }
 
   let rollbackError = null;
 

@@ -1,14 +1,9 @@
 import { redirect } from "next/navigation";
+import { IconArticle, IconBook2, IconBrowser, IconCarouselHorizontal, IconHistory, IconId, IconPhoto } from "@tabler/icons-react";
 import Link from "next/link";
 import { requireAuth } from "@/server/requireAuth";
 import { listArticlesPaged } from "@/lib/repositories/articleRepository";
 import { dashboard as dashStr } from "@/lib/strings";
-import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
-import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
-import ViewCarouselRoundedIcon from "@mui/icons-material/ViewCarouselRounded";
-import BadgeRoundedIcon from "@mui/icons-material/BadgeRounded";
-import WebRoundedIcon from "@mui/icons-material/WebRounded";
-import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import "@/styles/globals.css";
 
 export const dynamic = "force-dynamic";
@@ -41,12 +36,13 @@ export default async function DashboardPage() {
 
     // 依角色決定可見的功能選單（writer 已在上方 redirect 移走，不會達到這裡）
     const allMenuItems = [
-        { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: MenuBookRoundedIcon, roles: ["admin", "editor", "author"] },
-        { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: ArticleRoundedIcon, roles: ["admin", "editor", "author"] },
-        { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: ViewCarouselRoundedIcon, roles: ["admin", "editor", "author"] },
-        { title: dashStr.sidebar.userManager, href: "/dashboard/users", icon: BadgeRoundedIcon, roles: ["admin"] },
-        { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: WebRoundedIcon, roles: ["admin"] },
-        { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: HistoryRoundedIcon, roles: ["admin"] },
+        { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: IconBook2, roles: ["admin", "editor", "author"] },
+        { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle, roles: ["admin", "editor", "author"] },
+        { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: IconCarouselHorizontal, roles: ["admin", "editor", "author"] },
+        { title: dashStr.sidebar.userManager, href: "/dashboard/users", icon: IconId, roles: ["admin"] },
+        { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: IconBrowser, roles: ["admin"] },
+        { title: dashStr.sidebar.imageManager, href: "/dashboard/images", icon: IconPhoto, roles: ["admin"] },
+        { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: IconHistory, roles: ["admin"] },
     ];
 
     const menuItems = allMenuItems.filter((item) => item.roles.includes(user.role));
@@ -82,7 +78,7 @@ export default async function DashboardPage() {
                         >
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-pink-50 text-pink-500 group-hover:bg-pink-100 group-hover:text-pink-600 transition-colors">
-                                    <Icon fontSize="small" />
+                                    <Icon size={20} />
                                 </div>
                                 <span className="font-medium text-[#2d1c26] group-hover:text-pink-600 transition-colors">
                                     {item.title}

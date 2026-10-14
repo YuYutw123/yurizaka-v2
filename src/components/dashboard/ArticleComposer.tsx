@@ -3,13 +3,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Autocomplete } from "@mantine/core";
+import { Autocomplete, Loader } from "@mantine/core";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import type { Article } from "@/types/article";
 import MarkdownRenderer from "@/components/posts/Markdown";
 import markdownStyles from "@/styles/markdown.module.css";
 import { dashboard as dashStr } from "@/lib/strings";
+import ArticleImagePanel from "@/components/dashboard/articles/ArticleImagePanel";
+import { uploadImage } from "@/lib/uploadImage";
+import { removeImageFromContent } from "@/lib/storagePaths";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
@@ -29,11 +32,17 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
     const [showPreview, setShowPreview] = useState(false);
     const [categories, setCategories] = useState<{ value: string; label: string }[]>([]);
     const [categoryInput, setCategoryInput] = useState<string>("");
+    const [thumbnail, setThumbnail] = useState<string>(article?.thumbnail ?? "");
+    // 新文章預先產生 id，讓上傳的圖片直接放進 articles/{id}/，儲存時一併送出
+    const [articleId, setArticleId] = useState<string>(() => article?.id ?? crypto.randomUUID());
+    const [imageRefreshSignal, setImageRefreshSignal] = useState(0);
 
     useEffect(() => {
         setFormKey(article?.id ?? "new");
         setMarkdown(article?.content ?? dashStr.composer.defaultContent);
         setCategoryInput(article?.category ?? "");
+        setThumbnail(article?.thumbnail ?? "");
+        setArticleId(article?.id ?? crypto.randomUUID());
     }, [article]);
 
     useEffect(() => {
@@ -112,22 +121,12 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
         setError("");
 
         try {
-            const body = new FormData();
-            body.append("file", file, file.name || "image");
-
-            const res = await fetch("/api/uploads/image", {
-                method: "POST",
-                body,
+            const { url } = await uploadImage(file, {
+                scope: "articles",
+                ownerId: articleId,
+                fallbackError: dashStr.composer.imageUploadFailed,
             });
-
-            if (!res.ok) {
-                const payload = await res.json().catch(() => null);
-                throw new Error(payload?.message || dashStr.composer.imageUploadFailed);
-            }
-
-            const payload2 = (await res.json()) as { url: string };
-            const url = payload2?.url;
-            if (!url) throw new Error(dashStr.composer.imageUploadFailed);
+            setImageRefreshSignal((n) => n + 1);
 
             const baseName = (file.name || "image").replace(/\.[^.]+$/, "");
             const alt = baseName || "image";
@@ -147,6 +146,18 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
         } finally {
             setUploadingImage(false);
         }
+    }
+
+    /** 從圖片面板插入：有游標就插在游標處，否則接在內文最後 */
+    function insertSnippet(snippet: string) {
+        const textarea = editorWrapRef.current?.querySelector("textarea");
+        if (textarea) insertMarkdownAtCursor(textarea, `\n${snippet}\n`);
+        else setMarkdown((prev) => `${prev.trimEnd()}\n\n${snippet}\n`);
+    }
+
+    function removeImageReferences(url: string) {
+        setMarkdown((prev) => removeImageFromContent(prev, url));
+        setThumbnail((prev) => (prev.trim() === url ? "" : prev));
     }
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -181,11 +192,12 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
             method,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
+                ...(isEditing ? {} : { id: articleId }),
                 title: formData.get("title"),
                 description, // 使用計算後的摘要
                 content: markdown,
                 markdown,
-                thumbnail: formData.get("thumbnail"),
+                thumbnail,
                 date: formData.get("date"),
                 readTime: formData.get("readTime"),
                 categoryId,
@@ -210,6 +222,8 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
         if (!isEditing) {
             (event.target as HTMLFormElement).reset();
             setMarkdown(dashStr.composer.defaultContent);
+            setThumbnail("");
+            setArticleId(crypto.randomUUID());
         }
 
         router.refresh();
@@ -257,7 +271,8 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                         {dashStr.composer.thumbnail}
                         <input
                             name="thumbnail"
-                            defaultValue={article?.thumbnail ?? ""}
+                            value={thumbnail}
+                            onChange={(e) => setThumbnail(e.target.value)}
                             className="rounded-lg border border-[#f3d5e4] px-3 py-2"
                         />
                     </label>
@@ -300,7 +315,15 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                     />
                 </label>
                 <div className="space-y-2">
-                    <p className="text-sm font-medium text-[#6b5462]">{dashStr.composer.markdownContent}</p>
+                    <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-medium text-[#6b5462]">{dashStr.composer.markdownContent}</p>
+                        {uploadingImage && (
+                            <span className="flex items-center gap-1.5 text-xs text-pink-600">
+                                <Loader size={12} color="pink" />
+                                {dashStr.composer.uploadingImage}
+                            </span>
+                        )}
+                    </div>
                     <div
                         ref={editorWrapRef}
                         onPasteCapture={handlePasteUpload}
@@ -330,6 +353,16 @@ export default function ArticleComposer({ article, redirectAfterSave = "/dashboa
                     </div>
                 )}
             </section>
+
+            <ArticleImagePanel
+                articleId={articleId}
+                markdown={markdown}
+                thumbnail={thumbnail}
+                refreshSignal={imageRefreshSignal}
+                onInsert={insertSnippet}
+                onSetThumbnail={setThumbnail}
+                onRemoveReferences={removeImageReferences}
+            />
 
             {error && <p className="text-sm text-red-500">{error}</p>}
 
