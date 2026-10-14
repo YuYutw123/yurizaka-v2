@@ -1,12 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { IconDots, IconHeart, IconHeartFilled } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import { books as bookStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
 
@@ -233,12 +231,12 @@ export default function BookRatingsSection({ bookId }: BookRatingsSectionProps) 
                                         >
                                             {ratingInput === 1 ? (
                                                 <>
-                                                    <FavoriteIcon className="text-rose-500 w-3 h-3" />
+                                                    <IconHeartFilled className="text-rose-500 w-3 h-3" />
                                                     <span>{bookStr.ratings.recommend}</span>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <FavoriteBorderIcon className="text-gray-400 w-3 h-3" />
+                                                    <IconHeart className="text-gray-400 w-3 h-3" />
                                                     <span>{bookStr.ratings.notRecommend}</span>
                                                 </>
                                             )}
@@ -344,7 +342,7 @@ export default function BookRatingsSection({ bookId }: BookRatingsSectionProps) 
                                                         className="text-pale-400 hover:text-pale-600 transition p-1 rounded-lg hover:bg-pale-100 cursor-pointer"
                                                         aria-label={bookStr.ratings.moreOptions}
                                                     >
-                                                        <MoreHorizIcon fontSize="small" />
+                                                        <IconDots size={20} />
                                                     </button>
                                                     {openMenuId === item.id && (
                                                         <div className="absolute right-0 mt-1 w-32 rounded-md px-1 border border-pink-200 bg-white py-1 shadow-lg z-20 text-xs">

@@ -1,9 +1,8 @@
 import Link from "next/link";
+import { IconExternalLink, IconPencil } from "@tabler/icons-react";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import EditRoundedIcon from "@mui/icons-material/EditRounded";
-import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { dashboard as dashStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
 
@@ -89,7 +88,7 @@ export default async function DashboardSystemPage() {
                                         href={`/dashboard/blog/${article.id}?redirect=/dashboard/system`}
                                         className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-pink-500 px-3 py-2 text-xs font-semibold text-white hover:bg-pink-600 transition"
                                     >
-                                        <EditRoundedIcon style={{ fontSize: 14 }} />
+                                        <IconPencil size={14} />
                                         {dashStr.systemPage.editContent}
                                     </Link>
                                 ) : (
@@ -105,7 +104,7 @@ export default async function DashboardSystemPage() {
                                     target="_blank"
                                     className="flex items-center justify-center gap-1 rounded-lg border border-[#f3d5e4] px-3 py-2 text-xs text-[#6b5462] hover:bg-pink-50 transition"
                                 >
-                                    <OpenInNewRoundedIcon style={{ fontSize: 14 }} />
+                                    <IconExternalLink size={14} />
                                     {dashStr.systemPage.preview}
                                 </Link>
                             </div>

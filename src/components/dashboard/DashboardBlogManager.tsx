@@ -1,5 +1,6 @@
 "use client";
 
+import { IconDotsVertical, IconEye, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -8,11 +9,6 @@ import { Pagination, Table, Badge, Menu, ActionIcon, Text, Group } from "@mantin
 import type { Article } from "@/types/article";
 import type { ArticleSortKey } from "@/lib/repositories/articleRepository";
 import { dashboard as dashStr } from "@/lib/strings";
-import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
-import EditRoundedIcon from "@mui/icons-material/EditRounded";
-import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
-import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
 
 interface DashboardBlogManagerProps {
     initialArticles: Article[];
@@ -95,7 +91,7 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                     href="/dashboard/blog/new"
                     className="inline-flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 w-fit"
                 >
-                    <AddRoundedIcon fontSize="small" />
+                    <IconPlus size={20} />
                     <span>{dashStr.blog.addArticle}</span>
                 </Link>
             </div>
@@ -207,19 +203,19 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                                                 <Menu position="bottom-end" withArrow>
                                                     <Menu.Target>
                                                         <ActionIcon variant="subtle" color="gray" radius="md">
-                                                            <MoreVertRoundedIcon fontSize="small" />
+                                                            <IconDotsVertical size={20} />
                                                         </ActionIcon>
                                                     </Menu.Target>
                                                     <Menu.Dropdown>
                                                         <Menu.Item
-                                                            leftSection={<VisibilityRoundedIcon fontSize="small" />}
+                                                            leftSection={<IconEye size={20} />}
                                                             component={Link}
                                                             href={`/posts/${post.slug}`}
                                                         >
                                                             {dashStr.blog.viewFront}
                                                         </Menu.Item>
                                                         <Menu.Item
-                                                            leftSection={<EditRoundedIcon fontSize="small" />}
+                                                            leftSection={<IconPencil size={20} />}
                                                             component={Link}
                                                             href={`/dashboard/blog/${post.id}`}
                                                         >
@@ -227,7 +223,7 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                                                         </Menu.Item>
                                                         <Menu.Item
                                                             color="red"
-                                                            leftSection={<DeleteRoundedIcon fontSize="small" />}
+                                                            leftSection={<IconTrash size={20} />}
                                                             onClick={() => handleDelete(post.id, post.title)}
                                                             disabled={deletingId === post.id}
                                                         >

@@ -1,8 +1,8 @@
 "use client";
 
+import { IconDots } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import { formatDate } from "@/lib/utils";
 
 type CommentItem = {
@@ -298,7 +298,7 @@ export default function Comments({ articleId }: CommentsProps) {
                                                     className="text-pink-400 hover:text-pink-600 transition p-1 rounded-lg hover:bg-pink-50 cursor-pointer border-0 bg-transparent"
                                                     aria-label="更多選項"
                                                 >
-                                                    <MoreHorizIcon fontSize="small" />
+                                                    <IconDots size={20} />
                                                 </button>
                                                 {openMenuId === item.id && (
                                                     <div className="absolute right-0 mt-1 w-32 rounded-md px-1 border border-pink-200 bg-white py-1 shadow-lg z-20 text-xs text-gray-800">

@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-    faList,
-    faChevronUp,
-    faChevronDown,
-} from "@fortawesome/free-solid-svg-icons";
+import { IconChevronDown, IconChevronUp, IconList } from "@tabler/icons-react";
 import Link from "next/link";
 import clsx from "clsx";
 
@@ -154,7 +149,7 @@ export default function TOC({ toc }: TOCProps) {
                     )}
                     title={isTocOpen ? "收起目錄" : "展開目錄"}
                 >
-                    <FontAwesomeIcon icon={faList} size="lg" className="text-pink-500" />
+                    <IconList size="1.25em" className="text-pink-500" />
                 </button>
 
                 {/* 展開後的視窗 */}
@@ -171,7 +166,7 @@ export default function TOC({ toc }: TOCProps) {
                     {/* Header */}
                     <div className="flex items-center justify-between p-3 border-b border-[#f3d5e4] bg-pink-50 rounded-t-lg">
                         <div className="flex items-center gap-2">
-                            <FontAwesomeIcon icon={faList} className="text-pink-500" />
+                            <IconList size="1em" className="text-pink-500" />
                             <span className="font-semibold text-[#1e1220]">目錄</span>
                         </div>
                         <button
@@ -179,10 +174,11 @@ export default function TOC({ toc }: TOCProps) {
                             className="text-pink-400 hover:text-pink-600 transition-all duration-200 transform hover:scale-110"
                             title={isTocOpen ? "收起目錄" : "展開目錄"}
                         >
-                            <FontAwesomeIcon
-                                icon={isTocOpen ? faChevronDown : faChevronUp}
-                                className="transition-transform duration-300"
-                            />
+                            {isTocOpen ? (
+                                <IconChevronDown size="1em" className="transition-transform duration-300" />
+                            ) : (
+                                <IconChevronUp size="1em" className="transition-transform duration-300" />
+                            )}
                         </button>
                     </div>
 

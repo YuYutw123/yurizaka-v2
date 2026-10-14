@@ -1,7 +1,7 @@
 "use client";
 
+import { IconMenu2 } from "@tabler/icons-react";
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { usePathname } from "next/navigation";
 import DashboardLoadingViewport from "@/components/utils/DashboardLoadingViewport";
@@ -59,7 +59,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-pink-200 text-pink-600 transition hover:bg-pink-50"
                             aria-label={dashStr.sidebar.openMenuLabel}
                         >
-                            <MenuRoundedIcon fontSize="small" />
+                            <IconMenu2 size={20} />
                         </button>
                         <p className="text-sm font-medium text-pink-800">
                             {isSettings ? dashStr.sidebar.personalSettingsTitle : dashStr.sidebar.dashboardTitle}
