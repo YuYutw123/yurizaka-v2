@@ -3,6 +3,14 @@ import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { apiErrors as apiStr } from "@/lib/strings";
 
+type RoleRow = { roles?: { name?: string } | { name?: string }[] | null } | null;
+
+/** Supabase 關聯查詢的 roles 可能是物件或陣列 */
+function roleNameOf(row: RoleRow): string | undefined {
+    const roles = row?.roles;
+    return Array.isArray(roles) ? roles[0]?.name : roles?.name;
+}
+
 export async function PUT(request: Request, props: { params: Promise<{ id: string }> }) {
     try {
         const user = await requireAuth();
@@ -27,8 +35,7 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
             .eq("user_id", targetId)
             .maybeSingle();
 
-        // @ts-ignore
-        const isTargetAdmin = targetRoleData?.roles?.name === "admin";
+        const isTargetAdmin = roleNameOf(targetRoleData) === "admin";
         if (isTargetAdmin && targetId !== user.id) {
             return NextResponse.json({ message: apiStr.cannotModifyOtherAdmins }, { status: 403 });
         }
@@ -150,8 +157,7 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
             .eq("user_id", targetId)
             .maybeSingle();
 
-        // @ts-ignore
-        const isTargetAdmin = targetRoleData?.roles?.name === "admin";
+        const isTargetAdmin = roleNameOf(targetRoleData) === "admin";
         if (isTargetAdmin) {
             return NextResponse.json({ message: apiStr.cannotModifyOtherAdmins }, { status: 403 });
         }

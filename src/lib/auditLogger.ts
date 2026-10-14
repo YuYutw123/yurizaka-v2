@@ -9,8 +9,8 @@ export async function writeAuditLog(
   actionType: AuditAction,
   targetType: string,
   targetId: string,
-  beforeData: any = null,
-  afterData: any = null
+  beforeData: unknown = null,
+  afterData: unknown = null
 ) {
   const supabase = getSupabaseAdmin();
   const { error } = await supabase.from("logs").insert({

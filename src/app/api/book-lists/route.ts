@@ -26,7 +26,7 @@ export async function GET() {
 
         // 透過 junction table 計算每個書單的書籍數量
         const listIds = (data ?? []).map((l) => l.id);
-        let countMap: Record<string, number> = {};
+        const countMap: Record<string, number> = {};
 
         if (listIds.length > 0) {
             const { data: counts, error: countError } = await supabase
