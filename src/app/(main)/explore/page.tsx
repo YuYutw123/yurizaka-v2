@@ -1,3 +1,5 @@
+import { seo as seoStr } from "@/lib/strings";
+import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { timeAgo } from "@/lib/utils";
@@ -10,10 +12,15 @@ import ExploreSearch from "./ExploreSearch";
 import ExploreSearchResults from "./ExploreSearchResults";
 import "@/styles/globals.css";
 
-export const metadata: Metadata = {
-    title: expStr.metaTitle,
-    description: expStr.metaDesc,
-};
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export async function generateMetadata(props: { searchParams: SearchParams }): Promise<Metadata> {
+    const searchParams = await props.searchParams;
+    const query = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
+    const base = buildMetadata({ title: expStr.metaTitle, description: expStr.metaDesc, path: "/explore" });
+    // 搜尋結果頁內容重複性高，不收錄，canonical 指回探索頁
+    return query ? { ...base, title: seoStr.searchTitle(query), robots: { index: false, follow: true } } : base;
+}
 
 interface ExploreList {
     id: string;
@@ -89,7 +96,6 @@ async function fetchSearchResults(q: string) {
     };
 }
 
-type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default async function ExplorePage(props: {
     searchParams: SearchParams;

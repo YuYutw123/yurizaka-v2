@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { NO_INDEX, buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import SharedBooklist from "./SharedBooklist";
 import "@/styles/globals.css";
@@ -18,20 +19,16 @@ async function fetchSharedList(slug: string) {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const { token } = await params;
     const data = await fetchSharedList(token);
-    if (!data) return { title: blStr.notFound };
+    if (!data) return { title: blStr.notFound, robots: NO_INDEX };
+    // 以第一本有封面的書作為分享圖
+    const cover = (data.books as { imageUrl?: string | null }[]).find((b) => b.imageUrl)?.imageUrl ?? null;
 
-    return {
+    return buildMetadata({
         title: blStr.metaTitle(data.list.name),
-        description: data.list.description ?? blStr.metaDesc(data.books.length),
-        openGraph: {
-            title: blStr.metaTitle(data.list.name),
-            description: data.list.description ?? blStr.metaDesc(data.books.length),
-            type: "website",
-        },
-        alternates: {
-            canonical: `/booklist/${token}`,
-        },
-    };
+        description: data.list.description || blStr.metaDesc(data.books.length),
+        path: `/booklist/${token}`,
+        images: cover ? [{ url: cover, alt: data.list.name }] : undefined,
+    });
 }
 
 export default async function SharedBooklistPage({ params }: Params) {

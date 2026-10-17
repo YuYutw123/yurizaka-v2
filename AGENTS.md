@@ -321,3 +321,15 @@ import { formatDate, timeAgo } from "@/lib/utils";
   - `commit-msg` → `scripts/check-commit-msg.mjs` enforces `<type>(scope?): <description>` (see §9; also allows `test`, `ci`, `perf`, `build`, `revert`)
   - `pre-push` → `pnpm typecheck && pnpm test`
   - Do not bypass hooks with `--no-verify` unless explicitly asked.
+
+## 16. SEO
+
+All helpers live in `src/lib/seo.ts`.
+
+- **Every public page** sets metadata with `buildMetadata({ title, description, path, images?, type?, noIndex? })`. It generates canonical, Open Graph, Twitter card and robots together. Never set `alternates.canonical` in a layout — it would be inherited by every child page.
+- **Titles** must not contain the site name; the root `title.template` appends `| 百合坂`.
+- **Descriptions** from Markdown / HTML go through `plainTextExcerpt()`. Never derive a description from content that is hidden (e.g. password-protected posts).
+- **noindex**: dashboard, settings, login and search-result pages (`?q=`) use `NO_INDEX` / `{ index: false, follow: true }`.
+- **Structured data**: render with `<JsonLd data={...} />` (`components/seo/JsonLd`), which escapes `</script>`. Never use `JSON.stringify` inside `dangerouslySetInnerHTML` directly. Builders: `siteJsonLd`, `breadcrumbJsonLd`, `articleJsonLd`.
+- **Sitemap** (`app/sitemap.ts`) queries the database via `sitemapRepository`; add new public content types there.
+- Default share image: `app/opengraph-image.tsx` (1200×630).

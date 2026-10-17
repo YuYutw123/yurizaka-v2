@@ -14,50 +14,36 @@ import PostHero from "@/components/posts/PostHero";
 import RouteLoadingOverlay from "@/components/utils/RouteLoadingOverlay";
 import RouteLoadingViewport from "@/components/utils/RouteLoadingViewport";
 import Comments from "@/components/posts/Comment";
-import { site, posts, systemPage } from "@/lib/strings";
+import { posts, seo as seoStr, systemPage } from "@/lib/strings";
+import type { Metadata } from "next";
+import { NO_INDEX, articleJsonLd, breadcrumbJsonLd, buildMetadata, plainTextExcerpt } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
 
 type PostPageProps = { params: Promise<{ slug: string }> };
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function generateMetadata({ params }: PostPageProps) {
+export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
     const { slug } = await params;
     const article = await getArticleBySlug(slug);
-    if (!article) return {};
+    if (!article) return { robots: NO_INDEX };
 
-    // 從 content 取前 150 字作為 description（去除 markdown/HTML 符號）
-    const rawDesc = (article.content ?? "")
-        .replace(/<[^>]*>/g, "")
-        .replace(/#{1,6}\s/g, "")
-        .replace(/\*\*?|__?|~~|`{1,3}/g, "")
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-        .replace(/\n+/g, " ")
-        .trim()
-        .slice(0, 150);
-        const description = rawDesc || `${article.title} — ${site.name}`;
+    // 受密碼保護的文章不可從內文擷取摘要（會在搜尋結果與分享預覽中洩漏內容），也不收錄
+    const isProtected = Boolean(article.password);
+    const description = isProtected
+        ? seoStr.protectedPostDesc
+        : article.description?.trim() || plainTextExcerpt(article.content) || article.title;
 
-    return {
-        title: `${article.title} — ${site.name}`,
+    return buildMetadata({
+        title: article.title,
         description,
-        openGraph: {
-            title: article.title,
-            description,
-            type: "article",
-            publishedTime: article.date,
-            siteName: site.name,
-            ...(article.thumbnail ? { images: [{ url: article.thumbnail, alt: article.title }] } : {}),
-        },
-        twitter: {
-            card: article.thumbnail ? "summary_large_image" : "summary",
-            title: article.title,
-            description,
-            ...(article.thumbnail ? { images: [article.thumbnail] } : {}),
-        },
-        alternates: {
-            canonical: `/posts/${slug}`,
-        },
-    };
+        path: `/posts/${slug}`,
+        type: "article",
+        images: article.thumbnail ? [{ url: article.thumbnail, alt: article.title }] : undefined,
+        publishedTime: article.date,
+        noIndex: isProtected,
+    });
 }
 
 export default async function PostPage({ params }: PostPageProps) {
@@ -128,8 +114,30 @@ export default async function PostPage({ params }: PostPageProps) {
         getRecommendedBooks(3),
     ]);
 
+    const postPath = `/posts/${slug}`;
+    const structuredData = [
+        breadcrumbJsonLd([
+            { name: systemPage.breadcrumbHome, path: "/" },
+            { name: article.title, path: postPath },
+        ]),
+        // 受密碼保護的文章不輸出內容摘要
+        ...(article.password
+            ? []
+            : [
+                  articleJsonLd({
+                      title: article.title,
+                      description: article.description?.trim() || plainTextExcerpt(article.content),
+                      path: postPath,
+                      image: article.thumbnail,
+                      datePublished: article.date,
+                      section: article.category ?? article.type,
+                  }),
+              ]),
+    ];
+
     return (
         <div>
+            <JsonLd data={structuredData} />
             <PostHero imageUrl={article.thumbnail ?? "https://yuyutw123.com/Gallery/image.jpg"} />
             <div className={`relative min-h-screen mb-12 px-2 sm:px-6 lg:px-18 md:pb-12 md:pt-2 text-gray-900 ${topSpacing}`}>
                 <RouteLoadingViewport>

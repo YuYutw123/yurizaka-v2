@@ -1,46 +1,51 @@
 import { RouteLoadingProvider } from "@/components/utils/RouteLoadingProvider";
 import { MantineWrapper } from "@/components/providers/MantineWrapper";
 import { ensureAdminExists } from "@/lib/auth";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { DEFAULT_OG_IMAGE, SITE_URL, siteJsonLd } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
 import { site } from "@/lib/strings";
 
 ensureAdminExists();
 
 export const metadata: Metadata = {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://yurizaka.com"),
+    metadataBase: new URL(SITE_URL),
     title: {
         default: site.title,
         template: `%s | ${site.name}`,
     },
     description: site.description,
-    keywords: ["百合", "Yuri", "百合作品", "GL", "Girls Love", "百合小說", "百合漫畫"],
-    authors: [{ name: "Yurizaka" }],
+    applicationName: site.name,
+    keywords: ["百合", "Yuri", "百合作品", "GL", "Girls Love", "百合小說", "百合漫畫", "臺灣百合", "台灣角川", "輕小說"],
+    authors: [{ name: site.name, url: SITE_URL }],
+    creator: site.name,
+    publisher: site.name,
+    formatDetection: { telephone: false, email: false, address: false },
     icons: {
-        icon: "https://yurizaka.com/favicon.png",
+        icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/favicon.png", type: "image/png", sizes: "192x192" }],
+        apple: "/favicon.png",
     },
+    // canonical 由各頁面自行設定（buildMetadata），根層不可設定，否則所有頁面都會指向首頁
     openGraph: {
         siteName: site.name,
         locale: "zh_TW",
         type: "website",
-        title: {
-            default: site.title,
-            template: `%s | ${site.name}`,
-        },
+        title: site.title,
         description: site.description,
-        url: "https://yurizaka.com",
+        url: "/",
+        images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
         card: "summary_large_image",
-        site: "@yurizaka",
-        title: {
-            default: site.title,
-            template: `%s | ${site.name}`,
-        },
+        title: site.title,
         description: site.description,
+        images: [DEFAULT_OG_IMAGE.url],
     },
-    alternates: {
-        canonical: "https://yurizaka.com",
-    },
+};
+
+export const viewport: Viewport = {
+    themeColor: "#f472b6",
+    colorScheme: "light",
 };
 
 export const dynamic = "force-dynamic";
@@ -53,8 +58,9 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en">
+        <html lang="zh-Hant-TW">
             <body>
+                <JsonLd data={siteJsonLd()} />
                 <MantineWrapper>
                     <RouteLoadingProvider>{children}</RouteLoadingProvider>
                 </MantineWrapper>
