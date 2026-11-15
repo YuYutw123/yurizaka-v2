@@ -172,6 +172,7 @@ CREATE TABLE public.vote_settings (
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
   title text,
   description text,
+  config text,
   start_time timestamp with time zone,
   end_time timestamp with time zone,
   CONSTRAINT vote_settings_pkey PRIMARY KEY (id)

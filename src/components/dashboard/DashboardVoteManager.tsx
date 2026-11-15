@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Modal, MultiSelect, NumberInput, Switch, Table, TextInput, Textarea } from "@mantine/core";
-import { IconExternalLink, IconPencil, IconPlus, IconRefresh, IconTrash } from "@tabler/icons-react";
+import { IconExternalLink, IconMessages, IconPencil, IconPlus, IconRefresh, IconTrash } from "@tabler/icons-react";
+import VoteNotesModal from "./votes/VoteNotesModal";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Chip from "@/components/ui/Chip";
@@ -55,6 +56,8 @@ export default function DashboardVoteManager() {
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [deletingId, setDeletingId] = useState<string | null>(null);
+    /** 正在管理留言的活動 */
+    const [notesCampaign, setNotesCampaign] = useState<AdminVoteCampaign | null>(null);
     /** 書籍分類選項（value 為分類 ID） */
     const [typeOptions, setTypeOptions] = useState<{ value: string; label: string }[]>([]);
 
@@ -189,7 +192,7 @@ export default function DashboardVoteManager() {
                                     <Table.Th>{voteStr.tableHeaders.voteLimit}</Table.Th>
                                     <Table.Th>{voteStr.tableHeaders.bookTypes}</Table.Th>
                                     <Table.Th>{voteStr.tableHeaders.voters}</Table.Th>
-                                    <Table.Th className="w-32">{voteStr.tableHeaders.actions}</Table.Th>
+                                    <Table.Th className="w-44">{voteStr.tableHeaders.actions}</Table.Th>
                                 </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
@@ -225,6 +228,9 @@ export default function DashboardVoteManager() {
                                                 >
                                                     <IconExternalLink size={16} />
                                                 </a>
+                                                <IconButton label={voteStr.manageNotes} disabled={busy} onClick={() => setNotesCampaign(campaign)}>
+                                                    <IconMessages size={16} />
+                                                </IconButton>
                                                 <IconButton label={voteStr.edit} disabled={busy} onClick={() => edit(campaign)}>
                                                     <IconPencil size={16} />
                                                 </IconButton>
@@ -246,6 +252,8 @@ export default function DashboardVoteManager() {
                     </div>
                 )}
             </div>
+
+            <VoteNotesModal campaign={notesCampaign} onClose={() => setNotesCampaign(null)} />
 
             <Modal
                 opened={form !== null}

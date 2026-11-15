@@ -56,6 +56,14 @@ export type VoteBallot = {
     items: VoteBallotItem[];
 };
 
+/** 後台留言管理用：一則留言與它所屬的書 */
+export type AdminVoteNote = {
+    /** vote_items.id */
+    itemId: string;
+    book: VoteBook | null;
+    note: string;
+};
+
 /** 送出選票時的一個項目 */
 export type VoteSelection = {
     bookId: string;

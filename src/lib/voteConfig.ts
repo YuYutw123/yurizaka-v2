@@ -53,10 +53,53 @@ export type VoteConfig = {
 
 const FALSE_VALUES = new Set(["false", "0", "no", "off"]);
 
+/** 把一段文字拆成 `key=value`；不是 key=value 的片段回傳 null */
+function parsePairs(line: string): [string, string][] | null {
+    const parts = line
+        .split(/[,，]/)
+        .map((part) => part.trim())
+        .filter(Boolean);
+    const pairs: [string, string][] = [];
+    for (const part of parts) {
+        const match = PAIR.exec(part);
+        if (!match) return null;
+        pairs.push([match[1].toLowerCase(), match[2].trim()]);
+    }
+    return pairs.length > 0 ? pairs : null;
+}
+
+function toConfig(values: Record<string, string>, text: string): VoteConfig {
+    const limit = /^\d{1,3}$/.test(values.votelimit ?? "") ? Number(values.votelimit) : DEFAULT_VOTE_LIMIT;
+    return {
+        type: (values.type || VOTE_TYPE).toLowerCase(),
+        voteLimit: Math.min(Math.max(1, limit), MAX_VOTE_LIMIT),
+        isPublic: !FALSE_VALUES.has((values.public ?? "").toLowerCase()),
+        bookTypeIds: [...new Set((values.booktypes ?? "").split("|").map((id) => id.trim().toLowerCase()).filter(isUuid))],
+        text: text.trim(),
+    };
+}
+
 /**
- * 解析 vote_settings.description。活動設定以 `key=value` 寫在 description 裡，
- * 多組以逗號分隔，例如 `type=vote, voteLimit=3`；不公開的活動再加上 `public=false`，
- * 限制可投票的書籍分類時加上 `bookTypes=<分類 ID>|<分類 ID>`（用 ID 而不是名稱，分類改名或名稱含逗號都不受影響）。
+ * 解析投票活動（vote_settings）的設定與說明文字。
+ *
+ * 設定寫在 `config` 欄位，格式是以逗號分隔的 `key=value`，例如 `type=vote, voteLimit=3`；
+ * 不公開的活動加上 `public=false`，限制可投票的書籍分類時加上 `bookTypes=<分類 ID>|<分類 ID>`
+ * （用 ID 而不是名稱，分類改名或名稱含逗號都不受影響）。`description` 整個欄位都是顯示在活動頁的說明文字。
+ *
+ * 舊資料（`config` 是空的）的設定寫在 `description` 裡，改用 parseVoteConfig 解析。
+ */
+export function parseVoteSetting(row: { description?: string | null; config?: string | null }): VoteConfig {
+    if (!row.config?.trim()) return parseVoteConfig(row.description);
+
+    const values: Record<string, string> = {};
+    for (const line of row.config.split(/\r?\n/)) {
+        for (const [key, value] of parsePairs(line) ?? []) values[key] = value;
+    }
+    return toConfig(values, row.description ?? "");
+}
+
+/**
+ * 舊格式：設定與說明文字都寫在 description。
  * 整行都是 key=value 的才當成設定，其餘各行保留為活動說明文字。
  */
 export function parseVoteConfig(description: string | null | undefined): VoteConfig {
@@ -64,28 +107,14 @@ export function parseVoteConfig(description: string | null | undefined): VoteCon
     const textLines: string[] = [];
 
     for (const line of (description ?? "").split(/\r?\n/)) {
-        const parts = line
-            .split(/[,，]/)
-            .map((part) => part.trim())
-            .filter(Boolean);
-        const pairs = parts.map((part) => PAIR.exec(part));
-        if (parts.length > 0 && pairs.every(Boolean)) {
-            for (const pair of pairs) {
-                if (pair) values[pair[1].toLowerCase()] = pair[2].trim();
-            }
+        const pairs = parsePairs(line);
+        if (pairs) {
+            for (const [key, value] of pairs) values[key] = value;
         } else {
             textLines.push(line);
         }
     }
-
-    const limit = /^\d{1,3}$/.test(values.votelimit ?? "") ? Number(values.votelimit) : DEFAULT_VOTE_LIMIT;
-    return {
-        type: (values.type || VOTE_TYPE).toLowerCase(),
-        voteLimit: Math.min(Math.max(1, limit), MAX_VOTE_LIMIT),
-        isPublic: !FALSE_VALUES.has((values.public ?? "").toLowerCase()),
-        bookTypeIds: [...new Set((values.booktypes ?? "").split("|").map((id) => id.trim().toLowerCase()).filter(isUuid))],
-        text: textLines.join("\n").trim(),
-    };
+    return toConfig(values, textLines.join("\n"));
 }
 
 /** 依開始 / 截止時間判斷活動狀態；未設定開始時間視為已開始，未設定截止時間視為不會結束 */
@@ -101,12 +130,17 @@ export function getVoteStatus(startTime: string | null, endTime: string | null, 
 export const MAX_VOTE_TITLE_LENGTH = 100;
 export const MAX_VOTE_TEXT_LENGTH = 2000;
 
-/** 把設定與說明文字組回 vote_settings.description（parseVoteConfig 的反向） */
-export function buildVoteDescription(voteLimit: number, text: string, isPublic: boolean = true, bookTypeIds: string[] = []): string {
+/** 組出 vote_settings.config 的內容（parseVoteSetting 的反向） */
+export function buildVoteConfig(voteLimit: number, isPublic: boolean = true, bookTypeIds: string[] = []): string {
     const parts = [`type=${VOTE_TYPE}`, `voteLimit=${voteLimit}`];
     if (!isPublic) parts.push("public=false");
     if (bookTypeIds.length > 0) parts.push(`bookTypes=${bookTypeIds.join("|")}`);
-    const config = parts.join(", ");
+    return parts.join(", ");
+}
+
+/** 舊格式：設定與說明文字合併寫進 description（資料庫還沒有 config 欄位時使用） */
+export function buildVoteDescription(voteLimit: number, text: string, isPublic: boolean = true, bookTypeIds: string[] = []): string {
+    const config = buildVoteConfig(voteLimit, isPublic, bookTypeIds);
     return text.trim() ? `${config}\n${text.trim()}` : config;
 }
 

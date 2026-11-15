@@ -4,6 +4,9 @@ import React, { createContext, useContext, useState, useRef } from "react";
 import { Modal, Button, Text, Group } from "@mantine/core";
 import { common as commonStr } from "@/lib/strings";
 
+/** 高於 Mantine Modal 的預設層級（200），低於通知（400） */
+const DIALOG_Z_INDEX = 300;
+
 interface CustomDialogContextType {
     alert: (message: string, title?: string) => Promise<void>;
     confirm: (message: string, title?: string) => Promise<boolean>;
@@ -65,6 +68,8 @@ export function CustomDialogProvider({ children }: { children: React.ReactNode }
                 centered
                 radius="md"
                 padding="md"
+                // 確認 / 提示視窗可能從其他 Modal 裡開啟，層級要高於一般 Modal（Mantine 預設 200）才不會被蓋住
+                zIndex={DIALOG_Z_INDEX}
                 styles={{
                     header: {
                         borderBottom: "1px solid #f3d5e4",

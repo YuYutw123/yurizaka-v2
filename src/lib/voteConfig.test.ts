@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_VOTE_LIMIT, MAX_VOTE_LIMIT, MAX_VOTE_TITLE_LENGTH, buildVoteDescription, getVoteStatus, isUuid, parseVoteConfig, parseVoteSettingInput, isVoteShortId, voteHref } from "./voteConfig";
+import { DEFAULT_VOTE_LIMIT, MAX_VOTE_LIMIT, MAX_VOTE_TITLE_LENGTH, buildVoteDescription, getVoteStatus, isUuid, parseVoteConfig, parseVoteSettingInput, isVoteShortId, voteHref, buildVoteConfig, parseVoteSetting } from "./voteConfig";
 
 describe("parseVoteConfig", () => {
     it("解析 `type=vote, voteLimit=3`", () => {
@@ -145,5 +145,25 @@ describe("活動頁網址", () => {
         expect(isVoteShortId("73137CE")).toBe(false);
         expect(isVoteShortId("73137CEZ")).toBe(false);
         expect(isVoteShortId("../../etc")).toBe(false);
+    });
+});
+
+describe("parseVoteSetting（設定在 config、說明在 description）", () => {
+    it("config 有值時只從 config 讀設定，description 原樣當成說明文字", () => {
+        const config = buildVoteConfig(3, false);
+        expect(config).toBe("type=vote, voteLimit=3, public=false");
+        expect(parseVoteSetting({ config, description: "第一行\nvoteLimit=9\ntype=survey" })).toEqual({
+            type: "vote",
+            voteLimit: 3,
+            isPublic: false,
+            bookTypeIds: [],
+            text: "第一行\nvoteLimit=9\ntype=survey",
+        });
+    });
+
+    it("config 是空的（舊資料或欄位尚未建立）時沿用舊格式，從 description 解析", () => {
+        for (const config of [null, undefined, "", "  "]) {
+            expect(parseVoteSetting({ config, description: "type=vote, voteLimit=5\n說明" })).toMatchObject({ voteLimit: 5, text: "說明" });
+        }
     });
 });

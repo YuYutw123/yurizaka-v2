@@ -1,6 +1,6 @@
 import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { VOTE_TYPE, parseVoteConfig, voteHref } from "@/lib/voteConfig";
+import { VOTE_TYPE, parseVoteSetting, voteHref } from "@/lib/voteConfig";
 
 export type SitemapEntry = { path: string; lastModified: string };
 
@@ -43,12 +43,12 @@ export async function listBookEntries(): Promise<SitemapEntry[]> {
 
 /** 投票活動頁（description 的 type 不是 vote、或設為不公開的不列入） */
 export async function listVoteEntries(): Promise<SitemapEntry[]> {
-    const { data, error } = await getSupabaseAdmin().from("vote_settings").select("id, description, created_at, updated_at");
+    const { data, error } = await getSupabaseAdmin().from("vote_settings").select("*");
     if (error) throw new Error(error.message);
 
     return (data ?? [])
         .filter((row) => {
-            const config = parseVoteConfig(row.description);
+            const config = parseVoteSetting(row);
             return config.type === VOTE_TYPE && config.isPublic;
         })
         .map((row) => ({ path: voteHref(row.id), lastModified: row.updated_at ?? row.created_at }));

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/server/requireAdmin";
 import { writeAuditLog } from "@/lib/auditLogger";
+import { VOTE_BALLOTS_KEY, VOTE_SETTINGS_TARGET_TYPE } from "@/lib/auditTargets";
 import { deleteVoteSetting, updateVoteSetting } from "@/lib/repositories/voteRepository";
 import { parseVoteSettingInput } from "@/lib/voteConfig";
 import { apiErrors as apiStr, dashboard as dashStr } from "@/lib/strings";
@@ -36,9 +37,9 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
         const { id } = await params;
         const deleted = await deleteVoteSetting(id);
         if (!deleted) return NextResponse.json({ message: errStr.notFound }, { status: 404 });
-        // 稽核紀錄只保留活動本身（可還原）；選票已一併刪除，無法還原
-        await writeAuditLog(admin.user.id, "DELETE", "vote_settings", id, deleted.record, null);
-        return NextResponse.json({ ok: true, deletedVotes: deleted.deletedVotes });
+        // 被一併刪除的選票存進稽核紀錄，從系統日誌還原活動時會連同選票與留言一起放回去
+        await writeAuditLog(admin.user.id, "DELETE", VOTE_SETTINGS_TARGET_TYPE, id, { ...deleted.record, [VOTE_BALLOTS_KEY]: deleted.ballots }, null);
+        return NextResponse.json({ ok: true, deletedVotes: deleted.ballots.votes.length });
     } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
         return NextResponse.json({ message: apiStr.internal }, { status: 500 });

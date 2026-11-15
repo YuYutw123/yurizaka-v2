@@ -12,7 +12,9 @@ import {
     getUserBallot,
     getVoteCampaign,
     getVoteResults,
+    listCampaignNotes,
     listVoteCampaigns,
+    removeVoteNote,
     updateVoteSetting,
 } from "./voteRepository";
 
@@ -92,6 +94,20 @@ describe("voteRepository", () => {
             use({ tables: { vote_settings: [{ data: hidden }, { data: hidden }] } });
             expect(await getVoteCampaign(CAMPAIGN, NOW)).toBeNull();
             expect(await getVoteCampaign(CAMPAIGN, NOW, true)).toMatchObject({ id: CAMPAIGN, isPublic: false });
+        });
+    });
+
+    describe("設定與說明文字分開存放", () => {
+        it("config 有值時，description 整段都是說明文字，裡面的 key=value 不會被當成設定", async () => {
+            const row = { ...setting(CAMPAIGN, "voteLimit=9\n報名方式：a=b", null, null), config: "type=vote, voteLimit=2, public=false" };
+            use({ tables: { vote_settings: [{ data: row }] } });
+            expect(await getVoteCampaign(CAMPAIGN, NOW, true)).toMatchObject({ voteLimit: 2, isPublic: false, text: "voteLimit=9\n報名方式：a=b" });
+        });
+
+        it("config 是空的舊資料仍從 description 解析設定", async () => {
+            const row = { ...setting(CAMPAIGN, "type=vote, voteLimit=4\n說明", null, null), config: null };
+            use({ tables: { vote_settings: [{ data: row }] } });
+            expect(await getVoteCampaign(CAMPAIGN, NOW)).toMatchObject({ voteLimit: 4, text: "說明" });
         });
     });
 
@@ -295,18 +311,36 @@ describe("voteRepository", () => {
         const input = { title: "年度票選", text: "說明", voteLimit: 3, startTime: "2026-07-01T00:00:00.000Z", endTime: null, isPublic: true, bookTypeIds: [] };
         const record = { ...setting(CAMPAIGN, "type=vote, voteLimit=2", null, null), created_at: "2026-01-01", updated_at: "2026-01-01" };
 
-        it("新增：設定寫進 description", async () => {
+        it("新增：設定寫進 config，說明文字寫進 description", async () => {
             const mock = use({ tables: { vote_settings: [{ data: record }] } });
             await createVoteSetting(input);
             expect(callsOf(mock.queries, "vote_settings", "insert")).toEqual([
+                [{ title: "年度票選", description: "說明", config: "type=vote, voteLimit=3", start_time: "2026-07-01T00:00:00.000Z", end_time: null }],
+            ]);
+        });
+
+        it("新增：沒有說明文字時 description 存 null", async () => {
+            const mock = use({ tables: { vote_settings: [{ data: record }] } });
+            await createVoteSetting({ ...input, text: "  " });
+            expect(callsOf(mock.queries, "vote_settings", "insert")[0][0]).toMatchObject({ description: null, config: "type=vote, voteLimit=3" });
+        });
+
+        it("資料庫還沒有 config 欄位時，改用舊格式把設定與說明合併寫進 description", async () => {
+            const mock = use({
+                tables: {
+                    vote_settings: [{ data: null, error: { message: "Could not find the 'config' column", code: "PGRST204" } }, { data: record }],
+                },
+            });
+            expect(await createVoteSetting(input)).toEqual(record);
+            expect(callsOf(mock.queries, "vote_settings", "insert", 1)).toEqual([
                 [{ title: "年度票選", description: "type=vote, voteLimit=3\n說明", start_time: "2026-07-01T00:00:00.000Z", end_time: null }],
             ]);
         });
 
-        it("新增不公開的活動：description 加上 public=false", async () => {
+        it("新增不公開的活動：config 加上 public=false", async () => {
             const mock = use({ tables: { vote_settings: [{ data: record }] } });
             await createVoteSetting({ ...input, isPublic: false });
-            expect(callsOf(mock.queries, "vote_settings", "insert")[0][0]).toMatchObject({ description: "type=vote, voteLimit=3, public=false\n說明" });
+            expect(callsOf(mock.queries, "vote_settings", "insert")[0][0]).toMatchObject({ config: "type=vote, voteLimit=3, public=false", description: "說明" });
         });
 
         it("更新：回傳更新前後的完整資料列；活動不存在回傳 null 且不寫入", async () => {
@@ -319,21 +353,42 @@ describe("voteRepository", () => {
             expect(mock.queries).toHaveLength(1);
         });
 
-        it("刪除：連同選票與選票項目一起刪除（項目 → 選票 → 活動），回傳刪掉的選票數", async () => {
+        it("刪除：連同選票與選票項目一起刪除（項目 → 選票 → 活動），並回傳被刪除的完整資料列供還原", async () => {
+            const votes = [
+                { id: "v1", user_id: USER, vote_setting_id: CAMPAIGN, created_at: "2026-06-01" },
+                { id: "v2", user_id: null, vote_setting_id: CAMPAIGN, created_at: "2026-06-02" },
+            ];
+            const items = [
+                { id: "i1", vote_id: "v1", item: BOOK_A, note: "留言" },
+                { id: "i2", vote_id: "v2", item: BOOK_B, note: null },
+            ];
             const mock = use({
                 tables: {
                     vote_settings: [{ data: record }, { data: null }],
-                    votes: [{ data: [{ id: "v1" }, { id: "v2" }] }, { data: null }, { data: [] }],
-                    vote_items: [{ data: null }],
+                    votes: [{ data: votes }, { data: null }, { data: [] }],
+                    vote_items: [{ data: items, count: 2 }, { data: null }],
                 },
             });
 
-            expect(await deleteVoteSetting(CAMPAIGN)).toEqual({ record, deletedVotes: 2 });
+            expect(await deleteVoteSetting(CAMPAIGN)).toEqual({ record, ballots: { votes, items } });
 
             const deletes = mock.queries.filter((q) => q.calls.some((c) => c.method === "delete")).map((q) => q.table);
             expect(deletes).toEqual(["vote_items", "votes", "vote_settings"]);
-            expect(callsOf(mock.queries, "vote_items", "in")).toEqual([["vote_id", ["v1", "v2"]]]);
+            expect(callsOf(mock.queries, "vote_items", "in", 1)).toEqual([["vote_id", ["v1", "v2"]]]);
             expect(callsOf(mock.queries, "votes", "in", 1)).toEqual([["id", ["v1", "v2"]]]);
+        });
+
+        it("刪除：選票項目沒有讀完整（備份不完整）時中止，什麼都不刪", async () => {
+            const mock = use({
+                tables: {
+                    vote_settings: [{ data: record }],
+                    votes: [{ data: [{ id: "v1" }] }],
+                    vote_items: [{ data: [{ id: "i1", vote_id: "v1", item: BOOK_A }], count: 5 }],
+                },
+            });
+
+            await expect(deleteVoteSetting(CAMPAIGN)).rejects.toThrow("incomplete");
+            expect(mock.queries.some((q) => q.calls.some((c) => c.method === "delete"))).toBe(false);
         });
 
         it("刪除：選票項目刪除失敗時中止，不刪除選票與活動", async () => {
@@ -341,7 +396,7 @@ describe("voteRepository", () => {
                 tables: {
                     vote_settings: [{ data: record }],
                     votes: [{ data: [{ id: "v1" }] }],
-                    vote_items: [{ data: null, error: { message: "fk failed" } }],
+                    vote_items: [{ data: [], count: 0 }, { data: null, error: { message: "fk failed" } }],
                 },
             });
 
@@ -352,6 +407,51 @@ describe("voteRepository", () => {
         it("刪除：活動不存在回傳 null", async () => {
             use({ tables: { vote_settings: [{ data: null }] } });
             expect(await deleteVoteSetting(CAMPAIGN)).toBeNull();
+        });
+    });
+
+    describe("留言管理", () => {
+        it("列出活動中非空白的留言，依書名排序", async () => {
+            use({
+                tables: {
+                    votes: [
+                        {
+                            data: [
+                                { vote_items: [{ id: "i1", item: BOOK_B, note: "B 的留言" }, { id: "i2", item: BOOK_A, note: "  " }] },
+                                { vote_items: [{ id: "i3", item: BOOK_A, note: "A 的留言" }, { id: "i4", item: BOOK_B, note: null }] },
+                            ],
+                        },
+                    ],
+                    books: [{ data: [book(BOOK_A, "A"), book(BOOK_B, "B")] }],
+                },
+            });
+            expect((await listCampaignNotes(CAMPAIGN)).map((n) => [n.itemId, n.book?.title, n.note])).toEqual([
+                ["i3", "A", "A 的留言"],
+                ["i1", "B", "B 的留言"],
+            ]);
+        });
+
+        it("note 欄位尚未建立時回傳空清單", async () => {
+            use({ tables: { votes: [{ data: null, error: { message: "column does not exist", code: "42703" } }] } });
+            expect(await listCampaignNotes(CAMPAIGN)).toEqual([]);
+        });
+
+        it("移除：只清空 note，回傳更新前後的資料列", async () => {
+            const before = { id: BOOK_C, vote_id: "v1", item: BOOK_A, note: "不當內容" };
+            const after = { ...before, note: null };
+            const mock = use({ tables: { vote_items: [{ data: before }, { data: after }] } });
+
+            expect(await removeVoteNote(BOOK_C)).toEqual({ before, after });
+            expect(callsOf(mock.queries, "vote_items", "update", 1)).toEqual([[{ note: null }]]);
+            expect(callsOf(mock.queries, "vote_items", "eq", 1)).toEqual([["id", BOOK_C]]);
+        });
+
+        it("移除：項目不存在、本來就沒有留言或 ID 格式不對時不更新", async () => {
+            const mock = use({ tables: { vote_items: [{ data: null }, { data: { id: BOOK_C, note: null } }] } });
+            expect(await removeVoteNote(BOOK_C)).toBeNull();
+            expect(await removeVoteNote(BOOK_C)).toBeNull();
+            expect(await removeVoteNote("oops")).toBeNull();
+            expect(mock.queries.some((q) => q.calls.some((c) => c.method === "update"))).toBe(false);
         });
     });
 });
