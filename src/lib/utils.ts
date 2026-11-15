@@ -14,6 +14,27 @@ export function formatDate(
     return format(date, formatStr, { locale: zhTW, ...options });
 }
 
+/**
+ * 日期時間，固定以台灣時間顯示為 `yyyy-MM-dd HH:mm`。
+ * 伺服器（UTC）與瀏覽器渲染結果一致，用於活動的開始 / 截止時間。
+ */
+export function formatDateTime(value: string | Date | null | undefined, timeZone: string = "Asia/Taipei"): string {
+    if (!value) return "";
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+    }).formatToParts(date);
+    const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+    return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+}
+
 export function timeAgo(dateStr: string): string {
     const diff = Date.now() - new Date(dateStr).getTime();
     const mins = Math.floor(diff / 60000);

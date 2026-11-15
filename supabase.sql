@@ -172,6 +172,7 @@ CREATE TABLE public.vote_settings (
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
   title text,
   description text,
+  config text,
   start_time timestamp with time zone,
   end_time timestamp with time zone,
   CONSTRAINT vote_settings_pkey PRIMARY KEY (id)
@@ -189,6 +190,7 @@ CREATE TABLE public.vote_items (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   vote_id uuid,
   item text,
+  note text,
   CONSTRAINT vote_items_pkey PRIMARY KEY (id),
   CONSTRAINT vote_items_vote_id_fkey FOREIGN KEY (vote_id) REFERENCES public.votes(id)
 );

@@ -1,6 +1,21 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { apiErrors } from "@/lib/strings";
-import { STORAGE_TARGET_TYPE } from "@/lib/auditTargets";
+import { STORAGE_TARGET_TYPE, VOTE_BALLOTS_KEY, VOTE_SETTINGS_TARGET_TYPE, type DeletedVoteBallots } from "@/lib/auditTargets";
+
+/** 一次寫入的筆數上限，避免單一請求過大 */
+const RESTORE_CHUNK = 500;
+
+/** 還原隨投票活動一起刪除的選票：先選票、再選票項目（外鍵順序） */
+async function restoreVoteBallots(supabase: ReturnType<typeof getSupabaseAdmin>, ballots: DeletedVoteBallots | undefined) {
+  if (!ballots) return null;
+  for (const [table, rows] of [["votes", ballots.votes ?? []], ["vote_items", ballots.items ?? []]] as const) {
+    for (let i = 0; i < rows.length; i += RESTORE_CHUNK) {
+      const { error } = await supabase.from(table).insert(rows.slice(i, i + RESTORE_CHUNK));
+      if (error) return error;
+    }
+  }
+  return null;
+}
 
 export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE';
 
@@ -87,8 +102,15 @@ export async function rollbackAuditLog(logId: string) {
         rollbackError = error;
       } else {
         // It was hard deleted, so re-insert before_data
-        const { error } = await supabase.from(tableName).insert(before_data);
-        rollbackError = error;
+        if (target_type === VOTE_SETTINGS_TARGET_TYPE) {
+          // 投票活動：before_data 另外帶著被一併刪除的選票，先放回活動，再放回選票與留言
+          const { [VOTE_BALLOTS_KEY]: ballots, ...setting } = before_data as Record<string, unknown>;
+          const { error } = await supabase.from(tableName).insert(setting);
+          rollbackError = error ?? (await restoreVoteBallots(supabase, ballots as DeletedVoteBallots | undefined));
+        } else {
+          const { error } = await supabase.from(tableName).insert(before_data);
+          rollbackError = error;
+        }
       }
     }
   }

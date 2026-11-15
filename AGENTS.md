@@ -184,6 +184,7 @@ Each `export const` represents a functional block, named in lowercase English:
 | `posts` | Article/Blog posts |
 | `systemPage` | System pages (privacy policy, terms of service, about page) |
 | `notFound` | 404 page |
+| `votes` | Vote campaigns (explore section, `/votes/[id]` page, vote API messages) |
 | `common` | General button labels and common prompt messages |
 | `homeFeed` | Homepage feed sections |
 | `apiErrors` | Messages returned by API routes (`import { apiErrors as apiStr }`) |
@@ -249,6 +250,7 @@ import { formatDate, timeAgo } from "@/lib/utils";
 |---|---|
 | `formatDate(value: string \| null)` | Formats date strings to `zh-TW` localized date format |
 | `timeAgo(dateStr: string)` | Converts timestamp to relative time description (e.g. "X minutes ago") |
+| `formatDateTime(value)` | `yyyy-MM-dd HH:mm` fixed to Taiwan time, identical on the server (UTC) and in the browser — use for event start / end times |
 
 ---
 

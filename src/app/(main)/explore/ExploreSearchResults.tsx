@@ -189,7 +189,7 @@ function BookCard({ book }: { book: SearchBook }) {
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5 pr-8">
                     <div>
-                        <h4 className="text-sm font-semibold text-brand-black line-clamp-1 break-words">
+                        <h4 className="text-sm font-semibold text-brand-text line-clamp-1 break-words">
                             {book.title || expStr.unknownBook}
                         </h4>
                         <p className="text-xs text-brand-muted truncate mt-0.5">{expStr.authorPrefix(book.author || "—")}</p>
@@ -219,7 +219,7 @@ function ArticleCard({ article }: { article: SearchArticle }) {
                 </div>
             )}
             <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-brand-black group-hover:text-pink-600 transition-colors line-clamp-1 break-words">
+                <h4 className="font-semibold text-brand-text group-hover:text-pink-600 transition-colors line-clamp-1 break-words">
                     {article.title || expStr.unknownArticle}
                 </h4>
                 {article.description && (

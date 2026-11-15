@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatBytes, formatDate, getEditionBadgeColor, timeAgo } from "./utils";
+import { formatBytes, formatDate, formatDateTime, getEditionBadgeColor, timeAgo } from "./utils";
 
 describe("formatDate", () => {
     it("格式化字串與 Date", () => {
@@ -49,5 +49,17 @@ describe("getEditionBadgeColor", () => {
         expect(getEditionBadgeColor("首刷限定版")).toBe("red");
         expect(getEditionBadgeColor("電子書")).toBe("cyan");
         expect(getEditionBadgeColor("一般版")).toBe("pink");
+    });
+});
+
+describe("formatDateTime", () => {
+    it("固定以台灣時間顯示，不受執行環境時區影響", () => {
+        expect(formatDateTime("2026-06-30T16:00:00Z")).toBe("2026-07-01 00:00");
+        expect(formatDateTime("2026-01-01T00:05:00+08:00")).toBe("2026-01-01 00:05");
+    });
+
+    it("空值或無法解析時回傳空字串", () => {
+        expect(formatDateTime(null)).toBe("");
+        expect(formatDateTime("not a date")).toBe("");
     });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconArticle, IconBook2, IconBookmark, IconBriefcase, IconBrowser, IconCarouselHorizontal, IconHistory, IconId, IconLayoutDashboard, IconLayoutSidebarLeftCollapse, IconLibraryPhoto, IconLogout, IconMenu2, IconPhoto, IconSettings, IconX } from "@tabler/icons-react";
+import { IconArticle, IconBook2, IconBookmark, IconBriefcase, IconBrowser, IconCarouselHorizontal, IconChecklist, IconHistory, IconId, IconLayoutDashboard, IconLayoutSidebarLeftCollapse, IconLibraryPhoto, IconLogout, IconMenu2, IconPhoto, IconSettings, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useTransition, useState } from "react";
@@ -67,6 +67,7 @@ export default function Sidebar({
                     { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle },
                     { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: IconBrowser },
                     { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: IconCarouselHorizontal },
+                    { title: dashStr.sidebar.voteManager, href: "/dashboard/votes", icon: IconChecklist },
                     { title: dashStr.sidebar.imageManager, href: "/dashboard/images", icon: IconPhoto },
                     { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: IconHistory },
                     { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
