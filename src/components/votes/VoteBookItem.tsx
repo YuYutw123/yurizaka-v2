@@ -18,7 +18,7 @@ type VoteBookItemProps = {
 };
 
 /** 與書籍頁相同的網址規則：有 ISBN 用 ISBN，否則用 ID 的前 8 碼 */
-function bookHref(book: VoteBook): string {
+export function voteBookHref(book: VoteBook): string {
     return `/books/${encodeURIComponent(book.isbn || book.id.split("-")[0].toUpperCase())}`;
 }
 
@@ -38,7 +38,7 @@ export default function VoteBookItem({ book, leading, trailing, children, linked
             </div>
             <div className="min-w-0 flex-1">
                 {book && linked ? (
-                    <Link href={bookHref(book)} className="line-clamp-2 break-words text-sm font-semibold text-brand-text transition hover:text-pink-600">
+                    <Link href={voteBookHref(book)} className="line-clamp-2 break-words text-sm font-semibold text-brand-text transition hover:text-pink-600">
                         {title}
                     </Link>
                 ) : (

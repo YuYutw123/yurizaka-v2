@@ -4,7 +4,17 @@ import { callsOf, createSupabaseMock } from "../../../test/supabaseMock";
 const mockState = vi.hoisted(() => ({ client: null as unknown }));
 vi.mock("@/lib/supabaseAdmin", () => ({ getSupabaseAdmin: () => mockState.client }));
 
-import { areBooksVotable, castBallot, getUserBallot, getVoteCampaign, getVoteResults, listVoteCampaigns } from "./voteRepository";
+import {
+    areBooksVotable,
+    castBallot,
+    createVoteSetting,
+    deleteVoteSetting,
+    getUserBallot,
+    getVoteCampaign,
+    getVoteResults,
+    listVoteCampaigns,
+    updateVoteSetting,
+} from "./voteRepository";
 
 const CAMPAIGN = "11111111-1111-4111-8111-111111111111";
 const USER = "22222222-2222-4222-8222-222222222222";
@@ -62,11 +72,50 @@ describe("voteRepository", () => {
         });
     });
 
+    describe("不公開的活動", () => {
+        const rows = [
+            setting("public", "type=vote, voteLimit=3", "2026-06-01T00:00:00Z", null),
+            setting("hidden", "type=vote, voteLimit=3, public=false", "2026-06-01T00:00:00Z", null),
+        ];
+
+        it("列表預設不包含，後台（includeHidden）才包含", async () => {
+            use({ tables: { vote_settings: [{ data: rows }, { data: rows }] } });
+            expect((await listVoteCampaigns(NOW)).map((c) => c.id)).toEqual(["public"]);
+            expect((await listVoteCampaigns(NOW, true)).map((c) => [c.id, c.isPublic])).toEqual([
+                ["public", true],
+                ["hidden", false],
+            ]);
+        });
+
+        it("取得單一活動時預設視為不存在，管理員（includeHidden）才取得到", async () => {
+            const hidden = setting(CAMPAIGN, "type=vote, voteLimit=3, public=false", null, null);
+            use({ tables: { vote_settings: [{ data: hidden }, { data: hidden }] } });
+            expect(await getVoteCampaign(CAMPAIGN, NOW)).toBeNull();
+            expect(await getVoteCampaign(CAMPAIGN, NOW, true)).toMatchObject({ id: CAMPAIGN, isPublic: false });
+        });
+    });
+
     describe("getVoteCampaign", () => {
         it("id 不是 uuid 時不查詢資料庫", async () => {
             const mock = use({});
             expect(await getVoteCampaign("../../etc", NOW)).toBeNull();
             expect(mock.queries).toHaveLength(0);
+        });
+
+        it("可以用網址上的短代碼（ID 前 8 碼，不分大小寫）取得，以範圍比對 uuid", async () => {
+            const mock = use({ tables: { vote_settings: [{ data: [setting(CAMPAIGN, "type=vote", null, null)] }] } });
+            expect(await getVoteCampaign("11111111", NOW)).toMatchObject({ id: CAMPAIGN });
+            expect(callsOf(mock.queries, "vote_settings", "gte")).toEqual([["id", "11111111-0000-0000-0000-000000000000"]]);
+            expect(callsOf(mock.queries, "vote_settings", "lte")).toEqual([["id", "11111111-ffff-ffff-ffff-ffffffffffff"]]);
+
+            const upper = use({ tables: { vote_settings: [{ data: [setting(CAMPAIGN, "type=vote", null, null)] }] } });
+            expect(await getVoteCampaign("ABCDEF12", NOW)).not.toBeNull();
+            expect(callsOf(upper.queries, "vote_settings", "gte")).toEqual([["id", "abcdef12-0000-0000-0000-000000000000"]]);
+        });
+
+        it("短代碼對到兩個活動時視為找不到", async () => {
+            use({ tables: { vote_settings: [{ data: [setting("a", "type=vote", null, null), setting("b", "type=vote", null, null)] }] } });
+            expect(await getVoteCampaign("11111111", NOW)).toBeNull();
         });
 
         it("type 不是 vote 的活動視為不存在", async () => {
@@ -81,6 +130,23 @@ describe("voteRepository", () => {
             expect(await areBooksVotable([BOOK_A, BOOK_B])).toBe(true);
             expect(await areBooksVotable([BOOK_A, BOOK_B])).toBe(false);
             expect(callsOf(mock.queries, "books", "is")).toEqual([["deleted_at", null]]);
+        });
+
+        it("活動有限制分類時，每本書都必須屬於其中一個分類", async () => {
+            const TYPE = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+            const books = { data: [{ id: BOOK_A }, { id: BOOK_B }] };
+            const mock = use({
+                tables: {
+                    books: [books, books],
+                    book_types: [{ data: [{ book_id: BOOK_A }, { book_id: BOOK_B }, { book_id: BOOK_A }] }, { data: [{ book_id: BOOK_A }] }],
+                },
+            });
+            expect(await areBooksVotable([BOOK_A, BOOK_B], [TYPE])).toBe(true);
+            expect(await areBooksVotable([BOOK_A, BOOK_B], [TYPE])).toBe(false);
+            expect(callsOf(mock.queries, "book_types", "in")).toEqual([
+                ["book_id", [BOOK_A, BOOK_B]],
+                ["type_id", [TYPE]],
+            ]);
         });
 
         it("空清單或非 uuid 直接拒絕，不查詢資料庫", async () => {
@@ -222,6 +288,70 @@ describe("voteRepository", () => {
             const mock = use({ tables: { votes: [{ data: [] }] } });
             expect(await getVoteResults(CAMPAIGN)).toEqual({ totalVoters: 0, entries: [] });
             expect(mock.queries.some((q) => q.table === "books")).toBe(false);
+        });
+    });
+
+    describe("後台管理", () => {
+        const input = { title: "年度票選", text: "說明", voteLimit: 3, startTime: "2026-07-01T00:00:00.000Z", endTime: null, isPublic: true, bookTypeIds: [] };
+        const record = { ...setting(CAMPAIGN, "type=vote, voteLimit=2", null, null), created_at: "2026-01-01", updated_at: "2026-01-01" };
+
+        it("新增：設定寫進 description", async () => {
+            const mock = use({ tables: { vote_settings: [{ data: record }] } });
+            await createVoteSetting(input);
+            expect(callsOf(mock.queries, "vote_settings", "insert")).toEqual([
+                [{ title: "年度票選", description: "type=vote, voteLimit=3\n說明", start_time: "2026-07-01T00:00:00.000Z", end_time: null }],
+            ]);
+        });
+
+        it("新增不公開的活動：description 加上 public=false", async () => {
+            const mock = use({ tables: { vote_settings: [{ data: record }] } });
+            await createVoteSetting({ ...input, isPublic: false });
+            expect(callsOf(mock.queries, "vote_settings", "insert")[0][0]).toMatchObject({ description: "type=vote, voteLimit=3, public=false\n說明" });
+        });
+
+        it("更新：回傳更新前後的完整資料列；活動不存在回傳 null 且不寫入", async () => {
+            const after = { ...record, title: "年度票選" };
+            use({ tables: { vote_settings: [{ data: record }, { data: after }] } });
+            expect(await updateVoteSetting(CAMPAIGN, input)).toEqual({ before: record, after });
+
+            const mock = use({ tables: { vote_settings: [{ data: null }] } });
+            expect(await updateVoteSetting(CAMPAIGN, input)).toBeNull();
+            expect(mock.queries).toHaveLength(1);
+        });
+
+        it("刪除：連同選票與選票項目一起刪除（項目 → 選票 → 活動），回傳刪掉的選票數", async () => {
+            const mock = use({
+                tables: {
+                    vote_settings: [{ data: record }, { data: null }],
+                    votes: [{ data: [{ id: "v1" }, { id: "v2" }] }, { data: null }, { data: [] }],
+                    vote_items: [{ data: null }],
+                },
+            });
+
+            expect(await deleteVoteSetting(CAMPAIGN)).toEqual({ record, deletedVotes: 2 });
+
+            const deletes = mock.queries.filter((q) => q.calls.some((c) => c.method === "delete")).map((q) => q.table);
+            expect(deletes).toEqual(["vote_items", "votes", "vote_settings"]);
+            expect(callsOf(mock.queries, "vote_items", "in")).toEqual([["vote_id", ["v1", "v2"]]]);
+            expect(callsOf(mock.queries, "votes", "in", 1)).toEqual([["id", ["v1", "v2"]]]);
+        });
+
+        it("刪除：選票項目刪除失敗時中止，不刪除選票與活動", async () => {
+            const mock = use({
+                tables: {
+                    vote_settings: [{ data: record }],
+                    votes: [{ data: [{ id: "v1" }] }],
+                    vote_items: [{ data: null, error: { message: "fk failed" } }],
+                },
+            });
+
+            await expect(deleteVoteSetting(CAMPAIGN)).rejects.toThrow("fk failed");
+            expect(mock.queries.filter((q) => q.table !== "vote_items").some((q) => q.calls.some((c) => c.method === "delete"))).toBe(false);
+        });
+
+        it("刪除：活動不存在回傳 null", async () => {
+            use({ tables: { vote_settings: [{ data: null }] } });
+            expect(await deleteVoteSetting(CAMPAIGN)).toBeNull();
         });
     });
 });

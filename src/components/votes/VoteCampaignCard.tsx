@@ -3,6 +3,7 @@ import { IconCalendarEvent, IconUsers } from "@tabler/icons-react";
 import Chip from "@/components/ui/Chip";
 import { votes as voteStr } from "@/lib/strings";
 import { formatDateTime } from "@/lib/utils";
+import { voteHref } from "@/lib/voteConfig";
 import type { VoteCampaign, VoteStatus } from "@/types/vote";
 
 const STATUS_TONE: Record<VoteStatus, "pink" | "neutral" | "success"> = {
@@ -35,7 +36,7 @@ type VoteCampaignCardProps = {
 export default function VoteCampaignCard({ campaign, voterCount }: VoteCampaignCardProps) {
     return (
         <Link
-            href={`/votes/${campaign.id}`}
+            href={voteHref(campaign.id)}
             className="group flex flex-col gap-3 rounded-2xl border border-brand-border bg-white p-4 shadow-sm transition duration-200 hover:border-pink-300 hover:shadow-md"
         >
             <div className="flex items-start justify-between gap-3">

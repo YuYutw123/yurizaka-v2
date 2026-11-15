@@ -45,7 +45,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         if (!selections) return fail(voteStr.api.invalidSelection, 400);
         if (selections.length > campaign.voteLimit) return fail(voteStr.api.overLimit(campaign.voteLimit), 400);
         if (selections.some((s) => (s.note?.length ?? 0) > MAX_NOTE_LENGTH)) return fail(voteStr.api.noteTooLong(MAX_NOTE_LENGTH), 400);
-        if (!(await areBooksVotable(selections.map((s) => s.bookId)))) return fail(voteStr.api.bookUnavailable, 400);
+        if (!(await areBooksVotable(selections.map((s) => s.bookId), campaign.bookTypeIds))) return fail(voteStr.api.bookUnavailable, 400);
 
         const result = await castBallot(campaign.id, user.id, selections);
         if (result === "already_voted") return fail(voteStr.api.alreadyVoted, 409);

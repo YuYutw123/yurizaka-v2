@@ -11,7 +11,7 @@
 | created_at | timestamp with time zone | NO |  | now() |  |  | 建立時間 |
 | updated_at | timestamp with time zone | NO |  | now() |  |  | 更新時間 |
 | title | text | YES |  |  | UTF8 | default | 投票活動標題 |
-| description | text | YES |  |  | UTF8 | default | 活動設定與說明。設定以 `key=value` 寫成一行、逗號分隔，例如 `type=vote, voteLimit=3`（`voteLimit`：每人最多可選幾本，未設定為 1）；其餘各行為顯示在活動頁的說明文字 |
+| description | text | YES |  |  | UTF8 | default | 活動設定與說明。設定以 `key=value` 寫成一行、逗號分隔，例如 `type=vote, voteLimit=3`（`voteLimit`：每人最多可選幾本，未設定為 1；`public=false`：不公開，只有管理員看得到，未設定為公開；`bookTypes=<分類 ID>|<分類 ID>`：只有屬於這些書籍分類（`types.id`）的作品可以被投票，未設定為不限）；其餘各行為顯示在活動頁的說明文字 |
 | start_time | timestamp with time zone | YES |  |  |  |  | 活動開始時間 |
 | end_time | timestamp with time zone | YES |  |  |  |  | 活動截止時間 |
 

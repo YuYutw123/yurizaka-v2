@@ -9,6 +9,8 @@ import { parsePage } from "@/lib/pagination";
 
 const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 100;
+const MAX_TYPE_IDS = 50;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** PostgREST：offset 超過資料筆數 */
 const RANGE_NOT_SATISFIABLE = "PGRST103";
 
@@ -30,13 +32,20 @@ export async function GET(request: Request) {
 
         const selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types(types(id, name))";
 
-        const columns = type ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types!inner(types!inner(id, name))" : selectStr;
+        // typeIds：以逗號分隔的分類 ID，只列出屬於其中任一分類的書（只接受 uuid，其餘忽略）
+        const typeIds = (url.searchParams.get("typeIds") ?? "").split(",").filter((id) => UUID_PATTERN.test(id)).slice(0, MAX_TYPE_IDS);
+
+        const columns =
+            type || typeIds.length > 0
+                ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types!inner(types!inner(id, name))"
+                : selectStr;
         const cleanSearch = search?.replace(/[(),]/g, " ").trim();
 
         // 篩選條件（列表查詢與「超出範圍時只查總數」共用）
         const buildQuery = (head: boolean) => {
             let query = supabase.from("books").select(columns, { count: "exact", head }).is("deleted_at", null);
             if (type) query = query.eq("book_types.types.name", type);
+            if (typeIds.length > 0) query = query.in("book_types.type_id", typeIds);
             if (cleanSearch) {
                 query = query.or(`title.ilike.%${cleanSearch}%,author.ilike.%${cleanSearch}%,publisher.ilike.%${cleanSearch}%,edition.ilike.%${cleanSearch}%,isbn.ilike.%${cleanSearch}%`);
             }

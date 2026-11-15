@@ -11,7 +11,29 @@ export type VoteCampaign = {
     startTime: string | null;
     endTime: string | null;
     status: VoteStatus;
+    /** 不公開的活動只有管理員看得到，不出現在探索頁，也不能投票 */
+    isPublic: boolean;
+    /** 可投票的書籍分類 ID（types.id）；空陣列代表不限分類 */
+    bookTypeIds: string[];
 };
+
+/** 書籍分類（types） */
+export type VoteBookType = { id: string; name: string };
+
+/** 後台新增 / 編輯投票活動時送出的內容 */
+export type VoteSettingInput = {
+    title: string;
+    /** 顯示在活動頁的說明文字（不含設定） */
+    text: string;
+    voteLimit: number;
+    startTime: string | null;
+    endTime: string | null;
+    isPublic: boolean;
+    bookTypeIds: string[];
+};
+
+/** 後台列表用：活動加上投票人數 */
+export type AdminVoteCampaign = VoteCampaign & { voterCount: number };
 
 /** 投票用到的書籍欄位 */
 export type VoteBook = {

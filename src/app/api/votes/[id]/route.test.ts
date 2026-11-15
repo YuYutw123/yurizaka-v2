@@ -22,7 +22,7 @@ const BOOK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const BOOK_C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 
 const item = (bookId: string, note?: string) => ({ bookId, note });
-const campaign = (status = "open", voteLimit = 2) => ({ id: ID, title: "活動", text: "", voteLimit, startTime: null, endTime: null, status });
+const campaign = (status = "open", voteLimit = 2) => ({ id: ID, title: "活動", text: "", voteLimit, startTime: null, endTime: null, status, isPublic: true, bookTypeIds: [] as string[] });
 const post = (body: unknown) =>
     POST(new Request(`http://localhost/api/votes/${ID}`, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }), {
         params: Promise.resolve({ id: ID }),
@@ -49,9 +49,10 @@ describe("POST /api/votes/[id]", () => {
         expect(mocks.castBallot).not.toHaveBeenCalled();
     });
 
-    it("活動不存在回傳 404", async () => {
+    it("活動不存在或不公開回傳 404（不以管理員身分取得不公開的活動）", async () => {
         mocks.getVoteCampaign.mockResolvedValue(null);
         expect((await post({ items: [item(BOOK_A)] })).status).toBe(404);
+        expect(mocks.getVoteCampaign).toHaveBeenCalledWith(ID);
     });
 
     it("尚未開始或已截止回傳 409，不寫入選票", async () => {
@@ -79,6 +80,13 @@ describe("POST /api/votes/[id]", () => {
         mocks.areBooksVotable.mockResolvedValue(false);
         expect((await post({ items: [item(BOOK_A)] })).status).toBe(400);
         expect(mocks.castBallot).not.toHaveBeenCalled();
+    });
+
+    it("活動有限制分類時，把允許的分類交給書籍驗證", async () => {
+        const TYPE = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+        mocks.getVoteCampaign.mockResolvedValue({ ...campaign(), bookTypeIds: [TYPE] });
+        await post({ items: [item(BOOK_A)] });
+        expect(mocks.areBooksVotable).toHaveBeenCalledWith([BOOK_A], [TYPE]);
     });
 
     it("已投過回傳 409", async () => {
