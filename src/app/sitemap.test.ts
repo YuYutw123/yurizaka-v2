@@ -4,6 +4,7 @@ const repo = vi.hoisted(() => ({
     listPublishedPostEntries: vi.fn(),
     listBookEntries: vi.fn(),
     listPublicBooklistEntries: vi.fn(),
+    listVoteEntries: vi.fn().mockResolvedValue([]),
 }));
 vi.mock("@/lib/repositories/sitemapRepository", () => repo);
 
@@ -16,6 +17,8 @@ describe("sitemap", () => {
         repo.listBookEntries.mockResolvedValue([{ path: "/books/1", lastModified: "2026-03-01" }]);
         repo.listPublicBooklistEntries.mockResolvedValue([{ path: "/booklist/ABC", lastModified: "2026-04-01" }]);
 
+        repo.listVoteEntries.mockResolvedValue([{ path: "/votes/v1", lastModified: "2026-05-01" }]);
+
         const entries = await sitemap();
         const urls = entries.map((e) => e.url);
         expect(urls).toContain(`${SITE_URL}/`);
@@ -23,6 +26,7 @@ describe("sitemap", () => {
         expect(entries.find((e) => e.url === `${SITE_URL}/posts/a`)).toMatchObject({ lastModified: "2026-02-01", priority: 0.8 });
         expect(urls).toContain(`${SITE_URL}/books/1`);
         expect(urls).toContain(`${SITE_URL}/booklist/ABC`);
+        expect(urls).toContain(`${SITE_URL}/votes/v1`);
         expect(urls.every((u) => u.startsWith(SITE_URL))).toBe(true);
     });
 

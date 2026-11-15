@@ -1027,6 +1027,81 @@ export const explore = {
 } as const;
 
 // ────────────────────────────────────────────────
+// 投票活動（Votes）
+// ────────────────────────────────────────────────
+export const votes = {
+  metaDesc: "參加百合坂的投票活動，選出你心目中的作品。",
+  sectionTitle: "投票活動",
+  campaignsCount: (n: number) => `${n} 個活動`,
+  untitled: "未命名投票活動",
+  backToExplore: "回到探索",
+  status: {
+    upcoming: "即將開始",
+    open: "進行中",
+    ended: "已結束",
+  },
+  period: (start: string, end: string) => `${start} ～ ${end}`,
+  periodFrom: (start: string) => `${start} 開始`,
+  periodUntil: (end: string) => `至 ${end} 截止`,
+  periodUnset: "未設定活動時間",
+  voterCount: (n: number) => `${n} 人已投票`,
+  limitRule: (n: number) => `每人最多可選 ${n} 本`,
+  rulesTitle: "活動說明",
+  noModifyRule: "每人只能投一次，送出後無法修改。",
+  resultsAfterEnd: "投票結果將在活動截止後公開。",
+  notesPublicRule: "每本作品可以寫一段備註（選填），截止後會匿名公開在投票結果中。",
+  // 投票區
+  ballotTitle: "投下你的一票",
+  searchPlaceholder: "搜尋書名、作者、出版社或 ISBN",
+  searchHint: "輸入關鍵字搜尋站內收錄的作品。",
+  searching: "搜尋中...",
+  searchEmpty: "找不到符合的作品。",
+  searchFailed: "搜尋失敗，請稍後再試。",
+  add: "加入選票",
+  added: "已加入",
+  remove: "移出選票",
+  selectedTitle: "我的選票",
+  selectedCount: (n: number, limit: number) => `已選 ${n} / ${limit} 本`,
+  selectedEmpty: "還沒有選擇任何作品。",
+  noteLabel: (title: string) => `《${title}》的備註`,
+  notePlaceholder: "備註（選填，截止後匿名公開）",
+  noteCount: (n: number, max: number) => `${n} / ${max}`,
+  limitReached: (n: number) => `最多只能選 ${n} 本，請先移出一本再加入。`,
+  submit: "送出選票",
+  confirmTitle: "確認送出選票",
+  confirmMessage: (n: number) => `確定要送出這 ${n} 本作品嗎？送出後無法修改，備註會在截止後匿名公開。`,
+  submitFailed: "送出失敗，請稍後再試。",
+  // 狀態提示
+  loginPrompt: "登入後即可參加投票。",
+  loginButton: "登入",
+  suspended: "帳號已被停權，無法參加投票。",
+  upcomingNotice: (start: string) => `投票將於 ${start} 開始。`,
+  endedNotice: "投票已截止。",
+  // 已投出的選票
+  myBallotTitle: "你投出的選票",
+  votedAt: (time: string) => `投票時間：${time}`,
+  // 結果
+  resultsTitle: "投票結果",
+  resultsEmpty: "這個活動沒有人投票。",
+  voteCount: (n: number) => `${n} 票`,
+  rank: (n: number) => `第 ${n} 名`,
+  notesCount: (n: number) => `${n} 則備註`,
+  unknownBook: "已不存在的作品",
+  unknownAuthor: "作者資料未提供",
+  // API
+  api: {
+    notFound: "找不到這個投票活動",
+    notStarted: "投票尚未開始",
+    ended: "投票已截止",
+    alreadyVoted: "你已經投過票了，送出後無法修改",
+    invalidSelection: "選票內容不正確",
+    overLimit: (n: number) => `最多只能選 ${n} 本`,
+    noteTooLong: (n: number) => `備註最多 ${n} 個字`,
+    bookUnavailable: "選擇的作品不存在或已下架",
+  },
+} as const;
+
+// ────────────────────────────────────────────────
 // 公開書單總覽（Public Booklists Page）
 // ────────────────────────────────────────────────
 export const publicBooklists = {

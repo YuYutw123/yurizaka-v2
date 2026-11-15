@@ -189,6 +189,7 @@ CREATE TABLE public.vote_items (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   vote_id uuid,
   item text,
+  note text,
   CONSTRAINT vote_items_pkey PRIMARY KEY (id),
   CONSTRAINT vote_items_vote_id_fkey FOREIGN KEY (vote_id) REFERENCES public.votes(id)
 );

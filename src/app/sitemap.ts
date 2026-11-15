@@ -5,6 +5,7 @@ import {
     listBookEntries,
     listPublicBooklistEntries,
     listPublishedPostEntries,
+    listVoteEntries,
     type SitemapEntry,
 } from "@/lib/repositories/sitemapRepository";
 
@@ -37,10 +38,11 @@ async function safely(load: () => Promise<SitemapEntry[]>, label: string): Promi
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const now = new Date().toISOString();
-    const [posts, books, booklists] = await Promise.all([
+    const [posts, books, booklists, votes] = await Promise.all([
         safely(listPublishedPostEntries, "posts"),
         safely(listBookEntries, "books"),
         safely(listPublicBooklistEntries, "booklists"),
+        safely(listVoteEntries, "votes"),
     ]);
 
     const toEntries = (entries: SitemapEntry[], changeFrequency: ChangeFrequency, priority: number) =>
@@ -51,5 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...toEntries(posts, "monthly", 0.8),
         ...toEntries(books, "monthly", 0.7),
         ...toEntries(booklists, "weekly", 0.4),
+        ...toEntries(votes, "daily", 0.5),
     ];
 }

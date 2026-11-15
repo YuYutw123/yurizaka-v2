@@ -4,7 +4,7 @@
  *   - 每次呼叫的方法與參數都記錄在 `queries`，方便斷言（例如 range / eq / or）
  *   - `storage.from(bucket)` 提供 list / remove / getPublicUrl
  */
-export type QueryResult = { data?: unknown; error?: { message: string } | null; count?: number | null };
+export type QueryResult = { data?: unknown; error?: { message: string; code?: string } | null; count?: number | null };
 export type RecordedQuery = { table: string; calls: { method: string; args: unknown[] }[] };
 
 type StorageEntry = { name: string; id: string | null; created_at?: string | null; metadata?: { size?: number; mimetype?: string } | null };

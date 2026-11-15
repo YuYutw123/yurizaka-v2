@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { VOTE_TYPE, parseVoteConfig } from "@/lib/voteConfig";
 
 export type SitemapEntry = { path: string; lastModified: string };
 
@@ -38,6 +39,16 @@ export async function listBookEntries(): Promise<SitemapEntry[]> {
     return (data ?? [])
         .filter((row) => row.isbn)
         .map((row) => ({ path: `/books/${encodeURIComponent(row.isbn)}`, lastModified: row.updated_at }));
+}
+
+/** 投票活動頁（description 的 type 不是 vote 的不列入） */
+export async function listVoteEntries(): Promise<SitemapEntry[]> {
+    const { data, error } = await getSupabaseAdmin().from("vote_settings").select("id, description, created_at, updated_at");
+    if (error) throw new Error(error.message);
+
+    return (data ?? [])
+        .filter((row) => parseVoteConfig(row.description).type === VOTE_TYPE)
+        .map((row) => ({ path: `/votes/${row.id}`, lastModified: row.updated_at ?? row.created_at }));
 }
 
 /** 公開分享的書單（網址為 share_token 前 8 碼大寫） */

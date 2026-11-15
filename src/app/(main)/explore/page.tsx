@@ -7,7 +7,10 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import EmptyState from "@/components/ui/EmptyState";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
-import { explore as expStr } from "@/lib/strings";
+import { explore as expStr, votes as voteStr } from "@/lib/strings";
+import { countVoters, listVoteCampaigns } from "@/lib/repositories/voteRepository";
+import VoteCampaignCard from "@/components/votes/VoteCampaignCard";
+import type { VoteCampaign } from "@/types/vote";
 import ExploreSearch from "./ExploreSearch";
 import ExploreSearchResults from "./ExploreSearchResults";
 import "@/styles/globals.css";
@@ -52,6 +55,20 @@ async function fetchExplore(): Promise<{ lists: ExploreList[]; comments: Explore
         return res.json();
     } catch {
         return { lists: [], comments: [] };
+    }
+}
+
+/** 探索頁最多顯示幾個投票活動（進行中的排最前面） */
+const MAX_VOTE_CAMPAIGNS = 6;
+
+/** 投票活動與各自的投票人數；查詢失敗時不顯示這個區塊，不影響探索頁其他內容 */
+async function fetchVoteCampaigns(): Promise<{ campaign: VoteCampaign; voterCount: number }[]> {
+    try {
+        const campaigns = (await listVoteCampaigns()).slice(0, MAX_VOTE_CAMPAIGNS);
+        return await Promise.all(campaigns.map(async (campaign) => ({ campaign, voterCount: await countVoters(campaign.id) })));
+    } catch (err) {
+        console.error("Failed to load vote campaigns:", err instanceof Error ? err.message : err);
+        return [];
     }
 }
 
@@ -103,8 +120,26 @@ export default async function ExplorePage(props: {
     const searchParams = await props.searchParams;
     const query = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
 
-    const { lists, comments } = await fetchExplore();
+    const [{ lists, comments }, voteCampaigns] = await Promise.all([fetchExplore(), query ? [] : fetchVoteCampaigns()]);
     const searchResults = query ? await fetchSearchResults(query) : null;
+
+    // ── 投票活動（沒有活動時不顯示）
+    const votesContent = voteCampaigns.length > 0 && (
+        <section>
+            <SectionHeading rightSlot={
+                <span className="text-xs font-medium text-[#a48a99] bg-pink-50 px-2.5 py-1 rounded-full border border-[#f3d5e4]">
+                    {voteStr.campaignsCount(voteCampaigns.length)}
+                </span>
+            }>
+                {voteStr.sectionTitle}
+            </SectionHeading>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {voteCampaigns.map(({ campaign, voterCount }) => (
+                    <VoteCampaignCard key={campaign.id} campaign={campaign} voterCount={voterCount} />
+                ))}
+            </div>
+        </section>
+    );
 
     // ── Lists Tab
     const listsContent = (
@@ -350,6 +385,7 @@ export default async function ExplorePage(props: {
                     </div>
                 ) : (
                     <div className="space-y-12 mt-8 animate-fade-in">
+                        {votesContent}
                         {listsContent}
                         {/* {commentsContent} */}
                     </div>
