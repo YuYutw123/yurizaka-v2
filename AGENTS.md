@@ -233,7 +233,7 @@ Before building a new page or feature, **always check if the following reusable 
 | `IconButton` | `label`, `tone?`, `size?`, `loading?` | Round icon-only buttons |
 | `Chip` / `ToggleChip` | `tone?` / `active` | Pill tags, counts and toggle filters |
 | `RunningLoader` | `size?` | The 跑跑跑 loading animation |
-| `Paginator` | `page`, `total`, `pageSize`, `onPageChange`, `onPageSizeChange?`, `pageSizeOptions?` | The only allowed pagination, always one row — range text on the left, page numbers + per-page select on the right; it measures its container and condenses page numbers (`‹ 1 … 4 5 6 … 42 ›` → `‹ 1 … 5 … 42 ›` → `1 … 5 … 42`) instead of wrapping (the page number is synced to the URL as `?page=` via `useUrlPagination`; page size is never put in the URL — keep it in state / sessionStorage). Never use Mantine `Pagination` directly |
+| `Paginator` | `page`, `total`, `pageSize`, `onPageChange`, `onPageSizeChange?`, `pageSizeOptions?` | The only allowed pagination, always one row — range text on the left, page numbers + per-page select on the right; it measures its container and condenses page numbers (`‹ 1 … 4 5 6 … 42 ›` → `‹ 1 … 5 … 42 ›` → `1 … 5 … 42`) instead of wrapping; on phones the per-page select moves up beside the range text and the page numbers take their own row so the previous / next arrows are always kept (the page number is synced to the URL as `?page=` via `useUrlPagination`; page size is never put in the URL — keep it in state / sessionStorage). Never use Mantine `Pagination` directly |
 
 ---
 

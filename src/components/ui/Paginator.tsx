@@ -20,6 +20,8 @@ const CONTROL =
 const CONTROL_SIZE = 32;
 const CONTROL_GAP = 6;
 const GROUP_GAP = 16;
+/** 頁碼與每頁筆數之間的分隔線（1px）加上它與選單的間距（12px） */
+const DIVIDER_SPACE = 13;
 
 /** 由寬到窄嘗試的顯示方式：顯示前後頁 → 只留第一頁 / 目前頁 / 最後頁 → 再拿掉上一頁 / 下一頁箭頭 */
 const LAYOUTS = [
@@ -28,7 +30,12 @@ const LAYOUTS = [
     { siblings: 0, withControls: false },
 ] as const;
 
-export type PaginationLayout = (typeof LAYOUTS)[number];
+export type PaginationLayout = {
+    siblings: number;
+    withControls: boolean;
+    /** 手機：每頁筆數移到第一行（筆數右邊），頁碼獨立一行，才放得下上一頁 / 下一頁 */
+    stacked: boolean;
+};
 
 /** Mantine Pagination（boundaries=1）最多顯示的項目數（含 … ）換算成寬度 */
 export function paginationWidth(totalPages: number, siblings: number, withControls: boolean): number {
@@ -38,17 +45,25 @@ export function paginationWidth(totalPages: number, siblings: number, withContro
 
 /**
  * 依量到的寬度選出放得下的最完整顯示方式：
- *   1. 先試「筆數＋頁碼＋每頁筆數」同一列
- *   2. 放不下時右側整組換到下一行（靠右），改用整個寬度計算
- *   3. 都放不下就用最精簡的
+ *   1. 先試「筆數＋頁碼＋每頁筆數」同一列（依序縮減頁碼，最後才拿掉上下頁箭頭）
+ *   2. 放不下時右側整組換到下一行（靠右），改用整個寬度計算；換行後一律保留上下頁箭頭
+ *   3. 還是放不下（手機）就改成 stacked：每頁筆數移到第一行，頁碼獨立一行並保留上下頁箭頭
  * 尚未量到寬度（SSR / 第一次渲染）時先用最完整的。
+ * sizeWidth 是「每頁 [N] 筆」本身的寬度，不含分隔線。
  */
 export function pickPaginationLayout(input: { containerWidth: number; rangeWidth: number; sizeWidth: number; totalPages: number }): PaginationLayout {
     const { containerWidth, rangeWidth, sizeWidth, totalPages } = input;
-    if (containerWidth === 0) return LAYOUTS[0];
-    const sizeReserved = sizeWidth ? sizeWidth + GROUP_GAP : 0;
-    const fits = (available: number) => (l: PaginationLayout) => paginationWidth(totalPages, l.siblings, l.withControls) + sizeReserved <= available;
-    return LAYOUTS.find(fits(containerWidth - rangeWidth - GROUP_GAP)) ?? LAYOUTS.find(fits(containerWidth)) ?? LAYOUTS[LAYOUTS.length - 1];
+    if (containerWidth === 0) return { ...LAYOUTS[0], stacked: false };
+    const withArrows = LAYOUTS.filter((l) => l.withControls);
+    const sizeReserved = sizeWidth ? sizeWidth + GROUP_GAP + (totalPages > 1 ? DIVIDER_SPACE : 0) : 0;
+    const fits = (available: number, reserved: number) => (l: (typeof LAYOUTS)[number]) =>
+        paginationWidth(totalPages, l.siblings, l.withControls) + reserved <= available;
+
+    const inline = LAYOUTS.find(fits(containerWidth - rangeWidth - GROUP_GAP, sizeReserved)) ?? withArrows.find(fits(containerWidth, sizeReserved));
+    if (inline) return { ...inline, stacked: false };
+    // 頁碼獨佔一行；連最精簡的都放不下（極窄）才拿掉箭頭
+    const alone = withArrows.find(fits(containerWidth, 0)) ?? LAYOUTS[LAYOUTS.length - 1];
+    return { ...alone, stacked: true };
 }
 
 export type PaginatorProps = {
@@ -71,7 +86,8 @@ export type PaginatorProps = {
  *   第 a–b 筆，共 N 筆 ………… ‹ 1 … 4 5 6 … 12 ›  │  每頁 [20] 筆
  * 寬度不夠時依序縮減頁碼（‹ 1 … 5 … 12 › → 1 … 5 … 12），
  * 依「分頁所在容器」的實際寬度計算，所以首頁窄卡片與寬列表都適用；
- * 只有連最精簡的頁碼都放不下時（極窄的手機），右側才換到下一行並靠右。
+ * 同一列放不下時右側換到下一行並靠右；手機上連這樣都放不下時，
+ * 每頁筆數移到第一行（筆數右邊），頁碼獨立一行置中，並保留上一頁 / 下一頁。
  */
 export default function Paginator({
     page,
@@ -87,7 +103,7 @@ export default function Paginator({
     const current = Math.min(Math.max(1, page), totalPages);
     const [containerRef, containerWidth] = useWidth<HTMLElement>();
     const [rangeRef, rangeWidth] = useWidth<HTMLParagraphElement>();
-    const [sizeRef, sizeWidth] = useWidth<HTMLDivElement>();
+    const [sizeRef, sizeWidth] = useWidth<HTMLLabelElement>();
 
     const layout = pickPaginationLayout({ containerWidth, rangeWidth, sizeWidth, totalPages });
 
@@ -115,29 +131,32 @@ export default function Paginator({
                     {str.range(from, to, total)}
                 </p>
 
-                <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-3">
+                {/* stacked 時用 contents 讓頁碼與每頁筆數直接成為 nav 的子項目，才能各自換行排序 */}
+                <div className={layout.stacked ? "contents" : "ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-3"}>
                     {multiPage && (
-                        <Pagination
-                            value={current}
-                            onChange={onPageChange}
-                            total={totalPages}
-                            siblings={layout.siblings}
-                            boundaries={1}
-                            withControls={layout.withControls}
-                            size="md"
-                            gap={6}
-                            disabled={disabled}
-                            classNames={{
-                                control:
-                                    "text-sm! not-data-active:border-brand-border! not-data-active:text-brand-text! not-data-active:hover:bg-pink-50!",
-                            }}
-                        />
+                        <div className={layout.stacked ? "order-3 flex w-full justify-center" : undefined}>
+                            <Pagination
+                                value={current}
+                                onChange={onPageChange}
+                                total={totalPages}
+                                siblings={layout.siblings}
+                                boundaries={1}
+                                withControls={layout.withControls}
+                                size="md"
+                                gap={6}
+                                disabled={disabled}
+                                classNames={{
+                                    control:
+                                        "text-sm! not-data-active:border-brand-border! not-data-active:text-brand-text! not-data-active:hover:bg-pink-50!",
+                                }}
+                            />
+                        </div>
                     )}
 
                     {showSizeSelect && (
-                        <div ref={sizeRef} className="flex items-center gap-3 whitespace-nowrap">
-                            {multiPage && <span aria-hidden className="h-5 w-px bg-brand-border" />}
-                            <label className="flex items-center gap-1.5">
+                        <div className={`flex items-center gap-3 whitespace-nowrap ${layout.stacked ? "order-2 ml-auto" : ""}`}>
+                            {multiPage && !layout.stacked && <span aria-hidden className="h-5 w-px bg-brand-border" />}
+                            <label ref={sizeRef} className="flex items-center gap-1.5">
                                 {str.perPage}
                                 <span className="relative">
                                     <select

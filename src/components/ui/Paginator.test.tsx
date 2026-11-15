@@ -68,9 +68,9 @@ describe("Paginator", () => {
 });
 
 describe("pickPaginationLayout（寬度不夠時縮減頁碼）", () => {
-    // 瀏覽器實測：「第 1–4 筆，共 23 筆」121px、「│ 每頁 [4] 筆」125px
-    // 同一列可用寬度 ＝ 容器 − 121 − 16；每頁筆數佔 125 ＋ 16 ＝ 141
-    const base = { rangeWidth: 121, sizeWidth: 125, totalPages: 42 };
+    // 瀏覽器實測：「第 1–4 筆，共 23 筆」121px、「每頁 [4] 筆」112px（分隔線另計 13px）
+    // 同一列可用寬度 ＝ 容器 − 121 − 16；每頁筆數佔 112 ＋ 13 ＋ 16 ＝ 141
+    const base = { rangeWidth: 121, sizeWidth: 112, totalPages: 42 };
 
     it("頁碼寬度：7 個項目＋上下頁 ＝ 9×32 ＋ 8×6；頁數少時全部顯示", () => {
         expect(paginationWidth(42, 1, true)).toBe(9 * 32 + 8 * 6);
@@ -78,26 +78,35 @@ describe("pickPaginationLayout（寬度不夠時縮減頁碼）", () => {
     });
 
     it("寬度足夠（作品列表 945px）：顯示前後頁與上下頁箭頭", () => {
-        expect(pickPaginationLayout({ ...base, containerWidth: 945 })).toEqual({ siblings: 1, withControls: true });
+        expect(pickPaginationLayout({ ...base, containerWidth: 945 })).toEqual({ siblings: 1, withControls: true, stacked: false });
     });
 
     it("較窄（首頁卡片 543px）：只留第一頁 / 目前頁 / 最後頁（260 ＋ 141 ≤ 406）", () => {
-        expect(pickPaginationLayout({ ...base, containerWidth: 543 })).toEqual({ siblings: 0, withControls: true });
-        expect(pickPaginationLayout({ ...base, totalPages: 6, containerWidth: 543 })).toEqual({ siblings: 0, withControls: true });
+        expect(pickPaginationLayout({ ...base, containerWidth: 543 })).toEqual({ siblings: 0, withControls: true, stacked: false });
+        expect(pickPaginationLayout({ ...base, totalPages: 6, containerWidth: 543 })).toEqual({ siblings: 0, withControls: true, stacked: false });
     });
 
     it("更窄：再拿掉上下頁箭頭（184 ＋ 141 ≤ 363）", () => {
-        expect(pickPaginationLayout({ ...base, containerWidth: 500 })).toEqual({ siblings: 0, withControls: false });
+        expect(pickPaginationLayout({ ...base, containerWidth: 500 })).toEqual({ siblings: 0, withControls: false, stacked: false });
     });
 
-    it("手機：同一列放不下時右側換到下一行，改用整個寬度重新挑選", () => {
+    it("同一列放不下時右側換到下一行，改用整個寬度重新挑選，保留上下頁箭頭", () => {
         // 同一列可用 440−137＝303，最精簡也放不下；換行後可用 440：260 ＋ 141 ＝ 401 ≤ 440
-        expect(pickPaginationLayout({ ...base, containerWidth: 440 })).toEqual({ siblings: 0, withControls: true });
-        // 343px：換行後也只放得下最精簡的
-        expect(pickPaginationLayout({ ...base, containerWidth: 343 })).toEqual({ siblings: 0, withControls: false });
+        expect(pickPaginationLayout({ ...base, containerWidth: 440 })).toEqual({ siblings: 0, withControls: true, stacked: false });
+    });
+
+    it("手機：換行後也放不下時，頁碼獨立一行並保留上下頁箭頭", () => {
+        // 343px：頁碼獨佔一行，完整的 336 ≤ 343
+        expect(pickPaginationLayout({ ...base, containerWidth: 343 })).toEqual({ siblings: 1, withControls: true, stacked: true });
+        // 300px：只留第一頁 / 目前頁 / 最後頁（260 ≤ 300），箭頭仍在
+        expect(pickPaginationLayout({ ...base, containerWidth: 300 })).toEqual({ siblings: 0, withControls: true, stacked: true });
+    });
+
+    it("極窄（連 260px 都沒有）才拿掉上下頁箭頭", () => {
+        expect(pickPaginationLayout({ ...base, containerWidth: 240 })).toEqual({ siblings: 0, withControls: false, stacked: true });
     });
 
     it("尚未量到寬度時使用最完整的顯示方式", () => {
-        expect(pickPaginationLayout({ ...base, containerWidth: 0 })).toEqual({ siblings: 1, withControls: true });
+        expect(pickPaginationLayout({ ...base, containerWidth: 0 })).toEqual({ siblings: 1, withControls: true, stacked: false });
     });
 });
