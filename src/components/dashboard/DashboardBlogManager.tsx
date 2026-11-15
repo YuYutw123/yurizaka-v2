@@ -1,5 +1,7 @@
 "use client";
 
+import { BLOG_PAGE_SIZE_COOKIE, BLOG_PAGE_SIZE_OPTIONS, parsePageSize } from "@/lib/pagination";
+import Paginator from "@/components/ui/Paginator";
 import { inputClass } from "@/components/ui/fieldStyles";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
@@ -7,7 +9,7 @@ import { IconDotsVertical, IconEye, IconPencil, IconPlus, IconTrash } from "@tab
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { formatDate } from "@/lib/utils";
-import { Pagination, Table, Badge, Menu, ActionIcon, Text, Group } from "@mantine/core";
+import { Table, Badge, Menu, ActionIcon, Text, Group } from "@mantine/core";
 import type { Article } from "@/types/article";
 import type { ArticleSortKey } from "@/lib/repositories/articleRepository";
 import { dashboard as dashStr } from "@/lib/strings";
@@ -16,7 +18,6 @@ interface DashboardBlogManagerProps {
     initialArticles: Article[];
     total: number;
     currentPage: number;
-    totalPages: number;
     pageSize: number;
     search: string;
     sort: ArticleSortKey;
@@ -36,7 +37,7 @@ const STATUS_OPTIONS = [
     { label: dashStr.blog.statusOptions.draft, value: "draft" },
 ];
 
-export default function DashboardBlogManager({ initialArticles, total, currentPage, totalPages, pageSize, search, sort, status }: DashboardBlogManagerProps) {
+export default function DashboardBlogManager({ initialArticles, total, currentPage, pageSize, search, sort, status }: DashboardBlogManagerProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -244,19 +245,20 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                     </div>
                 )}
 
-                {totalPages > 1 && (
-                    <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-pink-50 pt-4 sm:flex-row">
-                        <div className="text-sm text-[#a48a99]">
-                            {dashStr.blog.totalCount(total, pageSize)}
-                        </div>
-                        <Pagination
-                            total={totalPages}
-                            value={currentPage}
-                            onChange={(p: number) => updateQuery({ page: p.toString() })}
-                            color="pink"
-                        />
-                    </div>
-                )}
+                <Paginator
+                    page={currentPage}
+                    total={total}
+                    pageSize={pageSize}
+                    onPageChange={(p) => updateQuery({ page: p.toString() })}
+                    onPageSizeChange={(size) => {
+                        // 只接受允許的選項，寫入 cookie 後回到第 1 頁並重新取得資料
+                        const next = parsePageSize(String(size), BLOG_PAGE_SIZE_OPTIONS);
+                        document.cookie = `${BLOG_PAGE_SIZE_COOKIE}=${next}; path=/dashboard; max-age=31536000; samesite=lax`;
+                        updateQuery({ page: undefined, size: undefined });
+                        router.refresh();
+                    }}
+                    pageSizeOptions={BLOG_PAGE_SIZE_OPTIONS}
+                />
             </section>
         </div>
     );

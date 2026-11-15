@@ -5,6 +5,12 @@ import { requireAuth } from "@/server/requireAuth";
 import { syncBookTypes } from "@/lib/typesHelper";
 import { writeAuditLog } from "@/lib/auditLogger";
 import { apiErrors as apiStr } from "@/lib/strings";
+import { parsePage } from "@/lib/pagination";
+
+const DEFAULT_LIMIT = 12;
+const MAX_LIMIT = 100;
+/** PostgREST：offset 超過資料筆數 */
+const RANGE_NOT_SATISFIABLE = "PGRST103";
 
 export async function GET(request: Request) {
     try {
@@ -15,28 +21,29 @@ export async function GET(request: Request) {
         const pageParam = url.searchParams.get("page");
         const limitParam = url.searchParams.get("limit");
 
-        const page = pageParam ? Math.max(1, parseInt(pageParam, 10)) : 1;
-        const limit = limitParam ? Math.max(1, parseInt(limitParam, 10)) : 12;
+        // 公開 API：頁碼與筆數一律驗證成合法整數，並限制單次最多 MAX_LIMIT 筆
+        const page = parsePage(pageParam);
+        const limitValue = limitParam && /^\d{1,4}$/.test(limitParam) ? Number(limitParam) : DEFAULT_LIMIT;
+        const limit = Math.min(Math.max(1, limitValue), MAX_LIMIT);
 
         const supabase = getSupabaseAdmin();
 
         const selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types(types(id, name))";
 
-        let q = supabase
-            .from("books")
-            .select(type ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types!inner(types!inner(id, name))" : selectStr, { count: "exact" })
-            .is("deleted_at", null);
+        const columns = type ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types!inner(types!inner(id, name))" : selectStr;
+        const cleanSearch = search?.replace(/[(),]/g, " ").trim();
 
-        if (type) {
-            q = q.eq("book_types.types.name", type);
-        }
-
-        if (search) {
-            const cleanSearch = search.replace(/[(),]/g, " ").trim();
+        // 篩選條件（列表查詢與「超出範圍時只查總數」共用）
+        const buildQuery = (head: boolean) => {
+            let query = supabase.from("books").select(columns, { count: "exact", head }).is("deleted_at", null);
+            if (type) query = query.eq("book_types.types.name", type);
             if (cleanSearch) {
-                q = q.or(`title.ilike.%${cleanSearch}%,author.ilike.%${cleanSearch}%,publisher.ilike.%${cleanSearch}%,edition.ilike.%${cleanSearch}%,isbn.ilike.%${cleanSearch}%`);
+                query = query.or(`title.ilike.%${cleanSearch}%,author.ilike.%${cleanSearch}%,publisher.ilike.%${cleanSearch}%,edition.ilike.%${cleanSearch}%,isbn.ilike.%${cleanSearch}%`);
             }
-        }
+            return query;
+        };
+
+        let q = buildQuery(false);
 
         // Apply sorting with id tie-breaker for stable pagination
         switch (sort) {
@@ -76,6 +83,11 @@ export async function GET(request: Request) {
         q = q.range(from, to);
 
         const { data, error, count } = await q;
+        if (error?.code === RANGE_NOT_SATISFIABLE) {
+            // 頁碼超過範圍（例如網址被改成 ?page=999）：回傳空清單與實際總數，讓前端跳回最後一頁
+            const { count: totalCount, error: countError } = await buildQuery(true);
+            if (!countError) return NextResponse.json({ books: [], total: totalCount ?? 0, page, limit });
+        }
         if (error) {
             console.error("Failed to load books:", error);
             console.error(error.message);

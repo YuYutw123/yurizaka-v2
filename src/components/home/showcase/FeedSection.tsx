@@ -4,7 +4,7 @@ import { useState } from "react";
 import ShowcaseCard from "./ShowcaseCard";
 import SectionBody from "./SectionBody";
 import FeedList from "./FeedList";
-import FeedPagination from "./FeedPagination";
+import Paginator from "@/components/ui/Paginator";
 import { homeQueue } from "./homeQueue";
 import { useQueuedFetch } from "@/hooks/useQueuedFetch";
 import type { FeedPage } from "@/types/home-showcase";
@@ -15,7 +15,8 @@ type FeedSectionProps = {
     title: string;
 };
 
-const DEFAULT_PAGE_SIZE = 4;
+const PAGE_SIZE_OPTIONS = [4, 8, 10, 20];
+const DEFAULT_PAGE_SIZE = PAGE_SIZE_OPTIONS[0];
 
 export default function FeedSection({ category, title }: FeedSectionProps) {
     const [page, setPage] = useState(1);
@@ -34,16 +35,17 @@ export default function FeedSection({ category, title }: FeedSectionProps) {
         >
             <SectionBody loading={loading} error={error} hasData={data !== null} isEmpty={data?.total === 0}>
                 <FeedList items={data?.items ?? []} />
-                <FeedPagination
+                <Paginator
                     page={page}
-                    pageSize={pageSize}
                     total={data?.total ?? 0}
-                    disabled={loading}
+                    pageSize={pageSize}
                     onPageChange={setPage}
                     onPageSizeChange={(size) => {
                         setPageSize(size);
                         setPage(1);
                     }}
+                    pageSizeOptions={PAGE_SIZE_OPTIONS}
+                    disabled={loading}
                 />
             </SectionBody>
         </ShowcaseCard>

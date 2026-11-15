@@ -213,7 +213,6 @@ export const worklist = {
   // 頁面文字
   pageTitle: "作品列表",
   pageDesc: "來看看這些讚讚ㄉ作品",
-  pageInfo: (start: number, end: number, total: number) => `顯示第 ${start} - ${end} 筆，共 ${total} 筆`,
   noResults: "沒有符合搜尋條件的書籍。",
   emptyCategory: "這個分類目前沒有作品資料。",
   selectPrompt: "請點選上方分類以查看該分類的書籍資訊。",
@@ -438,7 +437,6 @@ export const dashboard = {
     unknownUser: "Unknown",
     rollback: "還原",
     rollingBack: "還原中...",
-    totalCount: (total: number) => `共 ${total} 筆紀錄`,
     detailsTitle: "日誌詳情",
     beforeData: "變更前 (Before Data)",
     afterData: "變更後 (After Data)",
@@ -453,8 +451,6 @@ export const dashboard = {
   books: {
     pageTitle: "書籍管理",
     pageDesc: "管理所有書籍的資訊",
-    totalCount: (total: number, pageSize: number) =>
-      `共 ${total} 本書（每頁 ${pageSize} 本）`,
     searchPlaceholder: "搜尋書名、作者、出版社或 ISBN",
     search: "搜尋",
     filterTypePlaceholder: "篩選分類",
@@ -584,8 +580,6 @@ export const dashboard = {
   blog: {
     pageTitle: "文章",
     pageDesc: "管理所有文章",
-    totalCount: (total: number, pageSize: number) =>
-      `共 ${total} 篇文章（每頁 ${pageSize} 篇）`,
     searchPlaceholder: "搜尋標題或摘要",
     search: "搜尋",
     sortLabel: "排序",
@@ -913,8 +907,6 @@ export const homeFeed = {
   defaultBookMeta: "隨機推薦",
   defaultBookDesc: "百合作品推薦條目",
   untitledBook: "未命名作品",
-  paginationPerPage: "每頁",
-  paginationSuffix: "筆",
   newBooksTitle: "近期新作品",
   moreBooks: "看更多作品",
   seeMore: "查看更多",
@@ -984,6 +976,12 @@ export const common = {
   noCover: "無封面",
   dialogAlertTitle: "系統提示",
   dialogConfirmTitle: "確認提示",
+  pagination: {
+    range: (from: number, to: number, total: number) => `第 ${from}–${to} 筆，共 ${total} 筆`,
+    perPage: "每頁",
+    perPageSuffix: "筆",
+    navLabel: "分頁",
+  },
   runningStages: ["跑...", "跑跑...", "跑跑跑..."],
 } as const;
 

@@ -9,6 +9,7 @@ import BookmarkButton, { checkIsLoggedIn, getGlobalIsLoggedIn } from "@/componen
 import { worklist as wlStr } from "@/lib/strings";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import TableLoadingOverlay from "@/components/ui/TableLoadingOverlay";
+import OverflowTooltip from "@/components/ui/OverflowTooltip";
 
 const EDITION_BADGE_COLORS = ["pink", "violet", "grape", "blue", "cyan", "teal", "green", "yellow", "orange", "red", "gray"] as const;
 
@@ -36,8 +37,8 @@ function BookGridCard({ book, isLoggedIn }: { book: BookRecord; isLoggedIn?: boo
                 </div>
             )}
             <Group align="flex-start" wrap="nowrap" gap="md">
-                {/* Grid 模式也同步加上 HoverCard 放大鏡效果 */}
-                {book.image_url ? (
+                {/* Grid 模式也同步加上 HoverCard 放大鏡效果；沒有封面時不保留封面空間，文字直接佔滿卡片 */}
+                {book.image_url && (
                     <HoverCard shadow="md" openDelay={100} closeDelay={100} width={220} position="right-start">
                         <HoverCard.Target>
                             <Box w={88} h={124} className="cursor-zoom-in">
@@ -59,36 +60,31 @@ function BookGridCard({ book, isLoggedIn }: { book: BookRecord; isLoggedIn?: boo
                             />
                         </HoverCard.Dropdown>
                     </HoverCard>
-                ) : (
-                    <div className="w-[88px] h-[124px] shrink-0">
-                        <BookCoverPlaceholder size="md" />
-                    </div>
                 )}
-                <Stack gap={6} className="min-w-0 flex-1 pr-10">
-                    <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+                <Stack gap={6} className="min-w-0 flex-1 px-4">
+                    <OverflowTooltip label={book.title ?? wlStr.unknownTitle} className="block min-w-0">
                         {detailsHref ? (
                             <Link href={detailsHref} className="min-w-0">
-                                <Text fw={800} c="#2d1c26" lineClamp={2} className="hover:text-pink-600 transition-colors">
+                                <Text data-truncate fw={800} c="#2d1c26" lineClamp={2} className="hover:text-pink-600 transition-colors">
                                     {book.title ?? wlStr.unknownTitle}
                                 </Text>
                             </Link>
                         ) : (
-                            <Text fw={800} c="#2d1c26" lineClamp={2}>
+                            <Text data-truncate fw={800} c="#2d1c26" lineClamp={2}>
                                 {book.title ?? wlStr.unknownTitle}
                             </Text>
                         )}
-                        {book.edition ? (
-                            <Badge variant="light" color={getEditionBadgeColor(book.edition)} tt="none">
-                                {book.edition}
-                            </Badge>
-                        ) : null}
-                    </Group>
-                    <Text size="sm" c="#6b5462" lineClamp={1}>
-                        {book.author ? wlStr.authorPrefix(book.author) : wlStr.authorUnknown}
-                    </Text>
-                    <Text size="sm" c="#6b5462" lineClamp={2}>
-                        {book.publisher ? wlStr.publisherPrefix(book.publisher) : wlStr.publisherUnknown}
-                    </Text>
+                    </OverflowTooltip>
+                    <OverflowTooltip label={book.author ? wlStr.authorPrefix(book.author) : wlStr.authorUnknown} className="block min-w-0">
+                        <Text data-truncate size="sm" c="#6b5462" lineClamp={1}>
+                            {book.author ? wlStr.authorPrefix(book.author) : wlStr.authorUnknown}
+                        </Text>
+                    </OverflowTooltip>
+                    <OverflowTooltip label={book.publisher ? wlStr.publisherPrefix(book.publisher) : wlStr.publisherUnknown} className="block min-w-0">
+                        <Text data-truncate size="sm" c="#6b5462" lineClamp={2}>
+                            {book.publisher ? wlStr.publisherPrefix(book.publisher) : wlStr.publisherUnknown}
+                        </Text>
+                    </OverflowTooltip>
                     {book.publish_date ? (
                         <Text size="xs" c="#a48a99">
                             {wlStr.publishDatePrefix(formatDate(book.publish_date))}
@@ -340,11 +336,16 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                                                     <Table.Td key={col.key}>
                                                         <Group gap={4}>
                                                             {book.types && book.types.length > 0 ? (
-                                                                book.types.map((t, idx) => (
-                                                                    <Badge key={idx} variant="outline" color="pink" size="sm">
-                                                                        {typeof t === "string" ? t : t.name}
-                                                                    </Badge>
-                                                                ))
+                                                                book.types.map((t, idx) => {
+                                                                    const name = typeof t === "string" ? t : t.name;
+                                                                    return (
+                                                                        <OverflowTooltip key={idx} label={name} target=".mantine-Badge-label">
+                                                                            <Badge variant="outline" color="pink" size="sm">
+                                                                                {name}
+                                                                            </Badge>
+                                                                        </OverflowTooltip>
+                                                                    );
+                                                                })
                                                             ) : "—"}
                                                         </Group>
                                                     </Table.Td>

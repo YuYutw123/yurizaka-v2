@@ -4,10 +4,10 @@ import { useState } from "react";
 import { ActionIcon, Badge, Button, Select, Table, TextInput } from "@mantine/core";
 import { IconBan, IconRestore, IconSearch, IconTrash } from "@tabler/icons-react";
 import { useCustomDialog } from "@/components/providers/CustomDialogProvider";
-import TablePager from "./TablePager";
+import Paginator from "@/components/ui/Paginator";
 import { readApiError, useAdminList } from "./useAdminList";
 import { useSuspendUser } from "./useSuspendUser";
-import { DEFAULT_SORT, type AdminUser } from "./types";
+import { DEFAULT_SORT, PAGE_LIMIT, PAGE_SIZE_OPTIONS, type AdminUser } from "./types";
 import { dashboard as dashStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
 
@@ -32,14 +32,16 @@ const ROLE_OPTIONS = [
 export default function UsersTab({ active, currentUserId }: UsersTabProps) {
     const dialog = useCustomDialog();
     const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(PAGE_LIMIT);
     const [search, setSearch] = useState("");
     const [sort, setSort] = useState(DEFAULT_SORT);
 
-    const { items: users, loading, refetch, totalPages } = useAdminList<AdminUser>({
+    const { items: users, loading, refetch, total } = useAdminList<AdminUser>({
         endpoint: "/api/admin/users",
         dataKey: "users",
         page,
         sort,
+        pageSize,
         search,
         enabled: active,
     });
@@ -170,7 +172,18 @@ export default function UsersTab({ active, currentUserId }: UsersTabProps) {
                     </Table.Tbody>
                 </Table>
             </div>
-            <TablePager totalPages={totalPages} page={page} onChange={setPage} />
+            <Paginator
+                page={page}
+                total={total}
+                pageSize={pageSize}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                    setPageSize(size);
+                    setPage(1);
+                }}
+                pageSizeOptions={PAGE_SIZE_OPTIONS}
+                disabled={loading}
+            />
         </>
     );
 }

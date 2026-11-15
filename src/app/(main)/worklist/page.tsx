@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Center, Loader, Pagination, Text } from "@mantine/core";
+import { Center, Loader } from "@mantine/core";
+import Paginator from "@/components/ui/Paginator";
+import { useUrlPagination } from "@/hooks/useUrlPagination";
+import { useSearchParams } from "next/navigation";
 import TypeTabs from "./TypeTabs";
 import WorklistBooks from "./WorklistBooks";
 import WorklistToolbar from "./WorklistToolbar";
@@ -19,6 +22,8 @@ type WorklistSearchState = {
     page: number;
 };
 
+const BOOKS_PER_PAGE_OPTIONS = [12, 24, 48];
+
 export default function WorklistPage() {
     const [types, setTypes] = useState<TypeCount[]>([]);
     const [typesLoading, setTypesLoading] = useState(true);
@@ -28,11 +33,15 @@ export default function WorklistPage() {
     const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
     const [sortOption, setSortOption] = useState<SortOption>("publish-date-desc");
-    const [page, setPage] = useState(1);
     const [totalBooks, setTotalBooks] = useState(0);
     const [booksLoading, setBooksLoading] = useState(false);
     const tabButtonsRef = useRef<Array<HTMLButtonElement | null>>([]);
-    const booksPerPage = 12;
+    // 頁碼同步到網址（?page=，讀取時已驗證為合法整數）；每頁筆數不放進網址，記在 sessionStorage
+    const { page, pageSize: booksPerPage, setPage, setPageSize: setBooksPerPage } = useUrlPagination({
+        pageSizeOptions: BOOKS_PER_PAGE_OPTIONS,
+        sizeStorageKey: "worklist_page_size",
+    });
+    const searchParamsForRestore = useSearchParams();
 
     const COUNTS_CACHE_KEY = "worklist_type_counts";
     const SEARCH_STATE_KEY = "worklist_search_state";
@@ -49,7 +58,12 @@ export default function WorklistPage() {
         }
         if (saved.sortOption) setSortOption(saved.sortOption);
         if (saved.viewMode === "grid" || saved.viewMode === "list") setViewMode(saved.viewMode);
-        if (typeof saved.page === "number" && saved.page > 0) setPage(saved.page);
+        // 網址沒有指定頁碼時（例如從「回到書籍頁面」進來），還原上次的頁碼；每頁筆數由 useUrlPagination 從 sessionStorage 還原
+        if (!searchParamsForRestore.has("page") && typeof saved.page === "number" && saved.page > 1) {
+            setPage(saved.page);
+        }
+        // 只在進入頁面時還原一次
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -158,7 +172,7 @@ export default function WorklistPage() {
         const key = `${selected}|${debouncedSearchQuery}|${sortOption}`;
         if (filterKeyRef.current !== null && filterKeyRef.current !== key) setPage(1);
         filterKeyRef.current = key;
-    }, [selected, debouncedSearchQuery, sortOption]);
+    }, [selected, debouncedSearchQuery, sortOption, setPage]);
 
     // Scroll to top when page changes
     useEffect(() => {
@@ -189,8 +203,14 @@ export default function WorklistPage() {
             .then((r) => r.json())
             .then((data) => {
                 if (data && Array.isArray(data.books)) {
+                    const total = Number(data.total) || 0;
+                    // 頁碼超過範圍（例如網址 ?page=999）：直接跳到最後一頁
+                    if (data.books.length === 0 && total > 0 && page > 1) {
+                        setPage(Math.ceil(total / booksPerPage));
+                        return;
+                    }
                     setBooks(data.books);
-                    setTotalBooks(data.total ?? 0);
+                    setTotalBooks(total);
                 } else {
                     setBooks([]);
                     setTotalBooks(0);
@@ -205,7 +225,7 @@ export default function WorklistPage() {
                 if (!controller.signal.aborted) setBooksLoading(false);
             });
         return () => controller.abort();
-    }, [selected, debouncedSearchQuery, sortOption, page]);
+    }, [selected, debouncedSearchQuery, sortOption, page, booksPerPage, setPage]);
 
     function scrollButtonIntoView(index: number) {
         const btn = tabButtonsRef.current[index];
@@ -297,24 +317,16 @@ export default function WorklistPage() {
                                             isLoading={booksLoading}
                                             columns={activeColumns}
                                         />
-                                        {totalBooks > 0 && !booksLoading && (
-                                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 px-2">
-                                                <Text size="sm" c="#6b5462" className="font-medium order-2 sm:order-1">
-                                                    {wlStr.pageInfo(((page - 1) * booksPerPage) + 1, Math.min(page * booksPerPage, totalBooks), totalBooks)}
-                                                </Text>
-                                                {totalBooks > booksPerPage && (
-                                                    <div className="order-1 sm:order-2">
-                                                        <Pagination
-                                                            value={page}
-                                                            onChange={setPage}
-                                                            total={Math.ceil(totalBooks / booksPerPage)}
-                                                            siblings={1}
-                                                            color="pink"
-                                                        />
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
+                                        <Paginator
+                                            page={page}
+                                            total={totalBooks}
+                                            pageSize={booksPerPage}
+                                            onPageChange={setPage}
+                                            onPageSizeChange={setBooksPerPage}
+                                            pageSizeOptions={BOOKS_PER_PAGE_OPTIONS}
+                                            disabled={booksLoading}
+                                            className="mt-8"
+                                        />
                                     </>
                                 ) : (
                                     <EmptyState message={searchQuery.trim() ? wlStr.noResults : wlStr.emptyCategory} className="mt-4" />

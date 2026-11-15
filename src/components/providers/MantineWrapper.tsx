@@ -8,6 +8,7 @@ import {
     MantineProvider,
     MultiSelect,
     NumberInput,
+    Pagination,
     PasswordInput,
     Select,
     Textarea,
@@ -40,6 +41,7 @@ const theme = createTheme({
         Autocomplete: Autocomplete.extend({ defaultProps: { radius: CONTROL_RADIUS } }),
         NumberInput: NumberInput.extend({ defaultProps: { radius: CONTROL_RADIUS } }),
         PasswordInput: PasswordInput.extend({ defaultProps: { radius: CONTROL_RADIUS } }),
+        Pagination: Pagination.extend({ defaultProps: { radius: CONTROL_RADIUS } }),
     },
 });
 
