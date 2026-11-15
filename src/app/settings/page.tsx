@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import "@/styles/globals.css";
@@ -143,13 +144,15 @@ export default function SettingsPage() {
                     )}
 
                     <div className="flex justify-end mt-4">
-                        <button
+                        <Button
+                            variant="primary"
+                            size="md"
+                            loading={saving}
                             type="submit"
                             disabled={saving || user?.is_suspended}
-                            className="rounded-full bg-pink-500 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
                             {saving ? settingsStr.saving : settingsStr.save}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             </div>

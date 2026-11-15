@@ -1,5 +1,6 @@
 "use client";
 
+import IconButton from "@/components/ui/IconButton";
 import { useEffect, useRef, useState } from "react";
 import { IconCheck, IconPlaylistAdd, IconPlus } from "@tabler/icons-react";
 import type { BookList, BookmarkedBook } from "./types";
@@ -38,20 +39,17 @@ export default function BookListMenu({ book, lists, onToggle, onCreateList }: Bo
 
     return (
         <div className="relative" ref={ref}>
-            <button
+            <IconButton
+                label={bmStr.manageList}
+                tone={book.listIds.length > 0 || open ? "active" : "secondary"}
+                aria-expanded={open}
                 onClick={(e) => {
                     e.preventDefault();
                     setOpen((v) => !v);
                 }}
-                title={bmStr.manageList}
-                className={`h-7 w-7 flex items-center justify-center rounded-full border shadow-sm transition hover:scale-110 duration-200 ${
-                    book.listIds.length > 0
-                        ? "border-pink-300 bg-pink-50 text-pink-600"
-                        : "border-pink-100 bg-white text-brand-soft hover:text-pink-600 hover:border-pink-200"
-                }`}
             >
                 <IconPlaylistAdd size={14} />
-            </button>
+            </IconButton>
 
             {open && (
                 <div className="absolute right-0 top-8 z-30 w-48 rounded-xl border border-brand-border bg-white shadow-xl overflow-hidden">

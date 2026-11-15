@@ -27,6 +27,7 @@
 export const site = {
   name: "百合坂",
   nameRomaji: "YURIZAKA",
+  tagline: "臺灣百合作品資訊整合平台",
   title: "百合坂 - 臺灣百合作品資訊整合平台",
   description: "百合坂（Yurizaka） 是致力於整理與推廣臺灣百合作品的非營利網站，成立於 2025 年。最初以 Google Sheet 形式對外公開資料，後逐步建置成目前的網站，期望能提供臺灣出版之正版百合作品更清晰且統一的資訊資源。",
 } as const;
@@ -140,6 +141,7 @@ export const bookmarks = {
   creating: "…",
   cancel: "取消",
   deleteList: "刪除書單",
+  editListName: "編輯書單名稱",
   deleteListConfirm: "刪除書單後，其中的書籍不會被移除收藏。確定刪除？",
   setPublic: "公開分享",
   setPrivate: "設為私人",
@@ -198,7 +200,7 @@ export const worklist = {
   },
 
   // Metadata & UI
-  metaTitle: "作品列表 — 百合坂",
+  metaTitle: "作品列表",
   metaDesc: "瀏覽百合坂收錄的臺灣百合漫畫、輕小說等作品，支援依類型篩選、搜尋書名或作者，以及排序功能。",
   loadingPlaceholder: "跑跑跑...",
   // 書籍卡片
@@ -211,7 +213,6 @@ export const worklist = {
   // 頁面文字
   pageTitle: "作品列表",
   pageDesc: "來看看這些讚讚ㄉ作品",
-  pageInfo: (start: number, end: number, total: number) => `顯示第 ${start} - ${end} 筆，共 ${total} 筆`,
   noResults: "沒有符合搜尋條件的書籍。",
   emptyCategory: "這個分類目前沒有作品資料。",
   selectPrompt: "請點選上方分類以查看該分類的書籍資訊。",
@@ -242,7 +243,7 @@ export const booklist = {
   footerBy: "由",
   footerService: "提供書單分享服務",
   notFound: "書單不存在 — 百合坂",
-  metaTitle: (name: string) => `${name} — 百合坂書單`,
+  metaTitle: (name: string) => `書單：${name}`,
   metaDesc: (length: number) => `${length} 本精選書籍`,
 } as const;
 
@@ -436,7 +437,6 @@ export const dashboard = {
     unknownUser: "Unknown",
     rollback: "還原",
     rollingBack: "還原中...",
-    totalCount: (total: number) => `共 ${total} 筆紀錄`,
     detailsTitle: "日誌詳情",
     beforeData: "變更前 (Before Data)",
     afterData: "變更後 (After Data)",
@@ -451,8 +451,6 @@ export const dashboard = {
   books: {
     pageTitle: "書籍管理",
     pageDesc: "管理所有書籍的資訊",
-    totalCount: (total: number, pageSize: number) =>
-      `共 ${total} 本書（每頁 ${pageSize} 本）`,
     searchPlaceholder: "搜尋書名、作者、出版社或 ISBN",
     search: "搜尋",
     filterTypePlaceholder: "篩選分類",
@@ -582,8 +580,6 @@ export const dashboard = {
   blog: {
     pageTitle: "文章",
     pageDesc: "管理所有文章",
-    totalCount: (total: number, pageSize: number) =>
-      `共 ${total} 篇文章（每頁 ${pageSize} 篇）`,
     searchPlaceholder: "搜尋標題或摘要",
     search: "搜尋",
     sortLabel: "排序",
@@ -773,6 +769,8 @@ export const books = {
   folderNamePlaceholder: "輸入收藏夾名稱…",
   createAndAdd: "建立並加入",
   noListsYet: "尚無收藏夾，可直接在下方建立",
+  seriesViewCover: "僅封面",
+  seriesViewCard: "詳細資訊",
   bookmarkWithFolders: (n: number) => `加入收藏（${n} 個收藏夾）`,
   manageFolders: "已收藏・管理收藏夾",
   removeBookmarkHint: "請先取消勾選所有收藏夾，才能取消收藏",
@@ -785,7 +783,7 @@ export const books = {
   bookNotFound: "書籍不存在 — 百合坂",
   unknownTitle: "未知書名",
   unnamedBook: "未命名作品",
-  metaTitle: (title: string) => `${title} — 百合坂`,
+  metaTitle: (title: string) => title,
   metaDesc: (title: string, parts: string[]) => parts.length > 0 ? `${title}。${parts.join("　")}。百合坂作品資訊。` : `${title} — 百合坂百合作品資訊平台`,
   author: "作者",
   publisher: "出版社",
@@ -860,6 +858,28 @@ export const posts = {
   recommendedBooks: "隨機推薦",
   viewMore: "查看更多",
   defaultType: "Blog",
+  // 文章留言
+  comments: {
+    title: "留言",
+    editing: "編輯您的留言",
+    placeholder: "分享你的想法...",
+    cancel: "取消",
+    submit: "送出留言",
+    update: "更新",
+    loginRequired: "需要登入才能留言。",
+    goLogin: "前往登入",
+    loading: "載入中...",
+    empty: "目前沒有留言。",
+    mine: "我的留言",
+    moreOptions: "更多選項",
+    edit: "編輯留言",
+    delete: "刪除留言",
+    deleteConfirm: "確定要刪除您的留言嗎？",
+    loadFailed: "留言載入失敗",
+    submitFailed: "送出留言失敗",
+    updateFailed: "更新留言失敗",
+    deleteFailed: "刪除留言失敗",
+  },
 } as const;
 
 // ────────────────────────────────────────────────
@@ -887,8 +907,6 @@ export const homeFeed = {
   defaultBookMeta: "隨機推薦",
   defaultBookDesc: "百合作品推薦條目",
   untitledBook: "未命名作品",
-  paginationPerPage: "每頁",
-  paginationSuffix: "筆",
   newBooksTitle: "近期新作品",
   moreBooks: "看更多作品",
   seeMore: "查看更多",
@@ -928,6 +946,19 @@ export const notFound = {
 } as const;
 
 // ────────────────────────────────────────────────
+// SEO（頁面標題與描述，站名由 layout 的 title.template 加上）
+// ────────────────────────────────────────────────
+export const seo = {
+  searchTitle: (query: string) => `「${query}」的搜尋結果`,
+  booklistSearchTitle: (query: string) => `「${query}」相關書單`,
+  dashboardTitle: "後台管理",
+  settingsTitle: "個人設定",
+  loginTitle: "登入",
+  loginCallbackTitle: "登入中",
+  protectedPostDesc: "這篇文章受密碼保護，請輸入密碼後閱讀。",
+} as const;
+
+// ────────────────────────────────────────────────
 // 通用（Common UI）
 // ────────────────────────────────────────────────
 export const common = {
@@ -945,6 +976,12 @@ export const common = {
   noCover: "無封面",
   dialogAlertTitle: "系統提示",
   dialogConfirmTitle: "確認提示",
+  pagination: {
+    range: (from: number, to: number, total: number) => `第 ${from}–${to} 筆，共 ${total} 筆`,
+    perPage: "每頁",
+    perPageSuffix: "筆",
+    navLabel: "分頁",
+  },
   runningStages: ["跑...", "跑跑...", "跑跑跑..."],
 } as const;
 
@@ -952,7 +989,7 @@ export const common = {
 // 探索頁面（Explore Page）
 // ────────────────────────────────────────────────
 export const explore = {
-  metaTitle: "探索 — 百合坂",
+  metaTitle: "探索",
   metaDesc: "探索其他讀者的公開書單與最新評論",
   pageTitle: "探索",
   pageDesc: "看看其他人推薦ㄉ作品",
@@ -993,7 +1030,7 @@ export const explore = {
 // 公開書單總覽（Public Booklists Page）
 // ────────────────────────────────────────────────
 export const publicBooklists = {
-  metaTitle: "所有公開書單 — 百合坂",
+  metaTitle: "所有公開書單",
   metaDesc: "探索由其他讀者建立的公開書單，尋找更多百合作品。",
   pageTitle: "公開書單",
   pageDesc: "探索由讀者們建立的精選書單",

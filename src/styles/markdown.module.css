@@ -72,9 +72,10 @@
     margin: 1rem 0;
     padding-left: 1em;
     padding: 1px 1em;
-    border-left: 0.25em solid var(--color-pale-400);
-    color: var(--color-pale-600);
-    background-color: var(--color-pale-50);
+    border-left: 0.25em solid var(--color-pinky-300);
+    color: var(--color-brand-muted);
+    background-color: var(--color-brand-bg);
+    border-radius: 0 0.75rem 0.75rem 0;
 }
 
 .markdown ul,

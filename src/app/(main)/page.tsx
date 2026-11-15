@@ -1,7 +1,10 @@
+import { buildMetadata } from "@/lib/seo";
 import Carousel from "@/components/home/Carousel";
 import HomeShowcase from "@/components/home/HomeShowcase";
 import { listCarousels } from "@/lib/repositories/carouselRepository";
 import type { CarouselDisplay } from "@/types/carousel";
+
+export const metadata = buildMetadata({ path: "/" });
 
 export default async function Page() {
     let carouselItems: CarouselDisplay[] = [];

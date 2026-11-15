@@ -1,4 +1,5 @@
-import React from "react";
+import { IconLayoutGrid, IconList } from "@tabler/icons-react";
+import { segmentedGroupClass, segmentedItemClass } from "./segmentedStyles";
 
 interface ViewToggleProps {
     viewMode: "list" | "grid";
@@ -8,22 +9,29 @@ interface ViewToggleProps {
     className?: string;
 }
 
+/** 列表 / 網格檢視切換 */
 export default function ViewToggle({ viewMode, onChange, listTitle = "List View", gridTitle = "Grid View", className = "" }: ViewToggleProps) {
     return (
-        <div className={`flex items-center gap-1 rounded-lg border border-brand-border bg-white p-1 shadow-sm shrink-0 ${className}`}>
-            <button onClick={() => onChange("list")}
+        <div className={`${segmentedGroupClass} ${className}`} role="group">
+            <button
+                type="button"
+                onClick={() => onChange("list")}
                 title={listTitle}
-                className={`flex items-center justify-center w-7 h-7 rounded transition ${viewMode === "list" ? "bg-pink-100 text-pink-600" : "text-brand-soft hover:text-pink-500"}`}>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
+                aria-label={listTitle}
+                aria-pressed={viewMode === "list"}
+                className={segmentedItemClass(viewMode === "list", "h-7 w-7")}
+            >
+                <IconList size={16} />
             </button>
-            <button onClick={() => onChange("grid")}
+            <button
+                type="button"
+                onClick={() => onChange("grid")}
                 title={gridTitle}
-                className={`flex items-center justify-center w-7 h-7 rounded transition ${viewMode === "grid" ? "bg-pink-100 text-pink-600" : "text-brand-soft hover:text-pink-500"}`}>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                </svg>
+                aria-label={gridTitle}
+                aria-pressed={viewMode === "grid"}
+                className={segmentedItemClass(viewMode === "grid", "h-7 w-7")}
+            >
+                <IconLayoutGrid size={16} />
             </button>
         </div>
     );

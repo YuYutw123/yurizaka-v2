@@ -29,7 +29,6 @@ export default function WorklistToolbar({
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 className="w-full sm:max-w-[280px]"
-                radius="md"
             />
 
             {/* 排序 + 切換：右側對齊 */}

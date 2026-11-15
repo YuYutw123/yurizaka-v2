@@ -1,3 +1,4 @@
+import { buildMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,12 +17,7 @@ type SystemPageConfig = {
 export async function generateSystemPageMetadata(cfg: SystemPageConfig): Promise<Metadata> {
     const article = await getArticleBySlug(cfg.slug);
     const title = article?.title ?? cfg.title;
-    return {
-        title: `${title} — ${site.name}`,
-        description: cfg.description,
-        openGraph: { title, description: cfg.description, type: "website" },
-        alternates: { canonical: `/${cfg.slug}` },
-    };
+    return buildMetadata({ title, description: cfg.description, path: `/${cfg.slug}` });
 }
 
 export async function SystemPage({ slug, fallbackTitle }: { slug: string; fallbackTitle: string }) {

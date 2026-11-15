@@ -29,7 +29,7 @@ body {
     font-family: var(--font-noto-sans-tc);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: var(--color-pale-900);
+    color: var(--color-brand-text);
 }
 
 * {
@@ -42,7 +42,7 @@ img {
 }
 
 .spoiler {
-    background-color: var(--color-pale-300);
+    background-color: var(--color-pinky-200);
     color: transparent;
     cursor: pointer;
     border-radius: 6px;
@@ -52,7 +52,7 @@ img {
 
 .spoiler:hover {
     color: inherit;
-    background-color: var(--color-pale-50);
+    background-color: var(--color-pinky-50);
 }
 
 @keyframes fall {
@@ -116,19 +116,6 @@ img {
 
 .animate-petalFall {
     animation: petalFall linear infinite;
-}
-
-@theme {
-    --color-pale-50: #ECF4FF;
-    --color-pale-100: #DCE4F5;
-    --color-pale-200: #B9C7E2;
-    --color-pale-300: #94A8D0;
-    --color-pale-400: #748DC0;
-    --color-pale-500: #5F7CB7;
-    --color-pale-600: #5474B4;
-    --color-pale-700: #44639F;
-    --color-pale-800: #3A5890;
-    --color-pale-900: #2C4B80;
 }
 
 @theme {

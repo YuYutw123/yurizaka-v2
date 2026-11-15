@@ -1,7 +1,9 @@
 "use client";
 
+import { useUrlPagination } from "@/hooks/useUrlPagination";
+import Paginator from "@/components/ui/Paginator";
 import { useMemo, useState } from "react";
-import { Button, Loader, Pagination, SegmentedControl, Select, TextInput } from "@mantine/core";
+import { Button, Loader, SegmentedControl, Select, TextInput } from "@mantine/core";
 import { IconRefresh, IconSearch, IconTrash } from "@tabler/icons-react";
 import ImageCard from "./images/ImageCard";
 import { useStorageImages } from "./images/useStorageImages";
@@ -14,7 +16,7 @@ import { formatBytes } from "@/lib/utils";
 import { STORAGE_TOP_FOLDERS, topFolderOf } from "@/lib/storagePaths";
 
 const imgStr = dashStr.images;
-const PAGE_SIZE = 40;
+const PAGE_SIZE_OPTIONS = [20, 40, 80];
 const MAX_USAGE_LINES = 8;
 
 type UsageFilter = "all" | "used" | "unused";
@@ -38,7 +40,11 @@ export default function DashboardImageManager() {
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState<UsageFilter>("all");
     const [folder, setFolder] = useState<string>("");
-    const [page, setPage] = useState(1);
+    const { page, pageSize, setPage, setPageSize } = useUrlPagination({
+        pageSizeOptions: PAGE_SIZE_OPTIONS,
+        defaultPageSize: PAGE_SIZE_OPTIONS[1],
+        sizeStorageKey: "dashboard_images_page_size",
+    });
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [deletingPaths, setDeletingPaths] = useState<Set<string>>(new Set());
 
@@ -53,9 +59,9 @@ export default function DashboardImageManager() {
         });
     }, [images, query, filter, folder]);
 
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
     const currentPage = Math.min(page, totalPages);
-    const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const pageItems = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
     const totalSize = images.reduce((sum, img) => sum + img.size, 0);
 
     const toggleSelected = (path: string, on: boolean) =>
@@ -129,7 +135,6 @@ export default function DashboardImageManager() {
                                 ...STORAGE_TOP_FOLDERS.map((f) => ({ value: f, label: imgStr.folders[f] })),
                             ]}
                             allowDeselect={false}
-                            radius="md"
                             className="w-full sm:w-48"
                         />
                         <SegmentedControl
@@ -144,7 +149,6 @@ export default function DashboardImageManager() {
                                 { value: "unused", label: imgStr.filter.unused },
                             ]}
                             color="pink"
-                            radius="md"
                         />
                     </div>
 
@@ -214,11 +218,15 @@ export default function DashboardImageManager() {
                     </div>
                 )}
 
-                {totalPages > 1 && (
-                    <div className="mt-6 flex justify-center">
-                        <Pagination total={totalPages} value={currentPage} onChange={setPage} color="pink" />
-                    </div>
-                )}
+                <Paginator
+                    page={currentPage}
+                    total={filtered.length}
+                    pageSize={pageSize}
+                    onPageChange={setPage}
+                    onPageSizeChange={setPageSize}
+                    pageSizeOptions={PAGE_SIZE_OPTIONS}
+                    disabled={busy}
+                />
             </div>
         </div>
     );

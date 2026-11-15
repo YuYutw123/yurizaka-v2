@@ -1,11 +1,15 @@
 "use client";
 
-import { IconDotsVertical, IconEye, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { BLOG_PAGE_SIZE_COOKIE, BLOG_PAGE_SIZE_OPTIONS, parsePageSize } from "@/lib/pagination";
+import Paginator from "@/components/ui/Paginator";
+import { inputClass } from "@/components/ui/fieldStyles";
+import Button from "@/components/ui/Button";
 import Link from "next/link";
+import { IconDotsVertical, IconEye, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { formatDate } from "@/lib/utils";
-import { Pagination, Table, Badge, Menu, ActionIcon, Text, Group } from "@mantine/core";
+import { Table, Badge, Menu, ActionIcon, Text, Group } from "@mantine/core";
 import type { Article } from "@/types/article";
 import type { ArticleSortKey } from "@/lib/repositories/articleRepository";
 import { dashboard as dashStr } from "@/lib/strings";
@@ -14,7 +18,6 @@ interface DashboardBlogManagerProps {
     initialArticles: Article[];
     total: number;
     currentPage: number;
-    totalPages: number;
     pageSize: number;
     search: string;
     sort: ArticleSortKey;
@@ -34,7 +37,7 @@ const STATUS_OPTIONS = [
     { label: dashStr.blog.statusOptions.draft, value: "draft" },
 ];
 
-export default function DashboardBlogManager({ initialArticles, total, currentPage, totalPages, pageSize, search, sort, status }: DashboardBlogManagerProps) {
+export default function DashboardBlogManager({ initialArticles, total, currentPage, pageSize, search, sort, status }: DashboardBlogManagerProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -87,13 +90,14 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                     <h1 className="text-3xl font-bold text-[#2d1c26]">{dashStr.blog.pageTitle}</h1>
                     <p className="mt-1 text-sm text-[#8c7382]">{dashStr.blog.pageDesc}</p>
                 </div>
-                <Link
+                <Button
+                    variant="primary"
+                    size="sm"
                     href="/dashboard/blog/new"
-                    className="inline-flex items-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 w-fit"
                 >
-                    <IconPlus size={20} />
+                    <IconPlus size={16} />
                     <span>{dashStr.blog.addArticle}</span>
-                </Link>
+                </Button>
             </div>
 
             <section className="space-y-4">
@@ -103,14 +107,15 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder={dashStr.blog.searchPlaceholder}
-                            className="rounded-lg border border-[#f3d5e4] px-3 h-[38px] text-sm"
+                            className={inputClass({ className: "w-auto! h-[38px] py-0!" })}
                         />
-                        <button
+                        <Button
+                            variant="primary"
+                            size="sm"
                             type="submit"
-                            className="rounded-lg bg-pink-600 px-4 h-[38px] text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700 flex items-center justify-center cursor-pointer"
                         >
                             {dashStr.blog.search}
-                        </button>
+                        </Button>
                     </form>
                     <div className="flex items-center gap-3">
                         <label className="flex items-center gap-2 text-sm text-[#6b5462]">
@@ -118,7 +123,7 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                             <select
                                 value={sort}
                                 onChange={handleSortChange}
-                                className="rounded-lg border border-[#f3d5e4] px-3 h-[38px] text-sm bg-white"
+                                className={inputClass({ className: "w-auto! h-[38px] py-0! bg-white" })}
                             >
                                 {SORT_OPTIONS.map((option) => (
                                     <option key={option.value} value={option.value}>
@@ -132,7 +137,7 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                             <select
                                 value={statusFilter}
                                 onChange={handleStatusChange}
-                                className="rounded-lg border border-[#f3d5e4] px-3 h-[38px] text-sm bg-white"
+                                className={inputClass({ className: "w-auto! h-[38px] py-0! bg-white" })}
                             >
                                 {STATUS_OPTIONS.map((option) => (
                                     <option key={option.value} value={option.value}>
@@ -240,19 +245,20 @@ export default function DashboardBlogManager({ initialArticles, total, currentPa
                     </div>
                 )}
 
-                {totalPages > 1 && (
-                    <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-pink-50 pt-4 sm:flex-row">
-                        <div className="text-sm text-[#a48a99]">
-                            {dashStr.blog.totalCount(total, pageSize)}
-                        </div>
-                        <Pagination
-                            total={totalPages}
-                            value={currentPage}
-                            onChange={(p: number) => updateQuery({ page: p.toString() })}
-                            color="pink"
-                        />
-                    </div>
-                )}
+                <Paginator
+                    page={currentPage}
+                    total={total}
+                    pageSize={pageSize}
+                    onPageChange={(p) => updateQuery({ page: p.toString() })}
+                    onPageSizeChange={(size) => {
+                        // 只接受允許的選項，寫入 cookie 後回到第 1 頁並重新取得資料
+                        const next = parsePageSize(String(size), BLOG_PAGE_SIZE_OPTIONS);
+                        document.cookie = `${BLOG_PAGE_SIZE_COOKIE}=${next}; path=/dashboard; max-age=31536000; samesite=lax`;
+                        updateQuery({ page: undefined, size: undefined });
+                        router.refresh();
+                    }}
+                    pageSizeOptions={BLOG_PAGE_SIZE_OPTIONS}
+                />
             </section>
         </div>
     );

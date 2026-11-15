@@ -1,5 +1,7 @@
 "use client";
 
+import { useUrlPagination } from "@/hooks/useUrlPagination";
+import Paginator from "@/components/ui/Paginator";
 import { STORAGE_TARGET_TYPE } from "@/lib/auditTargets";
 import { IconEye, IconRestore } from "@tabler/icons-react";
 import { useEffect, useState, useCallback } from "react";
@@ -10,7 +12,6 @@ import {
     Badge,
     ActionIcon,
     Loader,
-    Pagination,
     Button,
     Modal,
     Code,
@@ -43,13 +44,17 @@ const ACTION_COLORS: Record<string, string> = {
     DELETE: "red",
 };
 
+const LOG_PAGE_SIZE_OPTIONS = [20, 50, 100];
+
 export default function DashboardLogManager() {
     const dialog = useCustomDialog();
     const [logs, setLogs] = useState<AuditLog[]>([]);
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
-    const [page, setPage] = useState(1);
-    const limit = 20;
+    const { page, pageSize: limit, setPage, setPageSize: setLimit } = useUrlPagination({
+        pageSizeOptions: LOG_PAGE_SIZE_OPTIONS,
+        sizeStorageKey: "dashboard_logs_page_size",
+    });
 
     const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
     const [opened, { open, close }] = useDisclosure(false);
@@ -105,7 +110,6 @@ export default function DashboardLogManager() {
         open();
     };
 
-    const totalPages = Math.ceil(total / limit);
 
     return (
         <div className="space-y-6">
@@ -193,19 +197,15 @@ export default function DashboardLogManager() {
                     )}
                 </div>
 
-                {totalPages > 1 && (
-                    <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-pink-50 pt-4 sm:flex-row">
-                        <div className="text-sm text-[#a48a99]">
-                            {dashStr.logs.totalCount(total)}
-                        </div>
-                        <Pagination
-                            total={totalPages}
-                            value={page}
-                            onChange={setPage}
-                            color="pink"
-                        />
-                    </div>
-                )}
+                <Paginator
+                    page={page}
+                    total={total}
+                    pageSize={limit}
+                    onPageChange={setPage}
+                    onPageSizeChange={setLimit}
+                    pageSizeOptions={LOG_PAGE_SIZE_OPTIONS}
+                    disabled={loading}
+                />
             </div>
 
             <Modal opened={opened} onClose={close} title={dashStr.logs.detailsTitle} size="lg" radius="md">

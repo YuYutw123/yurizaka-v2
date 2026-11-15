@@ -1,14 +1,20 @@
 "use client";
 
+import { loadSessionState, saveSessionState } from "@/lib/sessionState";
+import { parsePage, parsePageSize } from "@/lib/pagination";
+import Paginator from "@/components/ui/Paginator";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Group, Loader, Pagination, Select, TextInput } from "@mantine/core";
+import { Group, Loader, Select, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { IconSearch } from "@tabler/icons-react";
 import BookTable from "./BookTable";
 import type { TypeItem } from "./types";
 import type { BookRecord } from "@/types/book";
 import { dashboard as dashStr } from "@/lib/strings";
+
+const BOOK_PAGE_SIZE_OPTIONS = [20, 50, 100];
+const LIMIT_STORAGE_KEY = "dashboard_books_page_size";
 
 const SORT_TO_API: Record<string, string> = {
     dateDesc: "publish-date-desc",
@@ -27,8 +33,14 @@ export default function BooksTab({ types }: BooksTabProps) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
-    const page = Number(searchParams.get("page")) || 1;
-    const limit = Number(searchParams.get("limit")) || 20;
+    // 網址參數一律驗證成合法整數，避免被竄改成任意字串或超大數量
+    const page = parsePage(searchParams.get("page"));
+    // 每頁筆數不放進網址，記在 sessionStorage
+    const [limit, setLimit] = useState(BOOK_PAGE_SIZE_OPTIONS[0]);
+    useEffect(() => {
+        const saved = loadSessionState<{ size: number }>(LIMIT_STORAGE_KEY)?.size;
+        if (saved !== undefined) setLimit(parsePageSize(String(saved), BOOK_PAGE_SIZE_OPTIONS));
+    }, []);
     const search = searchParams.get("search") || "";
     const sort = searchParams.get("sort") || "dateDesc";
     const selectedType = searchParams.get("type") || "";
@@ -98,8 +110,6 @@ export default function BooksTab({ types }: BooksTabProps) {
         }
     };
 
-    const totalPages = Math.ceil(total / limit);
-
     return (
         <div className="rounded-2xl border border-pink-100 bg-white p-4 sm:p-6 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
@@ -118,7 +128,6 @@ export default function BooksTab({ types }: BooksTabProps) {
                         onChange={(val) => updateQueryParams({ type: val || "", page: 1 })}
                         data={[{ value: "", label: dashStr.books.filterTypeAll }, ...types.map((t) => ({ value: t.name, label: t.name }))]}
                         className="w-32 sm:w-40"
-                        radius="md"
                     />
                     <Select
                         placeholder={dashStr.books.sortLabel}
@@ -129,7 +138,6 @@ export default function BooksTab({ types }: BooksTabProps) {
                             label: dashStr.books.sortOptions[value as keyof typeof dashStr.books.sortOptions],
                         }))}
                         className="w-40"
-                        radius="md"
                     />
                 </Group>
             </div>
@@ -146,12 +154,20 @@ export default function BooksTab({ types }: BooksTabProps) {
                 )}
             </div>
 
-            {totalPages > 1 && (
-                <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-pink-50 pt-4 sm:flex-row">
-                    <div className="text-sm text-brand-soft">{dashStr.books.totalCount(total, limit)}</div>
-                    <Pagination total={totalPages} value={page} onChange={(p) => updateQueryParams({ page: p })} color="pink" />
-                </div>
-            )}
+            <Paginator
+                page={page}
+                total={total}
+                pageSize={limit}
+                onPageChange={(p) => updateQueryParams({ page: p })}
+                onPageSizeChange={(size) => {
+                    const next = parsePageSize(String(size), BOOK_PAGE_SIZE_OPTIONS);
+                    setLimit(next);
+                    saveSessionState(LIMIT_STORAGE_KEY, { size: next });
+                    updateQueryParams({ page: 1, limit: null });
+                }}
+                pageSizeOptions={BOOK_PAGE_SIZE_OPTIONS}
+                disabled={loading}
+            />
         </div>
     );
 }

@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Badge, Button, Select, Table } from "@mantine/core";
 import { IconEyeOff } from "@tabler/icons-react";
 import { useCustomDialog } from "@/components/providers/CustomDialogProvider";
-import TablePager from "./TablePager";
+import Paginator from "@/components/ui/Paginator";
 import { useAdminList } from "./useAdminList";
 import { useSuspendUser } from "./useSuspendUser";
-import { DEFAULT_SORT, type AdminBooklist } from "./types";
+import { DEFAULT_SORT, PAGE_LIMIT, PAGE_SIZE_OPTIONS, type AdminBooklist } from "./types";
 import { dashboard as dashStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
 
@@ -21,13 +21,15 @@ const SORT_OPTIONS = [
 export default function BooklistsTab({ active }: { active: boolean }) {
     const dialog = useCustomDialog();
     const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(PAGE_LIMIT);
     const [sort, setSort] = useState(DEFAULT_SORT);
 
-    const { items: booklists, loading, refetch, totalPages } = useAdminList<AdminBooklist>({
+    const { items: booklists, loading, refetch, total } = useAdminList<AdminBooklist>({
         endpoint: "/api/admin/booklists",
         dataKey: "booklists",
         page,
         sort,
+        pageSize,
         enabled: active,
     });
     const suspendUser = useSuspendUser(refetch);
@@ -54,7 +56,6 @@ export default function BooklistsTab({ active }: { active: boolean }) {
                         setPage(1);
                     }}
                     data={SORT_OPTIONS}
-                    radius="md"
                 />
             </div>
             <div className="relative overflow-x-auto">
@@ -115,7 +116,18 @@ export default function BooklistsTab({ active }: { active: boolean }) {
                     </Table.Tbody>
                 </Table>
             </div>
-            <TablePager totalPages={totalPages} page={page} onChange={setPage} />
+            <Paginator
+                page={page}
+                total={total}
+                pageSize={pageSize}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                    setPageSize(size);
+                    setPage(1);
+                }}
+                pageSizeOptions={PAGE_SIZE_OPTIONS}
+                disabled={loading}
+            />
         </>
     );
 }

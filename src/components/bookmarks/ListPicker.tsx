@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { IconBookmarkFilled, IconLock, IconLockOpen, IconShare, IconTrash } from "@tabler/icons-react";
 import CreateListForm from "./CreateListForm";
+import { ToggleChip } from "@/components/ui/Chip";
 import type { ActiveListId, BookList } from "./types";
 import { bookmarks as bmStr } from "@/lib/strings";
 
@@ -19,11 +20,6 @@ type ListPickerProps = {
     onCopyLink: (list: BookList) => void;
     onDelete: (list: BookList) => Promise<void>;
 };
-
-const chipClass = (active: boolean) =>
-    `px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition flex items-center gap-1.5 ${
-        active ? "bg-pink-500 text-white border-pink-500 shadow-sm" : "bg-white text-brand-text border-brand-border hover:bg-pink-50/50"
-    }`;
 
 const rowClass = (active: boolean) =>
     `w-full flex items-center justify-between px-4 py-2 text-sm transition ${
@@ -49,18 +45,18 @@ export default function ListPicker(props: ListPickerProps) {
             {/* ── 行動端：書單選擇滑動列 */}
             <div className="md:hidden">
                 <div className="flex gap-2 overflow-x-auto pb-3 -mx-4 px-4 scrollbar-none scroll-smooth">
-                    <button onClick={() => onSelect("all")} className={chipClass(activeListId === "all")}>
+                    <ToggleChip active={activeListId === "all"} onClick={() => onSelect("all")}>
                         {bmStr.allBookmarks} ({totalCount})
-                    </button>
-                    <button onClick={() => onSelect("uncategorized")} className={chipClass(activeListId === "uncategorized")}>
+                    </ToggleChip>
+                    <ToggleChip active={activeListId === "uncategorized"} onClick={() => onSelect("uncategorized")}>
                         {bmStr.uncategorized} ({uncategorizedCount})
-                    </button>
+                    </ToggleChip>
                     {lists.map((list) => (
-                        <button key={list.id} onClick={() => onSelect(list.id)} className={chipClass(activeListId === list.id)}>
+                        <ToggleChip key={list.id} active={activeListId === list.id} onClick={() => onSelect(list.id)}>
                             <span>{list.name}</span>
                             {list.is_public && <span className="w-1.5 h-1.5 rounded-full bg-green-400 shrink-0" />}
                             <span className="opacity-70">({list.book_count})</span>
-                        </button>
+                        </ToggleChip>
                     ))}
                     <CreateListForm variant="chip" open={creatingList} onOpenChange={onCreatingListChange} onCreate={onCreate} />
                 </div>

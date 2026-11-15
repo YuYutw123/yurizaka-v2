@@ -53,7 +53,6 @@ export default function CategoryForm({ editing, onSubmit, onCancel }: CategoryFo
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
-                    radius="md"
                 />
                 <NumberInput
                     label={dashStr.books.categorySortLabel}
@@ -61,7 +60,6 @@ export default function CategoryForm({ editing, onSubmit, onCancel }: CategoryFo
                     value={sortOrder}
                     onChange={(val) => setSortOrder(typeof val === "number" ? val : 0)}
                     min={0}
-                    radius="md"
                 />
             </div>
 
@@ -78,7 +76,6 @@ export default function CategoryForm({ editing, onSubmit, onCancel }: CategoryFo
                                     updateColumn(index, { key, label: AVAILABLE_COLUMNS.find((k) => k.value === key)?.defaultLabel || "" });
                                 }}
                                 data={AVAILABLE_COLUMNS}
-                                radius="md"
                                 className="flex-1"
                             />
                             <TextInput
@@ -86,7 +83,6 @@ export default function CategoryForm({ editing, onSubmit, onCancel }: CategoryFo
                                 value={col.label}
                                 onChange={(e) => updateColumn(index, { label: e.target.value })}
                                 placeholder={dashStr.books.categoryColumnNamePlaceholder}
-                                radius="md"
                                 className="flex-1"
                                 required
                             />
@@ -107,7 +103,6 @@ export default function CategoryForm({ editing, onSubmit, onCancel }: CategoryFo
                     color="pink"
                     onClick={() => setColumns((prev) => [...prev, { key: "title", label: dashStr.books.columns.title }])}
                     mt="md"
-                    radius="md"
                 >
                     {dashStr.books.addCategoryColumn}
                 </Button>
@@ -115,11 +110,11 @@ export default function CategoryForm({ editing, onSubmit, onCancel }: CategoryFo
 
             <Group justify="flex-end" className="pt-2">
                 {editing && (
-                    <Button variant="subtle" color="gray" radius="md" onClick={onCancel}>
+                    <Button variant="subtle" color="gray" onClick={onCancel}>
                         {dashStr.books.cancel}
                     </Button>
                 )}
-                <Button color="pink" radius="md" onClick={submit} loading={saving} disabled={!name.trim()}>
+                <Button color="pink" onClick={submit} loading={saving} disabled={!name.trim()}>
                     {editing ? dashStr.books.saveCategory : dashStr.books.addCategory}
                 </Button>
             </Group>

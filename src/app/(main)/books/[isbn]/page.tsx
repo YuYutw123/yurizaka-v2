@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { NO_INDEX, absoluteUrl, breadcrumbJsonLd, buildMetadata, plainTextExcerpt } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -78,7 +80,7 @@ async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { isbn } = await params;
     const book = await fetchBook(isbn);
-    if (!book) return { title: booksStr.bookNotFound };
+    if (!book) return { title: booksStr.bookNotFound, robots: NO_INDEX };
 
     const title = book.title ?? booksStr.unknownTitle;
     const parts = [
@@ -86,32 +88,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         book.publisher && `${booksStr.publisher}：${book.publisher}`,
         book.edition && book.edition,
     ].filter(Boolean);
-    const description = book.description
-        ? (book.description.length > 150 ? `${book.description.slice(0, 150)}...` : book.description)
-        : (parts.length
-            ? booksStr.metaDesc(title, parts as string[])
-            : booksStr.metaDesc(title, parts as string[]));
+    const description = book.description ? plainTextExcerpt(book.description) : booksStr.metaDesc(title, parts as string[]);
 
-    return {
+    return buildMetadata({
         title: booksStr.metaTitle(title),
         description,
-        openGraph: {
-            title,
-            description,
-            type: "book",
-            ...(book.image_url ? { images: [{ url: book.image_url, width: 400, alt: title }] } : {}),
-            siteName: booksStr.siteName,
-        },
-        twitter: {
-            card: "summary",
-            title,
-            description,
-            ...(book.image_url ? { images: [book.image_url] } : {}),
-        },
-        alternates: {
-            canonical: `/books/${isbn}`,
-        },
-    };
+        path: `/books/${isbn}`,
+        type: "book",
+        images: book.image_url ? [{ url: book.image_url, alt: title }] : undefined,
+    });
 }
 
 export default async function BookDetailPage({ params }: PageProps) {
@@ -156,12 +141,17 @@ export default async function BookDetailPage({ params }: PageProps) {
         ...(book.publish_date ? { datePublished: book.publish_date } : {}),
         ...(book.image_url ? { image: book.image_url } : {}),
         ...(book.language ? { inLanguage: book.language } : {}),
-        url: `https://yurizaka.com/books/${isbn}`,
+        url: absoluteUrl(`/books/${isbn}`),
     };
+    const breadcrumb = breadcrumbJsonLd([
+        { name: spStr.breadcrumbHome, path: "/" },
+        { name: navStr.items.worklist, path: "/worklist" },
+        { name: book.title ?? booksStr.unnamedBook, path: `/books/${isbn}` },
+    ]);
 
     return (
         <main className="bg-white md:bg-[#f7eef4] px-4 md:px-6 py-12 md:px-24  min-h-[80vh]">
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <JsonLd data={[jsonLd, breadcrumb]} />
             <div className="mx-auto w-full max-w-5xl space-y-6">
                 <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
                     <nav className="text-sm text-[#6b5462] flex-1 min-w-0 w-full" aria-label="Breadcrumb">

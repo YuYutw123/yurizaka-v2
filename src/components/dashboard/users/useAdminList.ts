@@ -12,11 +12,13 @@ type AdminListOptions = {
     /** 格式為 `${field}_asc` 或 `${field}_desc` */
     sort: string;
     search?: string;
+    /** 每頁筆數，預設 PAGE_LIMIT */
+    pageSize?: number;
     /** 分頁未啟用時不發請求，保留既有資料 */
     enabled: boolean;
 };
 
-export function useAdminList<T>({ endpoint, dataKey, page, sort, search, enabled }: AdminListOptions) {
+export function useAdminList<T>({ endpoint, dataKey, page, sort, search, pageSize = PAGE_LIMIT, enabled }: AdminListOptions) {
     const [items, setItems] = useState<T[]>([]);
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(false);
@@ -26,7 +28,7 @@ export function useAdminList<T>({ endpoint, dataKey, page, sort, search, enabled
         try {
             const params = new URLSearchParams({
                 page: String(page),
-                limit: String(PAGE_LIMIT),
+                limit: String(pageSize),
                 sortBy: sort.replace(/_(asc|desc)$/, ""),
                 sortOrder: sort.endsWith("_asc") ? "asc" : "desc",
             });
@@ -41,13 +43,13 @@ export function useAdminList<T>({ endpoint, dataKey, page, sort, search, enabled
         } finally {
             setLoading(false);
         }
-    }, [endpoint, dataKey, page, sort, search]);
+    }, [endpoint, dataKey, page, sort, search, pageSize]);
 
     useEffect(() => {
         if (enabled) void refetch();
     }, [enabled, refetch]);
 
-    return { items, total, loading, refetch, totalPages: Math.ceil(total / PAGE_LIMIT) };
+    return { items, total, loading, refetch };
 }
 
 /** 從 API 錯誤回應取出可顯示的訊息 */

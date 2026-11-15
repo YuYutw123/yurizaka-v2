@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { seo as seoStr } from "@/lib/strings";
+import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -11,12 +13,15 @@ import PageHero from "@/components/ui/PageHero";
 import BooklistsControls from "./BooklistsControls";
 import "@/styles/globals.css";
 
-export const metadata: Metadata = {
-    title: pbStr.metaTitle,
-    description: pbStr.metaDesc,
-};
-
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export async function generateMetadata(props: { searchParams: SearchParams }): Promise<Metadata> {
+    const searchParams = await props.searchParams;
+    const q = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
+    const base = buildMetadata({ title: pbStr.metaTitle, description: pbStr.metaDesc, path: "/booklists" });
+    return q ? { ...base, title: seoStr.booklistSearchTitle(q), robots: { index: false, follow: true } } : base;
+}
+
 
 export default async function PublicBooklistsPage(props: { searchParams: SearchParams }) {
     const searchParams = await props.searchParams;

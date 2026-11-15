@@ -1,5 +1,6 @@
 "use client";
 
+import { posts as postsStr } from "@/lib/strings";
 import { useEffect, useState } from "react";
 
 type HeroProps = {
@@ -32,12 +33,12 @@ export default function PostHero({ imageUrl, title, date, category, tags }: Hero
                     alt="Site banner"
                     className="absolute inset-0 h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 shadow-[inset_0_0_8px_theme(colors.pale.300/0.80)]" />
+                <div className="absolute inset-0 shadow-[inset_0_0_8px_rgba(251,207,232,0.8)]" />
                 {(title || date || category || (tags && tags.length > 0)) && (
-                    <div className="shadow-sm shadow-pale-900 w-[70%] md:w-[50%] h-[40%] bg-pale-50/80 text-pale-800 font-bold p-4 rounded-md z-10 text-center items-center flex flex-col justify-center backdrop-blur relative top-6">
+                    <div className="shadow-md w-[70%] md:w-[50%] h-[40%] bg-white/80 text-brand-text font-bold p-4 rounded-2xl border border-white/60 z-10 text-center items-center flex flex-col justify-center backdrop-blur relative top-6">
                         <p className="text-xl md:text-2xl"></p>
-                        <p className="text-2xl md:text-4xl text-pale-900 mb-2">{title}</p>
-                        <p className="text-xs text-pale-500">更新於{date}</p>
+                        <p className="text-2xl md:text-4xl text-brand-text mb-2">{title}</p>
+                        <p className="text-xs text-brand-muted">{date && postsStr.updatedAt(date)}</p>
                     </div>
                 )}
             </div>

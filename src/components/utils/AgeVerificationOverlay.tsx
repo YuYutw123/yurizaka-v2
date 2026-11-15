@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/ui/Button";
 import React, { useEffect, useState } from 'react';
 import { ageVerification as text } from '@/lib/strings';
 
@@ -41,19 +42,24 @@ export default function AgeVerificationOverlay() {
                 </p>
 
                 <div className="space-y-4">
-                    <button
+                    <Button
+                        variant="primary"
+                        size="md"
+                        fullWidth
+                        className="py-3! text-base!"
                         onClick={handleConfirm}
-                        className="w-full py-3 px-6 bg-pink-600 text-white font-semibold text-xl rounded-xl hover:bg-pink-700 transition duration-300 transform"
                     >
                         {text.confirm}
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
+                        size="md"
+                        fullWidth
+                        className="py-3! text-base!"
                         onClick={handleCancel}
-                        className="w-full py-3 px-6 bg-white border border-[#f3d5e4] text-[#8c7382] font-semibold rounded-xl hover:bg-pink-50 transition duration-300"
                     >
                         {text.cancel}
-                    </button>
+                    </Button>
                 </div>
 
                 <p className="text-xs text-[#a48a99] mt-6">

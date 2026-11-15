@@ -109,6 +109,32 @@ rounded-2xl border border-[#f3d5e4] bg-white shadow-sm
 hover:shadow-md hover:border-pink-300 transition duration-200
 ```
 
+### 3.3.1 Design System (Buttons, Chips, Inputs)
+
+The reference style is the header of the "My Bookmarks" page (white button with a pink border + pill count chip). **Never hand-write button / chip / input classes** — use the primitives in `components/ui/`:
+
+| Need | Use | Notes |
+|---|---|---|
+| Text button / link | `<Button variant size icon loading href>` | variants: `secondary` (default) / `primary` / `danger` / `ghost`; sizes `xs` (default) / `sm` / `md`; `href` renders a Next `Link`; `loading` disables automatically |
+| Round icon-only button | `<IconButton label tone size>` | `label` is required (aria-label + title); tones `secondary` / `danger` / `active` / `ghost` |
+| Count / status tag | `<Chip tone size>` | pill; tones `pink` / `neutral` / `success` / `danger` |
+| Toggleable filter / tab | `<ToggleChip active>` | pill; exposes `aria-pressed` |
+| Segmented switch (list/grid…) | `segmentedGroupClass` + `segmentedItemClass(active)` | see `ViewToggle` |
+| Native input / textarea / select | `inputClass({ size, icon, className })` | `icon: "left" \| "both"` sets icon padding |
+| Hand-made dropdown menu | `menuPanelClass` + `menuItemClass(tone)` | |
+| Mantine components | use as-is | the theme (`MantineWrapper`) already applies the radius rules below |
+
+**Radius rules** (nested: outer containers are rounder than what they contain):
+
+| Element | Radius |
+|---|---|
+| Cards, sections, modals | 16px `rounded-2xl` |
+| Buttons, inputs, selects, dropdown menus | 12px `rounded-xl` (Mantine controls default to the same) |
+| Chips, badges, counts, avatars | pill `rounded-full` (Mantine `Badge` defaults to pill) |
+| Small elements inside cards (checkbox, thumbnails) | 8px `rounded-lg` |
+
+When overriding a utility that the primitive already sets (e.g. width, padding), use Tailwind v4's trailing important modifier: `className="w-48!"`.
+
 ### 3.4 Page Hero Styling
 
 All hero sections must use the unified, simplified styling. The standard `PageHero` component provides a clean layout without background blur orbs or heavy borders.
@@ -203,6 +229,11 @@ Before building a new page or feature, **always check if the following reusable 
 | `BookCoverPlaceholder` | `size?: "xs"\|"sm"\|"md"\|"lg"`, `bordered?`, `label?` | The only allowed "no cover" display (book icon + 無封面) |
 | `ViewToggle` | `value: "grid"\|"list"`, `onChange` | Grid/List view toggle buttons |
 | `SectionHeading` | `children`, `rightSlot?` | H2 section header with a pink accent line |
+| `Button` | `variant?`, `size?`, `icon?`, `loading?`, `href?` | Every text button / button-like link |
+| `IconButton` | `label`, `tone?`, `size?`, `loading?` | Round icon-only buttons |
+| `Chip` / `ToggleChip` | `tone?` / `active` | Pill tags, counts and toggle filters |
+| `RunningLoader` | `size?` | The 跑跑跑 loading animation |
+| `Paginator` | `page`, `total`, `pageSize`, `onPageChange`, `onPageSizeChange?`, `pageSizeOptions?` | The only allowed pagination, always one row — range text on the left, page numbers + per-page select on the right; it measures its container and condenses page numbers (`‹ 1 … 4 5 6 … 42 ›` → `‹ 1 … 5 … 42 ›` → `1 … 5 … 42`) instead of wrapping; on phones the per-page select moves up beside the range text and the page numbers take their own row so the previous / next arrows are always kept (the page number is synced to the URL as `?page=` via `useUrlPagination`; page size is never put in the URL — keep it in state / sessionStorage). Never use Mantine `Pagination` directly |
 
 ---
 
@@ -291,3 +322,15 @@ import { formatDate, timeAgo } from "@/lib/utils";
   - `commit-msg` → `scripts/check-commit-msg.mjs` enforces `<type>(scope?): <description>` (see §9; also allows `test`, `ci`, `perf`, `build`, `revert`)
   - `pre-push` → `pnpm typecheck && pnpm test`
   - Do not bypass hooks with `--no-verify` unless explicitly asked.
+
+## 16. SEO
+
+All helpers live in `src/lib/seo.ts`.
+
+- **Every public page** sets metadata with `buildMetadata({ title, description, path, images?, type?, noIndex? })`. It generates canonical, Open Graph, Twitter card and robots together. Never set `alternates.canonical` in a layout — it would be inherited by every child page.
+- **Titles** must not contain the site name; the root `title.template` appends `| 百合坂`.
+- **Descriptions** from Markdown / HTML go through `plainTextExcerpt()`. Never derive a description from content that is hidden (e.g. password-protected posts).
+- **noindex**: dashboard, settings, login and search-result pages (`?q=`) use `NO_INDEX` / `{ index: false, follow: true }`.
+- **Structured data**: render with `<JsonLd data={...} />` (`components/seo/JsonLd`), which escapes `</script>`. Never use `JSON.stringify` inside `dangerouslySetInnerHTML` directly. Builders: `siteJsonLd`, `breadcrumbJsonLd`, `articleJsonLd`.
+- **Sitemap** (`app/sitemap.ts`) queries the database via `sitemapRepository`; add new public content types there.
+- Default share image: `app/opengraph-image.tsx` (1200×630).

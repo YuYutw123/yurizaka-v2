@@ -4,6 +4,10 @@ import { useState } from "react";
 import { IconLock, IconLockOpen, IconPencil, IconShare, IconTrash } from "@tabler/icons-react";
 import type { BookList } from "./types";
 import { bookmarks as bmStr } from "@/lib/strings";
+import Button from "@/components/ui/Button";
+import Chip from "@/components/ui/Chip";
+import IconButton from "@/components/ui/IconButton";
+import { inputClass } from "@/components/ui/fieldStyles";
 
 type ActiveListPanelProps = {
     list: BookList;
@@ -13,9 +17,6 @@ type ActiveListPanelProps = {
     onCopyLink: () => void;
     onDelete: () => Promise<void>;
 };
-
-const actionButton =
-    "inline-flex items-center gap-1 rounded-xl border border-pink-100 bg-white px-3 py-1.5 text-xs font-semibold text-pink-700 hover:bg-pink-50 hover:border-pink-200 transition disabled:opacity-50";
 
 /** 選取自訂書單時顯示的詳情卡：名稱、描述、公開狀態與刪除。 */
 export default function ActiveListPanel({ list, onRename, onSaveDescription, onTogglePublic, onCopyLink, onDelete }: ActiveListPanelProps) {
@@ -71,60 +72,53 @@ export default function ActiveListPanel({ list, onRename, onSaveDescription, onT
                                     if (e.key === "Enter") void saveName();
                                     if (e.key === "Escape") setEditingName(false);
                                 }}
-                                className="rounded-lg border border-brand-border px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-pink-300 w-48"
+                                className={inputClass({ className: "w-48!" })}
                             />
-                            <button onClick={saveName} disabled={savingName} className="text-xs font-semibold text-pink-600 hover:text-pink-700">
-                                {savingName ? bmStr.saving : bmStr.save}
-                            </button>
-                            <button onClick={() => setEditingName(false)} className="text-xs text-brand-soft hover:text-brand-muted">
-                                {bmStr.cancel}
-                            </button>
+                            <Button variant="primary" onClick={saveName} loading={savingName}>
+                                {bmStr.save}
+                            </Button>
+                            <Button onClick={() => setEditingName(false)}>{bmStr.cancel}</Button>
                         </div>
                     ) : (
                         <div className="group flex items-center gap-2">
                             <h2 className="text-xl font-bold text-brand-text">{list.name}</h2>
-                            <button
+                            <IconButton
+                                label={bmStr.editListName}
+                                size="xs"
+                                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                                 onClick={() => {
                                     setEditingName(true);
                                     setNameValue(list.name);
                                 }}
-                                className="opacity-0 group-hover:opacity-100 p-1 text-brand-soft hover:text-pink-600 transition"
                             >
-                                <IconPencil size={16} />
-                            </button>
+                                <IconPencil size={13} />
+                            </IconButton>
                         </div>
                     )}
                     {list.is_public ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700 border border-green-100">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                        <Chip tone="success" icon={<span className="h-1.5 w-1.5 rounded-full bg-green-500" />}>
                             {bmStr.publicBadge}
-                        </span>
+                        </Chip>
                     ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-pink-50/50 px-2.5 py-0.5 text-xs font-medium text-pink-700 border border-pink-100">
-                            <span className="w-1.5 h-1.5 rounded-full bg-pink-400" />
-                            {bmStr.privateBadge}
-                        </span>
+                        <Chip icon={<span className="h-1.5 w-1.5 rounded-full bg-pink-400" />}>{bmStr.privateBadge}</Chip>
                     )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <button onClick={() => run(onTogglePublic)} disabled={busy} className={actionButton}>
-                        {list.is_public ? <IconLock size={14} /> : <IconLockOpen size={14} />}
-                        {list.is_public ? bmStr.setPrivate : bmStr.setPublic}
-                    </button>
-                    {list.is_public && (
-                        <button onClick={onCopyLink} className={actionButton}>
-                            <IconShare size={14} />
-                            {bmStr.copyLink}
-                        </button>
-                    )}
-                    <button
-                        onClick={() => run(onDelete)}
+                    <Button
+                        onClick={() => run(onTogglePublic)}
                         disabled={busy}
-                        className="inline-flex items-center gap-1 rounded-xl border border-rose-100 bg-rose-50/20 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition disabled:opacity-50"
+                        icon={list.is_public ? <IconLock size={14} /> : <IconLockOpen size={14} />}
                     >
-                        <IconTrash size={14} />
+                        {list.is_public ? bmStr.setPrivate : bmStr.setPublic}
+                    </Button>
+                    {list.is_public && (
+                        <Button onClick={onCopyLink} icon={<IconShare size={14} />}>
+                            {bmStr.copyLink}
+                        </Button>
+                    )}
+                    <Button variant="danger" onClick={() => run(onDelete)} disabled={busy} icon={<IconTrash size={14} />}>
                         {bmStr.deleteList}
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -138,22 +132,13 @@ export default function ActiveListPanel({ list, onRename, onSaveDescription, onT
                             onChange={(e) => setDescValue(e.target.value)}
                             rows={3}
                             placeholder={bmStr.descPlaceholder}
-                            className="w-full resize-none rounded-xl border border-brand-border px-3 py-2 text-sm text-brand-text focus:outline-none focus:ring-1 focus:ring-pink-300"
+                            className={inputClass({ className: "resize-none" })}
                         />
                         <div className="flex gap-2 justify-end">
-                            <button
-                                onClick={saveDescription}
-                                disabled={savingDesc}
-                                className="rounded-xl bg-pink-500 px-4 py-1.5 text-xs font-bold text-white hover:bg-pink-600 disabled:opacity-50 transition"
-                            >
-                                {savingDesc ? bmStr.saving : bmStr.save}
-                            </button>
-                            <button
-                                onClick={() => setEditingDesc(false)}
-                                className="rounded-xl border border-brand-border px-4 py-1.5 text-xs text-brand-muted hover:bg-pink-50 transition"
-                            >
-                                {bmStr.cancel}
-                            </button>
+                            <Button variant="primary" onClick={saveDescription} loading={savingDesc}>
+                                {bmStr.save}
+                            </Button>
+                            <Button onClick={() => setEditingDesc(false)}>{bmStr.cancel}</Button>
                         </div>
                     </div>
                 ) : (

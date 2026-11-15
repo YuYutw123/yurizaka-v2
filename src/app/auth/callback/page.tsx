@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/components/ui/Button";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import "@/styles/globals.css";
@@ -159,13 +160,14 @@ export default function AuthCallbackPage() {
                     ) : (
                         <p className="mt-2 text-center text-xs text-brand-muted">{authStr.callbackDesc}</p>
                     )}
-                    <button
-                        type="button"
-                        className="mt-6 w-full flex items-center justify-center gap-3 rounded-xl border border-brand-border bg-white py-2.5 text-sm text-brand-text hover:bg-pink-50/50 hover:border-pink-300 shadow-sm transition cursor-pointer font-semibold"
+                    <Button
+                        size="md"
+                        fullWidth
+                        className="mt-6 text-brand-text!"
                         onClick={() => router.replace("/login")}
                     >
                         {authStr.backToLogin}
-                    </button>
+                    </Button>
                 </section>
             </main>
         </RouteLoadingViewport>

@@ -1,111 +1,55 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { unstable_rethrow } from "next/navigation";
+import { absoluteUrl } from "@/lib/seo";
+import {
+    listBookEntries,
+    listPublicBooklistEntries,
+    listPublishedPostEntries,
+    type SitemapEntry,
+} from "@/lib/repositories/sitemapRepository";
 
-export const dynamic = "force-static";
-export const revalidate = 3600;
+// 資料來自 Supabase（no-store），每次請求即時產生，確保新文章 / 書籍立即出現
+export const dynamic = "force-dynamic";
 
-type ArticleSummary = {
-    slug?: string | null;
-    date?: string | null;
-    status?: "draft" | "published" | string | null;
-};
+type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
 
-type BookSummary = {
-    isbn?: string | null;
-};
+const STATIC_PAGES: { path: string; changeFrequency: ChangeFrequency; priority: number }[] = [
+    { path: "/", changeFrequency: "daily", priority: 1.0 },
+    { path: "/worklist", changeFrequency: "daily", priority: 0.9 },
+    { path: "/explore", changeFrequency: "daily", priority: 0.8 },
+    { path: "/booklists", changeFrequency: "weekly", priority: 0.6 },
+    { path: "/about", changeFrequency: "monthly", priority: 0.5 },
+    { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
+    { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
+];
 
-function normalizeBaseUrl(): string {
-    const envUrl = process.env.DOMAIN || process.env.NEXT_PUBLIC_SITE_URL;
-    if (envUrl && envUrl.trim()) {
-        return envUrl.replace(/\/$/, "");
+/** 資料庫查詢失敗時（例如 CI 建置沒有真的資料庫）只略過該類別，不讓整個 sitemap 失敗 */
+async function safely(load: () => Promise<SitemapEntry[]>, label: string): Promise<SitemapEntry[]> {
+    try {
+        return await load();
+    } catch (err) {
+        // Next.js 內部的控制流程錯誤（例如動態渲染訊號）必須往外丟，不能被吞掉
+        unstable_rethrow(err);
+        console.warn(`[sitemap] skip ${label}:`, err instanceof Error ? err.message : err);
+        return [];
     }
-    if (process.env.VERCEL_URL) {
-        return `https://${process.env.VERCEL_URL.replace(/\/$/, "")}`;
-    }
-    const port = process.env.PORT ?? "3000";
-    return `http://localhost:${port}`;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const domain = normalizeBaseUrl();
+    const now = new Date().toISOString();
+    const [posts, books, booklists] = await Promise.all([
+        safely(listPublishedPostEntries, "posts"),
+        safely(listBookEntries, "books"),
+        safely(listPublicBooklistEntries, "booklists"),
+    ]);
 
-    // ── 文章
-    let articles: ArticleSummary[] = [];
-    try {
-        const res = await fetch(`${domain}/api/articles?status=published`, { next: { revalidate } });
-        if (res.ok) {
-            const payload = await res.json();
-            if (Array.isArray(payload.articles)) articles = payload.articles;
-        }
-    } catch { /* ignore */ }
-
-    const publishedPosts = articles
-        .filter((a) => typeof a?.slug === "string" && a.slug)
-        .filter((a) => (a.status ?? "published") === "published")
-        .map((a) => ({
-            url: `${domain}/posts/${a.slug}`,
-            lastModified: a.date ?? new Date().toISOString(),
-            changeFrequency: "monthly" as const,
-            priority: 0.8,
-        }));
-
-    // ── 書籍
-    let books: BookSummary[] = [];
-    try {
-        const res = await fetch(`${domain}/api/books?limit=9999`, { next: { revalidate } });
-        if (res.ok) {
-            const payload = await res.json();
-            if (Array.isArray(payload)) books = payload;
-            else if (Array.isArray(payload.books)) books = payload.books;
-        }
-    } catch { /* ignore */ }
-
-    const bookPages = books
-        .filter((b) => typeof b?.isbn === "string" && b.isbn)
-        .map((b) => ({
-            url: `${domain}/books/${b.isbn}`,
-            lastModified: new Date().toISOString(),
-            changeFrequency: "monthly" as const,
-            priority: 0.7,
-        }));
+    const toEntries = (entries: SitemapEntry[], changeFrequency: ChangeFrequency, priority: number) =>
+        entries.map((e) => ({ url: absoluteUrl(e.path), lastModified: e.lastModified || now, changeFrequency, priority }));
 
     return [
-        {
-            url: domain,
-            lastModified: new Date().toISOString(),
-            changeFrequency: "weekly" as const,
-            priority: 1.0,
-        },
-        {
-            url: `${domain}/worklist`,
-            lastModified: new Date().toISOString(),
-            changeFrequency: "weekly" as const,
-            priority: 0.9,
-        },
-        {
-            url: `${domain}/explore`,
-            lastModified: new Date().toISOString(),
-            changeFrequency: "daily" as const,
-            priority: 0.8,
-        },
-        {
-            url: `${domain}/about`,
-            lastModified: new Date().toISOString(),
-            changeFrequency: "monthly" as const,
-            priority: 0.6,
-        },
-        {
-            url: `${domain}/privacy`,
-            lastModified: new Date().toISOString(),
-            changeFrequency: "yearly" as const,
-            priority: 0.3,
-        },
-        {
-            url: `${domain}/terms`,
-            lastModified: new Date().toISOString(),
-            changeFrequency: "yearly" as const,
-            priority: 0.3,
-        },
-        ...publishedPosts,
-        ...bookPages,
+        ...STATIC_PAGES.map((p) => ({ url: absoluteUrl(p.path), lastModified: now, changeFrequency: p.changeFrequency, priority: p.priority })),
+        ...toEntries(posts, "monthly", 0.8),
+        ...toEntries(books, "monthly", 0.7),
+        ...toEntries(booklists, "weekly", 0.4),
     ];
 }

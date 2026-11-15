@@ -1,5 +1,7 @@
 "use client";
 
+import Button from "@/components/ui/Button";
+import { inputClass } from "@/components/ui/fieldStyles";
 import { useState } from "react";
 import { posts as postStr } from "@/lib/strings";
 
@@ -44,30 +46,31 @@ export default function PasswordForm({ slug }: { slug: string }) {
             {/* 彈窗 */}
             <form
                 onSubmit={handleSubmit}
-                className="relative z-10 flex flex-col items-center gap-4 bg-white rounded-2xl shadow-2xl px-8 py-8 min-w-[320px] max-w-[90vw] border border-pale-200"
-                style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.18)" }}
+                className="relative z-10 flex flex-col items-center gap-4 bg-white rounded-2xl shadow-2xl px-8 py-8 min-w-[320px] max-w-[90vw] border border-brand-border"
             >
-                <h2 className="text-lg font-semibold mb-2 text-pale-900">{postStr.passwordProtected}</h2>
+                <h2 className="text-lg font-semibold mb-2 text-brand-text">{postStr.passwordProtected}</h2>
                 <input
                     type="password"
                     name="postPassword"
                     placeholder={postStr.passwordPlaceholder}
-                    className="rounded-lg border border-pale-200 px-3 py-2 w-full"
+                    className={inputClass()}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={pending}
                     autoFocus
                 />
-                <button
+                <Button
+                    variant="primary"
+                    size="sm"
+                    fullWidth
+                    loading={pending}
                     type="submit"
-                    className="rounded-lg bg-pale-800 text-white px-6 py-2 hover:bg-pale-700 w-full"
-                    disabled={pending}
                 >
                     {pending ? postStr.unlocking : postStr.unlock}
-                </button>
-                <p className="text-sm text-pale-500">{postStr.passwordHint}</p>
-                {error && <p className="text-red-500 text-sm">{error}</p>}
+                </Button>
+                <p className="text-sm text-brand-muted">{postStr.passwordHint}</p>
+                {error && <p className="text-rose-600 text-sm">{error}</p>}
             </form>
         </div>
     );

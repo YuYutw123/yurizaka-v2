@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Button from "@/components/ui/Button";
 import "@/styles/globals.css";
 import { notFound as nfStr } from "@/lib/strings";
 
@@ -27,12 +27,13 @@ export default function NotFound() {
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                    <Link
+                    <Button
+                        variant="primary"
+                        size="md"
                         href="/"
-                        className="inline-flex items-center justify-center rounded-xl bg-pink-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pink-700"
                     >
                         {nfStr.backButton}
-                    </Link>
+                    </Button>
                 </div>
             </section>
         </div>
