@@ -1,5 +1,6 @@
 import { RouteLoadingProvider } from "@/components/utils/RouteLoadingProvider";
 import { MantineWrapper } from "@/components/providers/MantineWrapper";
+import { mantineHtmlProps } from "@mantine/core";
 import { ensureAdminExists } from "@/lib/auth";
 import type { Metadata, Viewport } from "next";
 import { DEFAULT_OG_IMAGE, SITE_URL, siteJsonLd } from "@/lib/seo";
@@ -58,7 +59,8 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="zh-Hant-TW">
+        // mantineHtmlProps：伺服器端就輸出 data-mantine-color-scheme="light"，載入時不會先套到深色
+        <html lang="zh-Hant-TW" {...mantineHtmlProps}>
             <body>
                 <JsonLd data={siteJsonLd()} />
                 <MantineWrapper>
