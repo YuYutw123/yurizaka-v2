@@ -1,10 +1,7 @@
 import { IconMail } from "@tabler/icons-react";
 import { site, footer as footerStr } from "@/lib/strings";
-// interface FooterProps {
-//     viewCount: number | null;
-// }
+import SiteStats from "./SiteStats";
 
-// export default function Footer({ viewCount }: FooterProps) {
 export default function Footer() {
     return (
         <footer className="font-notoTC bg-pink-200 text-gray-800 px-6 py-8 text-sm">
@@ -71,7 +68,7 @@ export default function Footer() {
                     </div>
                 </div>
                 <p>{footerStr.serviceDescription}</p>
-                {/* <TotalViewCounter count={viewCount} /> */}
+                <SiteStats />
             </div>
         </footer>
     );

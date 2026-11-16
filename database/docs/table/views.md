@@ -1,6 +1,6 @@
 # Table: views
 
-**說明：** 文章瀏覽流量點閱紀錄表
+**說明：** 瀏覽紀錄表。`article_id` 有值是單篇文章的點閱；`article_id` 為 null 是一次「網站造訪」，頁尾的網站瀏覽人次＝起始值 31831＋這類列的數量（同一個瀏覽器 24 小時內只記一次）
 **Engine：** N/A
 **字元集：** UTF8
 **定序：** default
@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|---|
 | id | uuid | NO | PK | gen_random_uuid() |  |  | 點閱紀錄 ID |
 | created_at | timestamp with time zone | NO |  | now() |  |  | 瀏覽發生時間 |
-| article_id | uuid | YES | FK |  |  |  | 點閱文章 ID |
+| article_id | uuid | YES | FK |  |  |  | 點閱文章 ID（null 代表網站造訪） |
 | user_id | uuid | YES | FK |  |  |  | 登入瀏覽者使用者 ID (未登入則為 null) |
 
 ## 索引
