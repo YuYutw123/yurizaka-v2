@@ -48,7 +48,7 @@ pnpm dev
 | 變數 | 必填 | 說明 |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Supabase 專案網址 |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Supabase anon key（前端登入用） |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Supabase anon key（前端登入、頁尾在線人數的即時連線） |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Supabase service role key（僅伺服器端使用） |
 | `JWT_SECRET` | ✅ | 簽發後台登入 cookie 的密鑰 |
 | `ADMIN_EMAIL` / `ADMIN_EMAILS` | ✅ | 允許以 Google 登入後台的 Email（多個以逗號分隔） |
@@ -60,6 +60,21 @@ pnpm dev
 ### 資料庫
 
 資料表定義在 [`supabase.sql`](supabase.sql)，各表欄位說明在 [`database/docs/table/`](database/docs/table/)。
+
+從舊版資料庫升級時，投票功能需要先補上兩個欄位，並把活動設定從 `description` 搬到 `config`：
+
+```sql
+ALTER TABLE public.vote_items ADD COLUMN note text;
+ALTER TABLE public.vote_settings ADD COLUMN config text;
+
+UPDATE public.vote_settings
+SET config = split_part(description, E'\n', 1),
+    description = NULLIF(btrim(substr(description, length(split_part(description, E'\n', 1)) + 2)), '')
+WHERE config IS NULL
+  AND description ~* '^\s*(type|votelimit|public|booktypes)\s*=';
+```
+
+頁尾的在線人數使用 Supabase Realtime，專案需要啟用 Realtime（預設已啟用）。
 
 ---
 
@@ -100,13 +115,24 @@ pnpm dev
 | 首頁 `/` | 輪播圖；「資訊 / 公告 / 徵稿」動態各自分頁載入，與隨機推薦作品依序請求，不會同時發出 |
 | 作品列表 `/worklist` | 依類型分頁瀏覽、搜尋書名 / 作者 / 出版社、排序、網格 / 列表切換、封面預覽；從其他頁面回來時會還原搜尋條件 |
 | 書籍詳情 `/books/[isbn]` | 出版資訊、系列作品、評分與評論 |
-| 探索 `/explore` | 全站搜尋（書籍、文章）、公開書單、最新評論 |
+| 探索 `/explore` | 全站搜尋（書籍、文章）、投票活動、公開書單、最新評論 |
+| 投票活動 `/votes/[短代碼]` | 登入後從站內書籍挑選作品投票並留言；截止後公開排行與留言 |
 | 公開書單 `/booklists`、`/booklist/[token]` | 瀏覽讀者分享的書單（訪客也能看） |
 | 文章 `/posts/[slug]` | Markdown 文章、目錄、留言 |
 
 **收藏與書單**（登入後）：
 - 收藏時可直接選擇要放進哪些收藏夾，也能當場新增；已收藏的書可再次打開調整收藏夾或取消收藏。
 - 「我的收藏」`/settings/bookmarks`：管理書單、備註、公開分享連結，並可一鍵回到作品列表（會還原上次的搜尋條件與頁碼）。
+
+**投票活動**：
+- 活動期間，登入的使用者可以搜尋或依書籍分類瀏覽站內作品，選出不超過活動上限的本數，每本可寫一段留言（選填，最多 200 字）。每人每個活動只能投一次，送出後不可修改。
+- 活動可以限制只有特定書籍分類的作品能被投票，也可以設為不公開（只有管理員看得到）。
+- 結果與留言在截止後才公開，留言匿名顯示；可切換列表與格狀檢視。
+- 網址使用活動 ID 的前 8 碼（例如 `/votes/73137CE8`）。
+
+**頁尾統計**：
+- 網站瀏覽人次：從 31831 起算，同一個瀏覽器 24 小時內只計算一次，不計入爬蟲。起始值在 `src/lib/siteStats.ts`。
+- 在線人數：目前開著網站的訪客數，同一個瀏覽器開多個分頁只算一人；即時服務連不上時不顯示。
 
 **Markdown 擴充語法**：`:::spoiler`（防雷）、`:::dropdown`（折疊）、`:::info` / `:::warning` 等提示區塊、自動產生目錄。
 
@@ -119,6 +145,7 @@ pnpm dev
 | 輪播管理 | ✅ | ✅ | |
 | 使用者與內容管理（權限、停權、留言、公開書單） | ✅ | | |
 | 系統頁面（關於 / 隱私 / 條款） | ✅ | | |
+| 投票活動（建立、設定、留言管理、刪除） | ✅ | | |
 | 圖片管理 | ✅ | | |
 | 系統日誌（含還原） | ✅ | | |
 
@@ -126,6 +153,7 @@ pnpm dev
 
 - **文章圖片管理**：文章編輯頁下方列出內文與縮圖使用的圖片，以及上傳到該文章資料夾但未使用的圖片，可插入內文、設為縮圖、上傳、刪除。
 - **圖片管理**：列出 Storage 中所有圖片，標示被哪些文章 / 輪播 / 書籍使用（含已刪除的資料），可依資料夾與使用狀態篩選，刪除會永久移除檔案。
+- **投票活動**：設定活動名稱、說明、每人可選幾本、可投票的書籍分類、開始與截止時間（台灣時間）、是否公開。可查看每個活動的留言並逐則移除（選票本身不受影響）。刪除活動會連同選票與留言一起刪除，從系統日誌還原時會一併恢復。
 - **稽核日誌**：後台所有新增 / 修改 / 刪除都會寫入 `logs`，可從系統日誌還原（Storage 檔案刪除除外）。
 
 ### 圖片 Storage 資料夾
@@ -153,17 +181,18 @@ src/
 │   └── auth/、login/    登入流程
 ├── components/
 │   ├── ui/              通用元件（PageHero、EmptyState、BookCoverPlaceholder、RunningLoader…）
-│   ├── layout/          Navbar、Footer、SystemPage
+│   ├── layout/          Navbar、Footer、SiteStats（頁尾統計）、SystemPage
 │   ├── home/            首頁（showcase/ 為各動態區塊）
 │   ├── books/、bookmarks/、posts/
-│   ├── dashboard/       後台（books/、users/、images/、articles/ 為子元件）
+│   ├── votes/           投票活動（卡片、投票區、結果、留言）
+│   ├── dashboard/       後台（books/、users/、images/、articles/、votes/ 為子元件）
 │   ├── providers/       Mantine 主題、對話框
 │   └── utils/           路由 / 後台載入狀態
 ├── hooks/               共用 hooks
 ├── lib/
 │   ├── strings.ts       所有 UI 與 API 文字
 │   ├── repositories/    資料存取層
-│   └── …                純函式工具（utils、storagePaths、requestQueue…）
+│   └── …                純函式工具（utils、storagePaths、requestQueue、voteConfig、siteStats…）
 ├── server/              僅限伺服器端（登入驗證、權限）
 ├── styles/              globals.css（品牌色 token）、Markdown 樣式
 └── types/

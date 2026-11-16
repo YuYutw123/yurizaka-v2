@@ -48,11 +48,12 @@ src/
 ├── components/
 │   ├── ui/                     # ← Pure UI, generic components without business logic
 │   ├── books/                  # Book-related components
-│   ├── dashboard/              # Admin dashboard components (books/, users/ = per-tab sub-components)
+│   ├── dashboard/              # Admin dashboard components (books/, users/, votes/ = per-tab sub-components)
 │   ├── bookmarks/              # My bookmarks / booklists (settings/bookmarks)
 │   ├── home/                   # Homepage components (showcase/ = per-section feed)
-│   ├── layout/                 # Navbar, Footer, SystemPage
+│   ├── layout/                 # Navbar, Footer, SiteStats (footer counters), SystemPage
 │   ├── posts/                  # Article/post-related components
+│   ├── votes/                  # Vote campaigns (card, ballot form, results, notes)
 │   ├── utils/                  # Routing/loading utility components
 │   └── providers/              # Context Providers
 ├── hooks/                      # Shared React hooks (e.g. useQueuedFetch)
@@ -60,6 +61,7 @@ src/
 │   ├── strings.ts              # ← All UI strings must be centralized here
 │   ├── utils.ts                # ← Pure helper functions (formatDate, timeAgo, etc.)
 │   └── repositories/           # Data access layer (repositories)
+├── server/                     # Server-only helpers (requireAuth, requireAdmin, permission checks)
 ├── styles/
 │   ├── globals.css             # Site-wide base styles and @theme design tokens
 │   ├── markdown.module.css     # Markdown rendering styles (CSS Module)
@@ -336,3 +338,25 @@ All helpers live in `src/lib/seo.ts`.
 - **Structured data**: render with `<JsonLd data={...} />` (`components/seo/JsonLd`), which escapes `</script>`. Never use `JSON.stringify` inside `dangerouslySetInnerHTML` directly. Builders: `siteJsonLd`, `breadcrumbJsonLd`, `articleJsonLd`.
 - **Sitemap** (`app/sitemap.ts`) queries the database via `sitemapRepository`; add new public content types there.
 - Default share image: `app/opengraph-image.tsx` (1200×630).
+
+## 17. Vote Campaigns
+
+Pure helpers live in `src/lib/voteConfig.ts`, data access in `src/lib/repositories/voteRepository.ts`.
+
+- **Tables**: `vote_settings` (campaign) → `votes` (one ballot per user per campaign) → `vote_items` (one row per chosen book; `item` = `books.id`, `note` = optional comment).
+- **Settings** are stored in `vote_settings.config` as comma-separated `key=value` (`type=vote, voteLimit=3, public=false, bookTypes=<type id>|<type id>`); `description` is plain display text. Always read with `parseVoteSetting(row)` and write with `buildVoteConfig()` — never parse or build the string by hand. Rows with an empty `config` are legacy rows whose settings sit in `description`; `parseVoteSetting` handles both.
+- **URLs**: build links with `voteHref(id)` (first 8 characters of the id, upper-case). `getVoteCampaign()` accepts the short id or the full id.
+- **Visibility**: `getVoteCampaign()` / `listVoteCampaigns()` hide non-public campaigns by default. Pass `includeHidden = true` only after confirming the viewer is an admin.
+- **Results and notes are public only after the campaign has ended.** Do not load `getVoteResults()` or send notes to the client while a campaign is open or upcoming.
+- **Voting rules are enforced on the server** (`POST /api/votes/[id]`): login, not suspended, campaign open, vote limit, note length, books exist, books belong to the allowed types, one ballot per user. The ballot form only mirrors these rules.
+- **Admin routes** use `requireAdmin()` (`src/server/requireAdmin.ts`), which returns either `{ user }` or the 401 / 403 `{ response }` to send back.
+- **Deleting a campaign** also deletes its ballots. The deleted ballots are stored in the audit log under `VOTE_BALLOTS_KEY` so that rolling back the log entry restores them; keep that key out of anything written back to `vote_settings`.
+
+## 18. Site Statistics (Footer)
+
+Constants live in `src/lib/siteStats.ts`, data access in `src/lib/repositories/siteViewRepository.ts`, UI in `components/layout/SiteStats.tsx`.
+
+- **Site views** = `SITE_VIEWS_BASE` + rows in `views` whose `article_id` is null. Rows with an `article_id` are per-article views and must not be counted.
+- A visit is recorded through `POST /api/site-views`. The same browser is counted once per 24 hours using the httpOnly `VISIT_COOKIE`; bots (`isBotUserAgent`) are never counted. Do not store IP addresses or user ids for visits.
+- **Online count** uses Supabase Realtime Presence on the `ONLINE_CHANNEL` channel from the browser client (`lib/supabaseClient`). It writes nothing to the database and must fail silently — hide the number when the channel cannot connect.
+
