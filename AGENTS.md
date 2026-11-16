@@ -370,3 +370,15 @@ Search text arrives from URLs and API parameters and must be treated as hostile.
 - Identifiers that are matched with `ilike`/`like` (for example the 8-character `share_token` prefix) must be validated first (`isShareSlug`); otherwise `%` or `_` in the URL matches arbitrary rows.
 - Column names for `.order()` must come from an allowlist, never from a query parameter.
 - Render search text only as React text. Never put it in `dangerouslySetInnerHTML`, an `href` or a `style`.
+
+## 20. Google Analytics
+
+Helpers live in `src/lib/analytics.ts`, the component in `components/analytics/GoogleAnalytics.tsx` (mounted once in the root layout).
+
+- The measurement id comes from `NEXT_PUBLIC_GTAG_ID`. Nothing is loaded when it is missing, malformed, or when `NODE_ENV` is not `production` (`resolveMeasurementId`), so local development never pollutes real traffic.
+- Page views are sent by us on every route change (`send_page_view: false`), because Next.js navigations do not reload the page. Do not add a second `config` call or another gtag script.
+- Dashboard, settings, login/auth and API paths are never tracked (`shouldTrackPath`). Add new private areas to `UNTRACKED_PREFIXES`.
+- `page_location` only contains the origin, the path and campaign parameters (`utm_*`, `gclid`); every other query parameter and the `#` fragment is dropped (`buildPageLocation`, `pickCampaignQuery`). Do not send `window.location.href` or the raw query string.
+- On-site searches (`?q=`) are sent as a separate `view_search_results` event with `search_term`. Terms go through `sanitizeSearchTermForAnalytics` (built on §19), which drops anything that looks like an email, phone/ID number or token (Google forbids personal data in Analytics).
+- gtag only understands `arguments` objects in `dataLayer`; keep `gtag` a plain `function` that pushes `arguments`.
+- Never send user identifiers (user id, email) or personal data as event parameters.
