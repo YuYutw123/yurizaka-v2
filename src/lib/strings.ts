@@ -65,6 +65,9 @@ export const footer = {
   disclaimer: "免責聲明",
   feedbackForm: "網站建議及問題回報",
   serviceDescription: "本網站以提供臺灣百合作品資訊為主要服務。",
+  onlineCount: (n: number) => `在線人數：${n}`,
+  viewCount: (n: number) => `網站瀏覽人次：${n}`,
+  viewCountLoading: "網站瀏覽人次：…",
 } as const;
 
 // ────────────────────────────────────────────────
