@@ -1,16 +1,11 @@
 "use client";
 
-import { IconArticle, IconBook2, IconBookmark, IconBriefcase, IconBrowser, IconCarouselHorizontal, IconChecklist, IconHistory, IconId, IconLayoutDashboard, IconLayoutSidebarLeftCollapse, IconLibraryPhoto, IconLogout, IconMenu2, IconPhoto, IconSettings, IconX } from "@tabler/icons-react";
+import { IconLayoutSidebarLeftCollapse, IconLogout, IconMenu2, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useTransition, useState } from "react";
 import { dashboard as dashStr, auth } from "@/lib/strings";
-
-type NavItem = {
-    title: string;
-    href: string;
-    icon: React.ElementType;
-};
+import { getDashboardNav } from "./navigation";
 
 type SidebarProps = {
     isCollapsed: boolean;
@@ -46,42 +41,8 @@ export default function Sidebar({
             });
     }, []);
 
-    const filteredNavItems = !mounted || !user
-        ? []
-        : user.role === "viewer"
-            ? [
-                { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
-                { title: dashStr.sidebar.personalSettings, href: "/settings", icon: IconSettings }
-            ]
-            : user.role === "writer"
-                ? [
-                    { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle },
-                    { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
-                    { title: dashStr.sidebar.personalSettings, href: "/settings", icon: IconSettings },
-                ]
-            : user.role === "admin"
-                ? [
-                    { title: dashStr.sidebar.dashboardTitle, href: "/dashboard", icon: IconLayoutDashboard },
-                    { title: dashStr.sidebar.userManager, href: "/dashboard/users", icon: IconId },
-                    { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: IconBook2 },
-                    { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle },
-                    { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: IconBrowser },
-                    { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: IconCarouselHorizontal },
-                    { title: dashStr.sidebar.voteManager, href: "/dashboard/votes", icon: IconChecklist },
-                    { title: dashStr.sidebar.imageManager, href: "/dashboard/images", icon: IconPhoto },
-                    { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: IconHistory },
-                    { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
-                    { title: dashStr.sidebar.personalSettings, href: "/settings", icon: IconSettings },
-                ]
-            : [
-                // editor / author
-                { title: dashStr.sidebar.dashboardTitle, href: "/dashboard", icon: IconLayoutDashboard },
-                { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: IconBook2 },
-                { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle },
-                { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: IconCarouselHorizontal },
-                { title: dashStr.sidebar.myBookmarks, href: "/settings/bookmarks", icon: IconBookmark },
-                { title: dashStr.sidebar.personalSettings, href: "/settings", icon: IconSettings },
-            ];
+    // 導覽項目與後台概覽頁的功能卡片共用同一份清單（見 navigation.ts）
+    const filteredNavItems = !mounted || !user ? [] : getDashboardNav(user.role);
 
     const handleLogout = () => {
         onMobileClose();

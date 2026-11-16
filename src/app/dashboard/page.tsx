@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
-import { IconArticle, IconBook2, IconBrowser, IconCarouselHorizontal, IconHistory, IconId, IconPhoto } from "@tabler/icons-react";
 import Link from "next/link";
 import { requireAuth } from "@/server/requireAuth";
 import { listArticlesPaged } from "@/lib/repositories/articleRepository";
 import { dashboard as dashStr } from "@/lib/strings";
+import { getDashboardOverviewItems } from "@/components/dashboard/navigation";
 import "@/styles/globals.css";
 
 export const dynamic = "force-dynamic";
@@ -34,18 +34,8 @@ export default async function DashboardPage() {
         { label: dashStr.draftCount, value: `${draftCount}`, desc: dashStr.draftCountDesc },
     ];
 
-    // 依角色決定可見的功能選單（writer 已在上方 redirect 移走，不會達到這裡）
-    const allMenuItems = [
-        { title: dashStr.sidebar.bookManagement, href: "/dashboard/books", icon: IconBook2, roles: ["admin", "editor", "author"] },
-        { title: dashStr.sidebar.articleManagement, href: "/dashboard/blog", icon: IconArticle, roles: ["admin", "editor", "author"] },
-        { title: dashStr.sidebar.carouselManagement, href: "/dashboard/carousels", icon: IconCarouselHorizontal, roles: ["admin", "editor", "author"] },
-        { title: dashStr.sidebar.userManager, href: "/dashboard/users", icon: IconId, roles: ["admin"] },
-        { title: dashStr.sidebar.systemPages, href: "/dashboard/system", icon: IconBrowser, roles: ["admin"] },
-        { title: dashStr.sidebar.imageManager, href: "/dashboard/images", icon: IconPhoto, roles: ["admin"] },
-        { title: dashStr.sidebar.logManager, href: "/dashboard/system/logs", icon: IconHistory, roles: ["admin"] },
-    ];
-
-    const menuItems = allMenuItems.filter((item) => item.roles.includes(user.role));
+    // 功能卡片與左側側邊欄是同一份清單（writer 已在上方 redirect 移走，不會達到這裡）
+    const menuItems = getDashboardOverviewItems(user.role);
 
     return (
         <div className="space-y-6">
@@ -72,7 +62,7 @@ export default async function DashboardPage() {
                     const Icon = item.icon;
                     return (
                         <Link
-                            key={item.title}
+                            key={item.href}
                             href={item.href}
                             className="group flex items-center justify-between rounded-2xl border border-[#f3d5e4] bg-white p-5 shadow-sm transition duration-200 hover:border-pink-300 hover:shadow-md"
                         >
