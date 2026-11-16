@@ -5,6 +5,7 @@ import {
     Badge,
     Button,
     createTheme,
+    type MantineColorSchemeManager,
     MantineProvider,
     MultiSelect,
     NumberInput,
@@ -45,9 +46,23 @@ const theme = createTheme({
     },
 });
 
+/**
+ * 網站只有淺色主題，所以不從 localStorage 讀取、也不寫入色彩模式。
+ * 預設的 manager 會讀 `mantine-color-scheme-value`（同一個網址上別的專案可能存過 dark / auto），
+ * 即使 forceColorScheme 最後會改回 light，也會先以舊值渲染一次而閃出深色。
+ */
+const lightOnlyManager: MantineColorSchemeManager = {
+    get: () => "light",
+    set: () => {},
+    subscribe: () => {},
+    unsubscribe: () => {},
+    clear: () => {},
+};
+
 export function MantineWrapper({ children }: { children: React.ReactNode }) {
     return (
-        <MantineProvider theme={theme}>
+        // 固定淺色：不跟隨瀏覽器或作業系統的深色模式
+        <MantineProvider theme={theme} forceColorScheme="light" colorSchemeManager={lightOnlyManager}>
             <CustomDialogProvider>{children}</CustomDialogProvider>
         </MantineProvider>
     );
