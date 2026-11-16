@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { getBooklistPreviews } from "@/lib/repositories/booklistRepository";
+import { buildIlikeOr, normalizeSearchTerm } from "@/lib/searchTerm";
 import { publicBooklists as pbStr, explore as expStr } from "@/lib/strings";
 import SectionHeading from "@/components/ui/SectionHeading";
 import EmptyState from "@/components/ui/EmptyState";
@@ -17,7 +18,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export async function generateMetadata(props: { searchParams: SearchParams }): Promise<Metadata> {
     const searchParams = await props.searchParams;
-    const q = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
+    const q = normalizeSearchTerm(searchParams.q);
     const base = buildMetadata({ title: pbStr.metaTitle, description: pbStr.metaDesc, path: "/booklists" });
     return q ? { ...base, title: seoStr.booklistSearchTitle(q), robots: { index: false, follow: true } } : base;
 }
@@ -25,7 +26,7 @@ export async function generateMetadata(props: { searchParams: SearchParams }): P
 
 export default async function PublicBooklistsPage(props: { searchParams: SearchParams }) {
     const searchParams = await props.searchParams;
-    const q = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
+    const q = normalizeSearchTerm(searchParams.q);
     const sort = typeof searchParams.sort === "string" ? searchParams.sort : "dateDesc";
 
     const supabase = getSupabaseAdmin();
@@ -35,8 +36,10 @@ export default async function PublicBooklistsPage(props: { searchParams: SearchP
         .select("id, name, description, share_token, created_at, user_id, users(username)")
         .eq("is_public", true);
 
-    if (q) {
-        query = query.or(`name.ilike.%${q}%,description.ilike.%${q}%`);
+    // 搜尋字詞來自網址：清理後才放進篩選條件，否則可以夾帶額外的篩選條件查詢其他欄位
+    const searchFilter = buildIlikeOr(["name", "description"], q);
+    if (searchFilter) {
+        query = query.or(searchFilter);
     }
 
     if (sort === "dateAsc") {

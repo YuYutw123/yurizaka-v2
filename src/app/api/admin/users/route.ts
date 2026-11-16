@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { apiErrors as apiStr } from "@/lib/strings";
+import { buildIlikeOr } from "@/lib/searchTerm";
 
 export async function GET(request: Request) {
     try {
@@ -14,7 +15,8 @@ export async function GET(request: Request) {
         const url = new URL(request.url);
         const page = parseInt(url.searchParams.get("page") || "1", 10);
         const limit = parseInt(url.searchParams.get("limit") || "20", 10);
-        const search = url.searchParams.get("search") || "";
+        // 搜尋字詞清理後才放進篩選條件（見 lib/searchTerm.ts）
+        const searchFilter = buildIlikeOr(["username", "email"], url.searchParams.get("search"));
         const sortBy = url.searchParams.get("sortBy") || "created_at";
         const sortOrder = url.searchParams.get("sortOrder") || "desc";
         const offset = (page - 1) * limit;
@@ -27,8 +29,8 @@ export async function GET(request: Request) {
             .select("id", { count: "exact", head: true })
             .is("deleted_at", null);
 
-        if (search) {
-            countQuery = countQuery.or(`username.ilike.%${search}%,email.ilike.%${search}%`);
+        if (searchFilter) {
+            countQuery = countQuery.or(searchFilter);
         }
 
         const { count, error: countError } = await countQuery;
@@ -51,8 +53,8 @@ export async function GET(request: Request) {
             .order(sortBy, { ascending: sortOrder === "asc" })
             .range(offset, offset + limit - 1);
 
-        if (search) {
-            query = query.or(`username.ilike.%${search}%,email.ilike.%${search}%`);
+        if (searchFilter) {
+            query = query.or(searchFilter);
         }
 
         const { data, error } = await query;

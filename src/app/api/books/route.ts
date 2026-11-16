@@ -6,6 +6,7 @@ import { syncBookTypes } from "@/lib/typesHelper";
 import { writeAuditLog } from "@/lib/auditLogger";
 import { apiErrors as apiStr } from "@/lib/strings";
 import { parsePage } from "@/lib/pagination";
+import { buildIlikeOr } from "@/lib/searchTerm";
 
 const DEFAULT_LIMIT = 12;
 const MAX_LIMIT = 100;
@@ -39,15 +40,16 @@ export async function GET(request: Request) {
             type || typeIds.length > 0
                 ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types!inner(types!inner(id, name))"
                 : selectStr;
-        const cleanSearch = search?.replace(/[(),]/g, " ").trim();
+        // 搜尋字詞來自網址：清理後才放進篩選條件（見 lib/searchTerm.ts）
+        const searchFilter = buildIlikeOr(["title", "author", "publisher", "edition", "isbn"], search);
 
         // 篩選條件（列表查詢與「超出範圍時只查總數」共用）
         const buildQuery = (head: boolean) => {
             let query = supabase.from("books").select(columns, { count: "exact", head }).is("deleted_at", null);
             if (type) query = query.eq("book_types.types.name", type);
             if (typeIds.length > 0) query = query.in("book_types.type_id", typeIds);
-            if (cleanSearch) {
-                query = query.or(`title.ilike.%${cleanSearch}%,author.ilike.%${cleanSearch}%,publisher.ilike.%${cleanSearch}%,edition.ilike.%${cleanSearch}%,isbn.ilike.%${cleanSearch}%`);
+            if (searchFilter) {
+                query = query.or(searchFilter);
             }
             return query;
         };

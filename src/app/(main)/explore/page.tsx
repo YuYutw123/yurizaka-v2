@@ -8,6 +8,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { explore as expStr, votes as voteStr } from "@/lib/strings";
+import { buildIlikeOr, normalizeSearchTerm } from "@/lib/searchTerm";
 import { countVoters, listVoteCampaigns } from "@/lib/repositories/voteRepository";
 import VoteCampaignCard from "@/components/votes/VoteCampaignCard";
 import type { VoteCampaign } from "@/types/vote";
@@ -19,7 +20,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export async function generateMetadata(props: { searchParams: SearchParams }): Promise<Metadata> {
     const searchParams = await props.searchParams;
-    const query = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
+    const query = normalizeSearchTerm(searchParams.q);
     const base = buildMetadata({ title: expStr.metaTitle, description: expStr.metaDesc, path: "/explore" });
     // 搜尋結果頁內容重複性高，不收錄，canonical 指回探索頁
     return query ? { ...base, title: seoStr.searchTitle(query), robots: { index: false, follow: true } } : base;
@@ -74,25 +75,26 @@ async function fetchVoteCampaigns(): Promise<{ campaign: VoteCampaign; voterCoun
 
 async function fetchSearchResults(q: string) {
     const supabase = getSupabaseAdmin();
-    const queryClean = q.replace(/[,()]/g, " ").trim();
-    if (!queryClean) {
+    // 搜尋字詞來自網址：清理後才放進篩選條件（見 lib/searchTerm.ts）
+    const booksFilter = buildIlikeOr(["title", "author", "publisher", "description"], q);
+    const articlesFilter = buildIlikeOr(["title", "content", "description"], q);
+    const eventsFilter = buildIlikeOr(["title", "description"], q);
+    if (!booksFilter || !articlesFilter || !eventsFilter) {
         return { books: [], articles: [], events: [] };
     }
-
-    const term = `%${queryClean}%`;
 
     const [booksRes, articlesRes, eventsRes] = await Promise.all([
         supabase
             .from("books")
             .select("id, title, author, publisher, publish_date, isbn, image_url, description")
-            .or(`title.ilike.${term},author.ilike.${term},publisher.ilike.${term},description.ilike.${term}`)
+            .or(booksFilter)
             .is("deleted_at", null)
             .order("created_at", { ascending: false })
             .limit(20),
         supabase
             .from("articles")
             .select("id, title, description, content, slug, created_at, thunbnail")
-            .or(`title.ilike.${term},content.ilike.${term},description.ilike.${term}`)
+            .or(articlesFilter)
             .eq("status", "published")
             .is("deleted_at", null)
             .order("created_at", { ascending: false })
@@ -100,7 +102,7 @@ async function fetchSearchResults(q: string) {
         supabase
             .from("events")
             .select("id, title, description, start_time, end_time, type, article_id")
-            .or(`title.ilike.${term},description.ilike.${term}`)
+            .or(eventsFilter)
             .is("deleted_at", null)
             .order("start_time", { ascending: false })
             .limit(20)
@@ -118,7 +120,7 @@ export default async function ExplorePage(props: {
     searchParams: SearchParams;
 }) {
     const searchParams = await props.searchParams;
-    const query = typeof searchParams.q === "string" ? searchParams.q.trim() : "";
+    const query = normalizeSearchTerm(searchParams.q);
 
     const [{ lists, comments }, voteCampaigns] = await Promise.all([fetchExplore(), query ? [] : fetchVoteCampaigns()]);
     const searchResults = query ? await fetchSearchResults(query) : null;

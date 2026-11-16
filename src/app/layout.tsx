@@ -1,10 +1,12 @@
 import { RouteLoadingProvider } from "@/components/utils/RouteLoadingProvider";
 import { MantineWrapper } from "@/components/providers/MantineWrapper";
+import { Suspense } from "react";
 import { mantineHtmlProps } from "@mantine/core";
 import { ensureAdminExists } from "@/lib/auth";
 import type { Metadata, Viewport } from "next";
 import { DEFAULT_OG_IMAGE, SITE_URL, siteJsonLd } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import { site } from "@/lib/strings";
 
 ensureAdminExists();
@@ -63,6 +65,10 @@ export default function RootLayout({
         <html lang="zh-Hant-TW" {...mantineHtmlProps}>
             <body>
                 <JsonLd data={siteJsonLd()} />
+                {/* GoogleAnalytics 使用 useSearchParams，需要 Suspense 邊界 */}
+                <Suspense fallback={null}>
+                    <GoogleAnalytics />
+                </Suspense>
                 <MantineWrapper>
                     <RouteLoadingProvider>{children}</RouteLoadingProvider>
                 </MantineWrapper>
