@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { buildIlikeOr } from "@/lib/searchTerm";
 import { isUuid } from "@/lib/storagePaths";
 import { toSlug } from "@/lib/slugify";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -133,19 +134,17 @@ export async function listArticlesPaged(options: ArticleListOptions = {}) {
 
     const pageSize = Math.max(1, options.pageSize ?? 10);
     const page = Math.max(1, options.page ?? 1);
-    const search = options.search?.trim();
+    // 搜尋字詞清理後才放進篩選條件（見 lib/searchTerm.ts）；目前 Schema 沒有 description 欄位，只搜尋 title 和 content
+    const searchFilter = buildIlikeOr(["title", "content"], options.search);
     const sortKey = options.sort && ARTICLE_SORT_SQL[options.sort] ? options.sort : "date_desc";
     const status = options.status ?? "all";
 
     let listQuery = supabase.from("articles").select("*", { count: "exact" });
     let countQuery = supabase.from("articles").select("id", { count: "exact", head: true });
 
-    if (search) {
-        const pattern = `%${search}%`;
-        // 目前 Schema 沒有 description 欄位了，改為唯獨搜尋 title 和 content
-        const orExpr = `title.ilike.${pattern},content.ilike.${pattern}`;
-        listQuery = listQuery.or(orExpr);
-        countQuery = countQuery.or(orExpr);
+    if (searchFilter) {
+        listQuery = listQuery.or(searchFilter);
+        countQuery = countQuery.or(searchFilter);
     }
 
     if (status !== "all") {

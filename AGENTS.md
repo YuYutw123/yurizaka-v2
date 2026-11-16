@@ -360,3 +360,13 @@ Constants live in `src/lib/siteStats.ts`, data access in `src/lib/repositories/s
 - A visit is recorded through `POST /api/site-views`. The same browser is counted once per 24 hours using the httpOnly `VISIT_COOKIE`; bots (`isBotUserAgent`) are never counted. Do not store IP addresses or user ids for visits.
 - **Online count** uses Supabase Realtime Presence on the `ONLINE_CHANNEL` channel from the browser client (`lib/supabaseClient`). It writes nothing to the database and must fail silently — hide the number when the channel cannot connect.
 
+
+## 19. User-Supplied Search Terms and Filters
+
+Search text arrives from URLs and API parameters and must be treated as hostile. Helpers live in `src/lib/searchTerm.ts`.
+
+- **Never interpolate raw input into a PostgREST filter string** (`.or(\`name.ilike.%${q}%\`)`, `.ilike()`, `.like()`). A comma or parenthesis in the value adds extra filter conditions, which lets a visitor probe other columns (for example `share_token`) and bypass the intended search. Build the string with `buildIlikeOr(columns, rawInput)`; column names must be hard-coded literals.
+- `normalizeSearchTerm()` for display and titles (non-strings become `""`, invisible/bidi characters are removed, whitespace is collapsed, length is capped at 100). `toFilterValue()` additionally removes `, ( ) " \ % _ *` (filter syntax and ilike wildcards).
+- Identifiers that are matched with `ilike`/`like` (for example the 8-character `share_token` prefix) must be validated first (`isShareSlug`); otherwise `%` or `_` in the URL matches arbitrary rows.
+- Column names for `.order()` must come from an allowlist, never from a query parameter.
+- Render search text only as React text. Never put it in `dangerouslySetInnerHTML`, an `href` or a `style`.

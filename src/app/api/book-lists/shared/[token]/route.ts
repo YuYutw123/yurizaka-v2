@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { apiErrors as apiStr } from "@/lib/strings";
+import { isShareSlug } from "@/lib/searchTerm";
 
 type Params = { params: Promise<{ token: string }> };
 
@@ -9,6 +10,10 @@ type Params = { params: Promise<{ token: string }> };
 export async function GET(_request: Request, { params }: Params) {
     try {
         const { token } = await params;
+        // 代碼來自網址，並且會放進 ilike：只接受 8 碼十六進位，否則 `%` `_` 等萬用字元可以掃出任意書單
+        if (!isShareSlug(token)) {
+            return NextResponse.json({ message: apiStr.booklistUnavailable }, { status: 404 });
+        }
         const supabase = getSupabaseAdmin();
 
         // slug = share_token 前 8 碼（大寫），用 ilike 匹配
