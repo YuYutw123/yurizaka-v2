@@ -118,7 +118,7 @@ WHERE config IS NULL
 | 書籍詳情 `/books/[isbn]` | 出版資訊、系列作品、評分與評論 |
 | 探索 `/explore` | 全站搜尋（書籍、文章）、投票活動、公開書單、最新評論 |
 | 投票活動 `/votes/[短代碼]` | 登入後從站內書籍挑選作品投票並留言；截止後公開排行與留言 |
-| 公開書單 `/booklists`、`/booklist/[token]` | 瀏覽讀者分享的書單（訪客也能看） |
+| 公開書單 `/explore/booklists`、`/booklist/[token]` | 瀏覽讀者分享的書單（訪客也能看） |
 | 文章 `/posts/[slug]` | Markdown 文章、目錄、留言 |
 
 **收藏與書單**（登入後）：

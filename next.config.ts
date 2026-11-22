@@ -16,6 +16,10 @@ const nextConfig = (phase: string): NextConfig => ({
     eslint: {
         ignoreDuringBuilds: true,
     },
+    // 舊網址永久轉址（查詢參數會自動保留），讓已分享或已被搜尋引擎收錄的連結繼續可用
+    async redirects() {
+        return [{ source: "/booklists", destination: "/explore/booklists", permanent: true }];
+    },
 });
 
 export default nextConfig;

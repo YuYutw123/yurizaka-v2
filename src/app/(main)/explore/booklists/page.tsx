@@ -19,7 +19,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 export async function generateMetadata(props: { searchParams: SearchParams }): Promise<Metadata> {
     const searchParams = await props.searchParams;
     const q = normalizeSearchTerm(searchParams.q);
-    const base = buildMetadata({ title: pbStr.metaTitle, description: pbStr.metaDesc, path: "/booklists" });
+    const base = buildMetadata({ title: pbStr.metaTitle, description: pbStr.metaDesc, path: "/explore/booklists" });
     return q ? { ...base, title: seoStr.booklistSearchTitle(q), robots: { index: false, follow: true } } : base;
 }
 

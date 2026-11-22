@@ -38,10 +38,10 @@
 ```
 src/
 ├── app/                        # Next.js App Router routing
-│   ├── (main)/                 # Public frontend routes
+│   ├── (main)/                 # Public frontend routes (explore/booklists = all public booklists)
 │   ├── api/                    # API Routes
 │   ├── auth/                   # OAuth callback
-│   ├── booklist/               # Public booklist sharing
+│   ├── booklist/               # Single shared booklist (/booklist/[token], standalone share page)
 │   ├── dashboard/              # Admin dashboard
 │   ├── login/                  # Login
 │   └── settings/               # User settings
@@ -68,6 +68,12 @@ src/
 │   └── admonition.module.css   # Admonition block styles (CSS Module)
 └── types/                      # Global TypeScript types
 ```
+
+### 2.3 URL Structure
+
+- **Browsing lists live under their navbar section** so the navbar highlights the right item: `/explore/booklists`.
+- **Single shareable items stay at the root with short URLs**, independent of the section they are reached from: `/books/[isbn]`, `/posts/[slug]`, `/booklist/[token]`, `/votes/[id]`.
+- When moving a public page, add a permanent redirect for the old URL in `next.config.ts` `redirects()` and update `sitemap.ts` and the page's `buildMetadata` `path`.
 
 ---
 

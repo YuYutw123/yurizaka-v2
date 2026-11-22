@@ -22,7 +22,7 @@ describe("sitemap", () => {
         const entries = await sitemap();
         const urls = entries.map((e) => e.url);
         expect(urls).toContain(`${SITE_URL}/`);
-        expect(urls).toContain(`${SITE_URL}/booklists`);
+        expect(urls).toContain(`${SITE_URL}/explore/booklists`);
         expect(entries.find((e) => e.url === `${SITE_URL}/posts/a`)).toMatchObject({ lastModified: "2026-02-01", priority: 0.8 });
         expect(urls).toContain(`${SITE_URL}/books/1`);
         expect(urls).toContain(`${SITE_URL}/booklist/ABC`);
