@@ -22,7 +22,7 @@ describe("resolveMeasurementId", () => {
 
 describe("shouldTrackPath", () => {
     it("前台頁面要追蹤", () => {
-        for (const path of ["/", "/worklist", "/explore", "/books/9786263554238", "/posts/hello", "/votes/73137CE8", "/booklist/ABC12345", "/booklists"]) {
+        for (const path of ["/", "/worklist", "/explore", "/books/9786263554238", "/posts/hello", "/votes/73137CE8", "/booklist/ABC12345", "/explore/booklists"]) {
             expect(shouldTrackPath(path)).toBe(true);
         }
     });

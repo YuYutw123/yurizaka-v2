@@ -225,7 +225,7 @@ export default async function ExplorePage(props: {
             {lists.length > 0 && (
                 <div className="mt-6 flex justify-center">
                     <Link
-                        href="/booklists"
+                        href="/explore/booklists"
                         className="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-white px-5 py-2 text-sm font-semibold text-pink-600 hover:bg-pink-50 hover:border-pink-300 transition shadow-sm"
                     >
                         {expStr.moreBooklists}
