@@ -19,7 +19,7 @@ type VoteNoteBubbleProps = {
 /** 投票留言（格狀檢視與展開視窗用）：匿名頭像＋對話泡泡 */
 export function VoteNoteBubble({ children, index, clamp = false }: VoteNoteBubbleProps) {
     return (
-        <div className="flex items-start gap-2">
+        <div className="flex min-w-0 items-start gap-2">
             <span
                 aria-hidden
                 className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white ${AVATAR_TONES[index % AVATAR_TONES.length]}`}

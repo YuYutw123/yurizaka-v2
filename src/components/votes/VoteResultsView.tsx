@@ -136,12 +136,12 @@ export default function VoteResultsView({ results }: { results: VoteResults }) {
                     ))}
                 </ol>
             ) : (
-                <ol className="grid gap-4 sm:grid-cols-2">
+                <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {entries.map((entry, index) => {
                         const title = entry.book?.title || voteStr.unknownBook;
                         const { preview, hasMore } = pickPreviewNotes(entry.notes);
                         return (
-                            <li key={entry.bookId} className="flex flex-col gap-3 rounded-2xl border border-brand-border bg-white p-4 shadow-sm">
+                            <li key={entry.bookId} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-brand-border bg-white p-4 shadow-sm">
                                 <div className="flex gap-3">
                                     <div className="relative h-28 w-20 shrink-0 overflow-hidden rounded-lg border border-brand-border bg-pink-50">
                                         {entry.book?.image_url ? (
