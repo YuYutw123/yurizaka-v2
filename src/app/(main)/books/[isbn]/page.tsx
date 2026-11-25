@@ -8,7 +8,7 @@ import { cookies } from "next/headers";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import BookRatingsSection from "@/components/books/BookRatingsSection";
 import BookmarkButton from "@/components/books/BookmarkButton";
-import BookSeriesSection from "@/components/books/BookSeriesSection";
+import BookSeriesSection, { type SeriesBook } from "@/components/books/BookSeriesSection";
 import { books as booksStr, systemPage as spStr, nav as navStr } from "@/lib/strings";
 
 import { formatDate } from "@/lib/utils";
@@ -111,15 +111,17 @@ export default async function BookDetailPage({ params }: PageProps) {
     const cookieStore = await cookies();
     const isLoggedIn = !!cookieStore.get("token")?.value;
 
-    let seriesBooks: { id: string; title: string | null; isbn: string | null; image_url: string | null; series_comment: string | null; }[] = [];
+    let seriesBooks: SeriesBook[] = [];
     if (book.series_name) {
         const { data } = await supabase
             .from("books")
-            .select("id, title, isbn, image_url, series_comment")
+            .select("id, title, isbn, image_url, series_comment, author, publisher, publish_date, edition, binding")
             .eq("series_name", book.series_name)
             .neq("id", book.id)
             .is("deleted_at", null)
-            .order("series_comment", { ascending: true });
+            // 依出版日排列（同系列的集數順序）；沒有出版日的排最後，再依書名
+            .order("publish_date", { ascending: true, nullsFirst: false })
+            .order("title", { ascending: true });
         if (data) seriesBooks = data;
     }
 
