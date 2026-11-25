@@ -1,6 +1,7 @@
 "use client";
 
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
+import { bookPath } from "@/lib/bookUrl";
 import Link from "next/link";
 import { ActionIcon, Badge, Group, Menu, Table, Text } from "@mantine/core";
 import { IconDotsVertical, IconEye, IconPencil, IconTrash } from "@tabler/icons-react";
@@ -109,7 +110,7 @@ export default function BookTable({ books, loading, onDelete }: BookTableProps) 
                                     <Menu.Item
                                         leftSection={<IconEye size={20} />}
                                         component="a"
-                                        href={`/books/${book.isbn || (book.id ? book.id.split("-")[0] : "")}`}
+                                        href={bookPath(book) ?? "/worklist"}
                                         target="_blank"
                                     >
                                         {dashStr.books.viewBookPage}

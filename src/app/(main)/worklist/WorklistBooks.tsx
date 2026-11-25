@@ -2,6 +2,7 @@
 
 // 1. 引入 HoverCard 元件
 import { useEffect, useState } from "react";
+import { bookPath } from "@/lib/bookUrl";
 import Link from "next/link";
 import { Badge, Box, Card, Center, Group, HoverCard, Image, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import type { BookRecord, SortOption } from "@/types/book";
@@ -28,7 +29,7 @@ function getEditionBadgeColor(edition: string | null) {
 
 function BookGridCard({ book, isLoggedIn }: { book: BookRecord; isLoggedIn?: boolean }) {
     const { id } = book;
-    const detailsHref = `/books/${book.isbn ? encodeURIComponent(book.isbn) : id?.substring(0, 8)}`;
+    const detailsHref = bookPath({ isbn: book.isbn, id }) ?? "/worklist";
     return (
         <Card radius="md" padding="md" className="border border-[#f3d5e4] bg-white shadow-sm hover:shadow-md hover:border-pink-300 transition duration-200 h-full relative rounded-2xl">
             {book.id && (
@@ -294,7 +295,7 @@ export default function WorklistBooks({ books, viewMode, sortOption, onSort, isL
                                                 return (
                                                     <Table.Td key={col.key}>
                                                         <Link
-                                                            href={`/books/${book.isbn ? encodeURIComponent(book.isbn) : book.id?.substring(0, 8)}`}
+                                                            href={bookPath(book) ?? "/worklist"}
                                                             className="hover:text-pink-600 transition-colors"
                                                         >
                                                             <Text fw={600}>

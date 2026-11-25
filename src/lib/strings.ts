@@ -856,11 +856,13 @@ export const books = {
   status:"狀態",
 
   // 書籍頁面
-  bookNotFound: "書籍不存在 — 百合坂",
+  bookNotFound: "書籍不存在",
   unknownTitle: "未知書名",
   unnamedBook: "未命名作品",
-  metaTitle: (title: string) => title,
-  metaDesc: (title: string, parts: string[]) => parts.length > 0 ? `${title}。${parts.join("　")}。百合坂作品資訊。` : `${title} — 百合坂百合作品資訊平台`,
+  metaTitle: (title: string, author?: string | null) => (author ? `${title}（${author}）` : title),
+  metaDesc: (title: string, parts: string[], excerpt?: string) =>
+    [parts.length > 0 ? `${title}。${parts.join("　")}。` : `${title}。`, excerpt || "百合坂百合作品資訊。"].join(""),
+  coverAlt: (title: string) => `${title} 封面`,
   author: "作者",
   publisher: "出版社",
   publishDate: "出版日",

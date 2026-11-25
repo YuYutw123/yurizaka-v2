@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
+import { bookPath } from "@/lib/bookUrl";
 import { requireAuth } from "@/server/requireAuth";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { apiErrors as apiStr, apiFallbacks as apiFb } from "@/lib/strings";
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
                     user_id,
                     users(username, email, is_suspended),
                     book_id,
-                    books(title, isbn)
+                    books(id, title, isbn)
                 `)
                 .is("deleted_at", null)
                 .order(sortBy, { ascending: sortOrder === "asc" })
@@ -87,7 +88,7 @@ export async function GET(request: Request) {
             user_suspended: r.users?.is_suspended || false,
             target_id: r.book_id,
             target_title: r.books?.title || apiFb.unknownBook,
-            target_slug: r.books?.isbn ? `/books/${r.books.isbn}` : null,
+            target_slug: r.books ? bookPath(r.books) : null,
             type: "book" as const
         }));
 

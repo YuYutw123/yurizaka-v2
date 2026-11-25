@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { bookPath, normalizeIsbn } from "@/lib/bookUrl";
 import Link from "next/link";
 import { booklist as sbStr } from "@/lib/strings";
 import { formatDate } from "@/lib/utils";
@@ -59,7 +60,7 @@ function GridCard({ book, index }: { book: SharedBook; index: number }) {
                 {/* Hover overlay */}
                 {book.isbn && (
                     <div className="absolute inset-0 bg-[#2d1c26]/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
-                        <Link href={`/books/${book.isbn}`}
+                        <Link href={bookPath(book) ?? "/worklist"}
                             className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#2d1c26] hover:bg-pink-50 transition">
                             {sbStr.viewBook}
                         </Link>
@@ -71,7 +72,7 @@ function GridCard({ book, index }: { book: SharedBook; index: number }) {
             <div className="flex flex-col flex-1 p-4 gap-2">
                 <div className="min-w-0">
                     {book.isbn ? (
-                        <Link href={`/books/${book.isbn}`}
+                        <Link href={bookPath(book) ?? "/worklist"}
                             className="font-bold text-[#2d1c26] hover:text-pink-600 transition line-clamp-2 leading-snug break-words">
                             {book.title}
                         </Link>
@@ -142,7 +143,7 @@ function ListRow({ book, index }: { book: SharedBook; index: number }) {
                     <div>
                         {/* 書名 */}
                         {book.isbn ? (
-                            <Link href={`/books/${book.isbn}`}
+                            <Link href={bookPath(book) ?? "/worklist"}
                                 className="block font-bold text-xl text-[#2d1c26] hover:text-pink-600 transition leading-tight mb-1.5 line-clamp-2 break-words">
                                 {book.title}
                             </Link>
@@ -185,7 +186,7 @@ function ListRow({ book, index }: { book: SharedBook; index: number }) {
                                     {formatDate(book.publishDate)}
                                 </span>
                             )}
-                            {book.isbn && book.isbn.length >= 10 && (
+                            {normalizeIsbn(book.isbn) && (
                                 <span className="rounded-full border border-[#d7dee7] bg-[#f8f9fb] px-2 py-0.5 text-[11px] text-[#a48a99] font-mono">
                                     ISBN {book.isbn}
                                 </span>
@@ -204,7 +205,7 @@ function ListRow({ book, index }: { book: SharedBook; index: number }) {
                 {/* 查看按鈕 */}
                 {book.isbn && (
                     <div className="hidden sm:flex items-center shrink-0">
-                        <Link href={`/books/${book.isbn}`}
+                        <Link href={bookPath(book) ?? "/worklist"}
                             className="rounded-xl border border-[#f3d5e4] bg-white px-4 py-2 text-xs font-semibold text-pink-600 hover:bg-pink-50 hover:border-pink-300 transition opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 duration-200">
                             {sbStr.viewBook}
                         </Link>

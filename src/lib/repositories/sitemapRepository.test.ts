@@ -36,11 +36,33 @@ describe("sitemapRepository", () => {
         expect(callsOf(mock.queries, "articles", "or")).toEqual([["category_id.is.null,category_id.neq.sys"]]);
     });
 
-    it("書籍：以 ISBN 為網址並編碼", async () => {
+    it("書籍：有效 ISBN 用 ISBN，其他用 ID 前 8 碼", async () => {
         mockState.client = createSupabaseMock({
-            tables: { books: [{ data: [{ isbn: "978 957", updated_at: "2026-10-01" }, { isbn: null, updated_at: "x" }] }] },
+            tables: {
+                books: [{
+                    data: [
+                        { id: "aaaaaaaa-1", isbn: "9786263554238", updated_at: "2026-10-01", created_at: null },
+                        { id: "bbbbbbbb-2", isbn: null, updated_at: null, created_at: "2026-09-01" },
+                        { id: "cccccccc-3", isbn: "私のブルーガーネット", updated_at: "2026-08-01", created_at: null },
+                    ],
+                }],
+            },
         }).client;
-        expect(await listBookEntries()).toEqual([{ path: "/books/978%20957", lastModified: "2026-10-01" }]);
+        expect(await listBookEntries()).toEqual([
+            { path: "/books/9786263554238", lastModified: "2026-10-01" },
+            { path: "/books/BBBBBBBB", lastModified: "2026-09-01" },
+            { path: "/books/CCCCCCCC", lastModified: "2026-08-01" },
+        ]);
+    });
+
+    it("書籍：超過 1000 筆時分頁讀完", async () => {
+        const page = (start: number, count: number) =>
+            Array.from({ length: count }, (_, i) => ({ id: `${String(start + i).padStart(8, "0")}-x`, isbn: null, updated_at: "2026-01-01", created_at: null }));
+        const mock = createSupabaseMock({ tables: { books: [{ data: page(0, 1000) }, { data: page(1000, 5) }] } });
+        mockState.client = mock.client;
+        expect(await listBookEntries()).toHaveLength(1005);
+        expect(callsOf(mock.queries, "books", "range", 0)).toEqual([[0, 999]]);
+        expect(callsOf(mock.queries, "books", "range", 1)).toEqual([[1000, 1999]]);
     });
 
     it("書單：網址為 share_token 前 8 碼大寫", async () => {

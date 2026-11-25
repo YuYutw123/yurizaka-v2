@@ -66,7 +66,7 @@ describe("getRecommendedBooks", () => {
 
     it("回傳指定數量，並組出類型與作者資訊", async () => {
         const rows = [
-            { id: "11111111-aaaa", isbn: "9781234567890", title: "安達與島村", author: "入間人間", publisher: "台灣角川", book_types: [{ types: { name: "輕小說" } }] },
+            { id: "11111111-aaaa", isbn: "9786263554238", title: "安達與島村", author: "入間人間", publisher: "台灣角川", book_types: [{ types: { name: "輕小說" } }] },
             { id: "22222222-bbbb", isbn: null, title: null, author: null, publisher: null, book_types: [] },
             { id: "33333333-cccc", isbn: "978000", title: "C", author: "X", publisher: null, book_types: [{ types: [{ name: "漫畫" }] }] },
         ];
@@ -75,9 +75,9 @@ describe("getRecommendedBooks", () => {
 
         const books = await getRecommendedBooks(3);
         expect(books).toHaveLength(3);
-        expect(books).toContainEqual({ isbn: "9781234567890", title: "安達與島村", meta: "輕小說", description: "入間人間・台灣角川" });
+        expect(books).toContainEqual({ isbn: "9786263554238", title: "安達與島村", meta: "輕小說", description: "入間人間・台灣角川" });
         expect(books).toContainEqual({ isbn: "22222222", title: homeFeed.untitledBook, meta: homeFeed.defaultBookMeta, description: homeFeed.defaultBookDesc });
-        expect(books).toContainEqual({ isbn: "978000", title: "C", meta: "漫畫", description: "X" });
+        expect(books).toContainEqual({ isbn: "33333333", title: "C", meta: "漫畫", description: "X" });
     });
 
     it("查詢錯誤時回傳空陣列（文章頁也會用到，不能讓整頁壞掉）", async () => {

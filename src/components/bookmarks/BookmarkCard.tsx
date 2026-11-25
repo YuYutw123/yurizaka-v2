@@ -1,6 +1,7 @@
 "use client";
 
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
+import { bookPath } from "@/lib/bookUrl";
 import { useState } from "react";
 import Link from "next/link";
 import { IconCheck, IconTrash } from "@tabler/icons-react";
@@ -49,7 +50,7 @@ export default function BookmarkCard({ book, lists, onSaveNote, onToggleList, on
 
     return (
         <div className="relative rounded-2xl border border-brand-border bg-white shadow-sm hover:border-pink-300 hover:shadow-md transition duration-200 group overflow-visible">
-            <Link href={`/books/${book.isbn}`} className="flex gap-4 p-4 pb-2">
+            <Link href={bookPath(book) ?? "/worklist"} className="flex gap-4 p-4 pb-2">
                 {/* 封面 */}
                 <div className="h-28 w-20 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-pink-50/30 shadow-inner">
                     {book.imageUrl ? (

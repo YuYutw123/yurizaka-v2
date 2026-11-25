@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { bookSlug } from "@/lib/bookUrl";
 import type { BookItem, FeedItem, FeedPage } from "@/types/home-showcase";
 import { homeFeed } from "@/lib/strings";
 
@@ -38,7 +39,7 @@ function mapBookItem(row: BookRow): BookItem {
     const descriptionParts = [row.author, row.publisher].filter(Boolean);
 
     return {
-        isbn: row.isbn || (row.id ? row.id.substring(0, 8).toUpperCase() : null),
+        isbn: bookSlug(row),
         title: row.title ?? homeFeed.untitledBook,
         meta: typeNames.length > 0 ? typeNames.join("、") : homeFeed.defaultBookMeta,
         description: descriptionParts.length > 0 ? descriptionParts.join("・") : homeFeed.defaultBookDesc,

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bookPath } from "@/lib/bookUrl";
 import type { ReactNode } from "react";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import { votes as voteStr } from "@/lib/strings";
@@ -17,9 +18,9 @@ type VoteBookItemProps = {
     linked?: boolean;
 };
 
-/** 與書籍頁相同的網址規則：有 ISBN 用 ISBN，否則用 ID 的前 8 碼 */
+/** 書籍頁網址（規則見 lib/bookUrl） */
 export function voteBookHref(book: VoteBook): string {
-    return `/books/${encodeURIComponent(book.isbn || book.id.split("-")[0].toUpperCase())}`;
+    return bookPath(book) ?? "/worklist";
 }
 
 /** 投票相關列表共用的一列：封面縮圖＋書名＋作者（搜尋結果、選票、投票結果） */

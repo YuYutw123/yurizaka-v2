@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { cache } from "react";
+import { notFound, permanentRedirect } from "next/navigation";
 import { NO_INDEX, absoluteUrl, breadcrumbJsonLd, buildMetadata, plainTextExcerpt } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
@@ -12,6 +13,7 @@ import BookSeriesSection, { type SeriesBook } from "@/components/books/BookSerie
 import { books as booksStr, systemPage as spStr, nav as navStr } from "@/lib/strings";
 
 import { formatDate } from "@/lib/utils";
+import { bookPath, bookSlug, normalizeIsbn } from "@/lib/bookUrl";
 
 type BookTypeItem = {
     types: {
@@ -52,7 +54,8 @@ type PageProps = {
     params: Promise<{ isbn: string }>;
 };
 
-async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
+/** generateMetadata 與頁面共用同一次查詢（同一個請求內只查一次） */
+const fetchBook = cache(async (isbnOrToken: string): Promise<BookRow | null> => {
     const supabase = getSupabaseAdmin();
     const isToken = /^[0-9a-fA-F]{8}$/.test(isbnOrToken);
 
@@ -66,7 +69,8 @@ async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
             .gte("id", `${isbnOrToken}-0000-0000-0000-000000000000`)
             .lte("id", `${isbnOrToken}-ffff-ffff-ffff-ffffffffffff`);
     } else {
-        query = query.eq("isbn", isbnOrToken);
+        // 網址上的 ISBN 可能帶連字號；資料庫存的是不含連字號的寫法
+        query = query.eq("isbn", normalizeIsbn(isbnOrToken) ?? isbnOrToken);
     }
 
     const { data, error } = await query.maybeSingle();
@@ -75,6 +79,16 @@ async function fetchBook(isbnOrToken: string): Promise<BookRow | null> {
         return null;
     }
     return (data as unknown as BookRow | null);
+});
+
+function typeNamesOf(book: BookRow): string[] {
+    return (book.book_types ?? [])
+        .map((bt) => {
+            if (!bt) return null;
+            if (Array.isArray(bt.types)) return bt.types[0]?.name;
+            return (bt.types as { name?: string } | null)?.name;
+        })
+        .filter((name): name is string => Boolean(name));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -83,17 +97,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     if (!book) return { title: booksStr.bookNotFound, robots: NO_INDEX };
 
     const title = book.title ?? booksStr.unknownTitle;
+    const isbnValue = normalizeIsbn(book.isbn);
+    // 作者、出版社、ISBN 放在描述最前面：搜尋 ISBN 或作者時，摘要直接顯示這些資訊
     const parts = [
         book.author && `${booksStr.author}：${book.author}`,
         book.publisher && `${booksStr.publisher}：${book.publisher}`,
-        book.edition && book.edition,
-    ].filter(Boolean);
-    const description = book.description ? plainTextExcerpt(book.description) : booksStr.metaDesc(title, parts as string[]);
+        book.edition,
+        isbnValue && `ISBN：${isbnValue}`,
+    ].filter((part): part is string => Boolean(part));
+    const description = booksStr.metaDesc(title, parts, plainTextExcerpt(book.description, 90));
 
     return buildMetadata({
-        title: booksStr.metaTitle(title),
+        title: booksStr.metaTitle(title, book.author),
         description,
-        path: `/books/${isbn}`,
+        path: bookPath(book) ?? `/books/${isbn}`,
         type: "book",
         images: book.image_url ? [{ url: book.image_url, alt: title }] : undefined,
     });
@@ -107,6 +124,12 @@ export default async function BookDetailPage({ params }: PageProps) {
     if (!book) {
         notFound();
     }
+
+    // 同一本書只保留一個網址（小寫 ID、有 ISBN 卻用 ID 等寫法都轉到正式網址）
+    const canonicalSlug = bookSlug(book);
+    if (canonicalSlug && isbn !== canonicalSlug) permanentRedirect(`/books/${canonicalSlug}`);
+    const canonicalPath = `/books/${canonicalSlug}`;
+    const isbnValue = normalizeIsbn(book.isbn);
 
     const cookieStore = await cookies();
     const isLoggedIn = !!cookieStore.get("token")?.value;
@@ -125,30 +148,31 @@ export default async function BookDetailPage({ params }: PageProps) {
         if (data) seriesBooks = data;
     }
 
-    const typeNames = book.book_types?.map(bt => {
-        if (!bt) return null;
-        if (Array.isArray(bt.types)) return bt.types[0]?.name;
-        return (bt.types as { name?: string })?.name;
-    }).filter(Boolean) || [];
+    const typeNames = typeNamesOf(book);
 
-    // JSON-LD 結構化資料
+    // JSON-LD 結構化資料（只放頁面上看得到的資訊）
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "Book",
-        name: book.title,
-        ...(book.isbn && book.isbn.length >= 10 ? { isbn: book.isbn } : {}),
+        "@id": `${absoluteUrl(canonicalPath)}#book`,
+        url: absoluteUrl(canonicalPath),
+        name: book.title ?? booksStr.unnamedBook,
+        ...(book.alt_titles && book.alt_titles.length > 0 ? { alternateName: book.alt_titles } : {}),
+        ...(isbnValue ? { isbn: isbnValue } : {}),
         ...(book.description ? { description: book.description } : {}),
         ...(book.author ? { author: { "@type": "Person", name: book.author } } : {}),
         ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}),
         ...(book.publish_date ? { datePublished: book.publish_date } : {}),
+        ...(book.edition ? { bookEdition: book.edition } : {}),
         ...(book.image_url ? { image: book.image_url } : {}),
         ...(book.language ? { inLanguage: book.language } : {}),
-        url: absoluteUrl(`/books/${isbn}`),
+        ...(typeNames.length > 0 ? { genre: typeNames } : {}),
+        ...(book.series_name ? { isPartOf: { "@type": "BookSeries", name: book.series_name } } : {}),
     };
     const breadcrumb = breadcrumbJsonLd([
         { name: spStr.breadcrumbHome, path: "/" },
         { name: navStr.items.worklist, path: "/worklist" },
-        { name: book.title ?? booksStr.unnamedBook, path: `/books/${isbn}` },
+        { name: book.title ?? booksStr.unnamedBook, path: canonicalPath },
     ]);
 
     return (
@@ -191,7 +215,7 @@ export default async function BookDetailPage({ params }: PageProps) {
                         {book.image_url ? (
                             <img
                                 src={book.image_url}
-                                alt={book.title ?? "book cover"}
+                                alt={booksStr.coverAlt(book.title ?? booksStr.unnamedBook)}
                                 className="w-full rounded-xl border border-[#f3d5e4] object-cover"
                             />
                         ) : (
@@ -232,7 +256,7 @@ export default async function BookDetailPage({ params }: PageProps) {
                             {book.binding && <div className="break-words">{booksStr.binding}：{book.binding}</div>}
                             {book.rating && <div className="break-words">{booksStr.rating}：{book.rating}</div>}
                             {book.status && <div className="break-words">{booksStr.status}：{book.status}</div>}
-                            <div className="break-words">ISBN：{book.isbn && book.isbn.length >= 10 ? book.isbn : "—"}</div>
+                            <div className="break-words">ISBN：{isbnValue ?? "—"}</div>
                         </div>
 
                         {book.description && (

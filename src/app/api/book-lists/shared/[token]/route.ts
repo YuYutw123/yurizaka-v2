@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
+import { bookSlug } from "@/lib/bookUrl";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { apiErrors as apiStr } from "@/lib/strings";
 import { isShareSlug } from "@/lib/searchTerm";
@@ -88,7 +89,7 @@ export async function GET(_request: Request, { params }: Params) {
                 return {
                     id: book?.id,
                     title: book?.title,
-                    isbn: book?.isbn || (book?.id ? book.id.substring(0, 8).toUpperCase() : null),
+                    isbn: book ? bookSlug(book) : null,
                     imageUrl: book?.image_url,
                     author: book?.author,
                     publisher: book?.publisher,
