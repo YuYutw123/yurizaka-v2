@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { bookPath } from "@/lib/bookUrl";
 import { useRouter } from "next/navigation";
 import { Button, TextInput, Textarea, Select, Grid, Loader, Alert, TagsInput } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
@@ -138,7 +139,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                             variant="light"
                             color="pink"
                             component="a"
-                            href={`/books/${book.isbn || book.id?.split('-')[0]}`}
+                            href={bookPath(book) ?? "/worklist"}
                             target="_blank"
                         >
                             {dashStr.books.viewBookPage}

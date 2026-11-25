@@ -342,7 +342,8 @@ All helpers live in `src/lib/seo.ts`.
 - **Descriptions** from Markdown / HTML go through `plainTextExcerpt()`. Never derive a description from content that is hidden (e.g. password-protected posts).
 - **noindex**: dashboard, settings, login and search-result pages (`?q=`) use `NO_INDEX` / `{ index: false, follow: true }`.
 - **Structured data**: render with `<JsonLd data={...} />` (`components/seo/JsonLd`), which escapes `</script>`. Never use `JSON.stringify` inside `dangerouslySetInnerHTML` directly. Builders: `siteJsonLd`, `breadcrumbJsonLd`, `articleJsonLd`.
-- **Sitemap** (`app/sitemap.ts`) queries the database via `sitemapRepository`; add new public content types there.
+- **Sitemap** (`app/sitemap.ts`) queries the database via `sitemapRepository`; add new public content types there. Supabase returns at most 1000 rows per query, so tables that can grow past that must be read page by page with `.range()` (see `listBookEntries`).
+- **Book URLs**: always build links with `bookPath(book)` from `src/lib/bookUrl.ts` (valid ISBN, otherwise the first 8 characters of the id in upper case). Never concatenate `/books/${book.isbn}` by hand. The book page permanently redirects any other spelling to this URL, so each book has exactly one indexable URL.
 - Default share image: `app/opengraph-image.tsx` (1200×630).
 
 ## 17. Vote Campaigns

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { bookPath } from "@/lib/bookUrl";
 import Link from "next/link";
 import { Tabs } from "@mantine/core";
 import { explore as expStr } from "@/lib/strings";
@@ -177,7 +178,7 @@ function BookCard({ book }: { book: SearchBook }) {
     return (
         <div className="relative group">
             <Link
-                href={`/books/${book.isbn ? encodeURIComponent(book.isbn) : book.id.substring(0, 8)}`}
+                href={bookPath(book) ?? "/worklist"}
                 className="flex h-full gap-4 rounded-2xl border border-brand-border bg-white p-3 hover:shadow-md hover:border-pink-300 transition duration-200"
             >
                 <div className="w-16 h-22 shrink-0 overflow-hidden rounded-lg border border-pink-100 bg-pink-50 shadow-sm relative">

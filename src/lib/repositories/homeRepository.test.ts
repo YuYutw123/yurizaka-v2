@@ -77,7 +77,7 @@ describe("getRecommendedBooks", () => {
         expect(books).toHaveLength(3);
         expect(books).toContainEqual({ isbn: "9781234567890", title: "安達與島村", meta: "輕小說", description: "入間人間・台灣角川" });
         expect(books).toContainEqual({ isbn: "22222222", title: homeFeed.untitledBook, meta: homeFeed.defaultBookMeta, description: homeFeed.defaultBookDesc });
-        expect(books).toContainEqual({ isbn: "978000", title: "C", meta: "漫畫", description: "X" });
+        expect(books).toContainEqual({ isbn: "33333333", title: "C", meta: "漫畫", description: "X" });
     });
 
     it("查詢錯誤時回傳空陣列（文章頁也會用到，不能讓整頁壞掉）", async () => {

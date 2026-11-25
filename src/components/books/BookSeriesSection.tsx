@@ -2,6 +2,7 @@
 "use client";
 
 import { segmentedGroupClass, segmentedItemClass } from "@/components/ui/segmentedStyles";
+import { bookPath } from "@/lib/bookUrl";
 import BookCoverPlaceholder from "@/components/ui/BookCoverPlaceholder";
 import { useState } from "react";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export default function BookSeriesSection({ seriesName, seriesBooks }: BookSerie
                 {seriesBooks.map((sb, idx) => (
                     <OverflowTooltip key={idx} label={sb.title} className="flex shrink-0 snap-start">
                         <Link
-                            href={`/books/${sb.isbn || sb.id.split('-')[0]}`}
+                            href={bookPath(sb) ?? "/worklist"}
                             className={`rounded-xl border border-pink-50 hover:bg-pink-50 hover:border-pink-300 hover:shadow-sm transition bg-white group ${viewMode === "cover" ? "w-28 p-2" : "w-64 flex items-start gap-3 p-3"}`}
                         >
                             {sb.image_url ? (

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { bookPath } from "@/lib/bookUrl";
 import { formatDate } from "@/lib/utils";
 import Link from "next/link";
 import { getArticleBySlug, listPublishedArticlesMeta } from "@/lib/repositories/articleRepository";
@@ -207,7 +208,7 @@ export default async function PostPage({ params }: PostPageProps) {
                                                             {recommendedBooks.map((book: BookItem) => (
                                                                 <Link
                                                                     key={book.title}
-                                                                    href={book.isbn ? `/books/${encodeURIComponent(book.isbn)}` : "/worklist"}
+                                                                    href={bookPath(book) ?? "/worklist"}
                                                                     className="block rounded-md border border-[#f3d5e4] p-3 bg-gradient-to-r from-white to-[#fff7fb] hover:border-pink-300 transition duration-200"
                                                                 >
                                                                     <h4 className="m-0 text-sm text-[#1e1220] font-semibold hover:text-pink-600 transition leading-snug">

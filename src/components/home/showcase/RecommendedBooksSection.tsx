@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { bookPath } from "@/lib/bookUrl";
 import ShowcaseCard from "./ShowcaseCard";
 import SectionBody from "./SectionBody";
 import { homeQueue } from "./homeQueue";
@@ -28,7 +29,7 @@ export default function RecommendedBooksSection() {
                     {books.map((book) => (
                         <Link
                             key={book.isbn ?? book.title}
-                            href={book.isbn ? `/books/${book.isbn}` : "/worklist"}
+                            href={bookPath(book) ?? "/worklist"}
                             className="block rounded-md border border-brand-border bg-gradient-to-r from-white to-[#fff7fb] p-3 transition duration-200 hover:border-pink-300"
                         >
                             <h4 className="m-0 font-semibold text-[#1e1220] transition hover:text-pink-600">{book.title}</h4>
