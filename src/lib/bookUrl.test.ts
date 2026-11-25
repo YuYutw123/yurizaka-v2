@@ -15,6 +15,17 @@ describe("normalizeIsbn", () => {
         expect(normalizeIsbn("私のブルーガーネット")).toBeNull();
         expect(normalizeIsbn("97862635542X8")).toBeNull();
     });
+
+    it("驗證檢查碼與 ISBN-13 的 978 / 979 開頭", () => {
+        // 台灣的商品條碼（EAN-13，檢查碼正確但不是 ISBN）
+        expect(normalizeIsbn("4711289621362")).toBeNull();
+        // 最後一碼打錯
+        expect(normalizeIsbn("9786263554239")).toBeNull();
+        expect(normalizeIsbn("9572674031")).toBeNull();
+        // 979 開頭與 ISBN-10 的 X
+        expect(normalizeIsbn("9791032305690")).toBe("9791032305690");
+        expect(normalizeIsbn("957267403X")).toBe("957267403X");
+    });
 });
 
 describe("bookSlug / bookPath", () => {
