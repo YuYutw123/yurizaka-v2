@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
+import { getSharedBooklist } from "@/lib/repositories/sharedBooklistRepository";
 import { NO_INDEX, buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import SharedBooklist from "./SharedBooklist";
@@ -7,14 +9,11 @@ import { booklist as blStr } from "@/lib/strings";
 
 type Params = { params: Promise<{ token: string }> };
 
-async function fetchSharedList(slug: string) {
-    try {
-        const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-        const res = await fetch(`${baseUrl}/api/book-lists/shared/${slug}`, { cache: "no-store" });
-        if (!res.ok) return null;
-        return res.json();
-    } catch { return null; }
-}
+/**
+ * 直接查資料庫（不經過自己的 API）；generateMetadata 與頁面共用同一次查詢。
+ * 資料庫錯誤時往外丟（回應 500），不要當成書單不存在（404），以免搜尋引擎移除收錄。
+ */
+const fetchSharedList = cache((slug: string) => getSharedBooklist(slug));
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const { token } = await params;

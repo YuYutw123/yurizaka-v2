@@ -215,6 +215,8 @@ export default async function BookDetailPage({ params }: PageProps) {
                         {book.image_url ? (
                             <img
                                 src={book.image_url}
+                                // 封面通常是手機版的最大元素（LCP），優先下載
+                                fetchPriority="high"
                                 alt={booksStr.coverAlt(book.title ?? booksStr.unnamedBook)}
                                 className="w-full rounded-xl border border-[#f3d5e4] object-cover"
                             />

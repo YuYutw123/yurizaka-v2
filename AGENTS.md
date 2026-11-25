@@ -270,6 +270,8 @@ import { formatDate, timeAgo } from "@/lib/utils";
   - Using client-side APIs (`localStorage`, `window`, etc.).
 - **Prioritize data fetching in Server Components**, then pass it to Client Components as props.
 - You can call `getSupabaseAdmin()` directly inside Server Components to query the database.
+- **Never `fetch()` the site's own `/api/...` routes from a Server Component.** It goes out over the internet, starts a second server function and depends on `NEXT_PUBLIC_SITE_URL`. Put the query in a repository function and call it from both the page and the API route (see `exploreRepository`, `sharedBooklistRepository`).
+- **Performance (mobile LCP)**: server functions run in `sin1` (`vercel.json`), next to the Supabase database in Singapore — keep them in the same region. Fonts are loaded with `next/font` (never `@import` Google Fonts in CSS). The footer handwriting font is a subset (`public/fonts/chenyu-footer.woff2`); regenerate it when the footer text changes (`assets/fonts/README.md`). Give the page's largest image `fetchPriority="high"` and lazy-load images below the fold.
 
 ---
 
