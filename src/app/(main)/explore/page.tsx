@@ -1,4 +1,5 @@
 import { seo as seoStr } from "@/lib/strings";
+import { bookPath } from "@/lib/bookUrl";
 import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -261,7 +262,7 @@ export default async function ExplorePage(props: {
                             <div className="flex gap-3">
                                 {/* Book cover for book comments */}
                                 {comment.type === "book" && comment.book && (
-                                    <Link href={`/books/${comment.book.isbn}`} className="shrink-0">
+                                    <Link href={bookPath(comment.book) ?? "/worklist"} className="shrink-0">
                                         <div className="w-11 h-[60px] overflow-hidden rounded-lg border border-pink-100 bg-pink-50 shadow-sm">
                                             {comment.book.imageUrl ? (
                                                 <img src={comment.book.imageUrl} alt={comment.book.title} className="w-full h-full object-cover" />
@@ -298,7 +299,7 @@ export default async function ExplorePage(props: {
                                     {/* Book title badge */}
                                     {comment.type === "book" && comment.book && (
                                         <Link
-                                            href={`/books/${comment.book.isbn}`}
+                                            href={bookPath(comment.book) ?? "/worklist"}
                                             className="inline-flex items-center gap-1 rounded-full border border-[#f3d5e4] bg-pink-50 px-2.5 py-0.5 text-xs text-[#6b5462] hover:border-pink-300 hover:text-pink-600 transition mb-2"
                                         >
                                             <svg className="w-3 h-3 shrink-0 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

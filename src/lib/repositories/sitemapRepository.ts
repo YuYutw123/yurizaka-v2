@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { bookPath } from "@/lib/bookUrl";
 import { VOTE_TYPE, parseVoteSetting, voteHref } from "@/lib/voteConfig";
 
 export type SitemapEntry = { path: string; lastModified: string };
@@ -27,18 +28,28 @@ export async function listPublishedPostEntries(): Promise<SitemapEntry[]> {
         .map((row) => ({ path: `/posts/${row.slug}`, lastModified: row.updated_at ?? row.created_at }));
 }
 
-/** 有 ISBN 的書籍頁 */
-export async function listBookEntries(): Promise<SitemapEntry[]> {
-    const { data, error } = await getSupabaseAdmin()
-        .from("books")
-        .select("isbn, updated_at")
-        .is("deleted_at", null)
-        .not("isbn", "is", null);
-    if (error) throw new Error(error.message);
+/** Supabase 單次查詢最多回傳 1000 筆，分頁讀完整張表 */
+const PAGE_SIZE = 1000;
 
-    return (data ?? [])
-        .filter((row) => row.isbn)
-        .map((row) => ({ path: `/books/${encodeURIComponent(row.isbn)}`, lastModified: row.updated_at }));
+/** 所有未刪除的書籍頁（沒有 ISBN 的以 ID 前 8 碼為網址，與書籍頁的正式網址相同） */
+export async function listBookEntries(): Promise<SitemapEntry[]> {
+    const rows: { id: string; isbn: string | null; updated_at: string | null; created_at: string | null }[] = [];
+    for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await getSupabaseAdmin()
+            .from("books")
+            .select("id, isbn, created_at, updated_at")
+            .is("deleted_at", null)
+            .order("id", { ascending: true })
+            .range(from, from + PAGE_SIZE - 1);
+        if (error) throw new Error(error.message);
+        rows.push(...(data ?? []));
+        if (!data || data.length < PAGE_SIZE) break;
+    }
+
+    return rows.flatMap((row) => {
+        const path = bookPath(row);
+        return path ? [{ path, lastModified: row.updated_at ?? row.created_at ?? "" }] : [];
+    });
 }
 
 /** 投票活動頁（description 的 type 不是 vote、或設為不公開的不列入） */
