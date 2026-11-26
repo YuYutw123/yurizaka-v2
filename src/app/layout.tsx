@@ -8,6 +8,18 @@ import { DEFAULT_OG_IMAGE, SITE_URL, siteJsonLd } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import { site } from "@/lib/strings";
+import { Noto_Sans_TC } from "next/font/google";
+
+/**
+ * 主要字型：建置時下載並由本站提供，不再於 CSS 內 @import Google Fonts（會擋住首次繪製）。
+ * 中文字型被切成上百個分段檔，瀏覽器只下載畫面上用到的字，所以不預先載入（preload: false）。
+ */
+const notoSansTC = Noto_Sans_TC({
+    weight: ["400", "700"],
+    display: "swap",
+    preload: false,
+    variable: "--font-noto-tc-loaded",
+});
 
 ensureAdminExists();
 
@@ -62,7 +74,7 @@ export default function RootLayout({
 }) {
     return (
         // mantineHtmlProps：伺服器端就輸出 data-mantine-color-scheme="light"，載入時不會先套到深色
-        <html lang="zh-Hant-TW" {...mantineHtmlProps}>
+        <html lang="zh-Hant-TW" className={notoSansTC.variable} {...mantineHtmlProps}>
             <body>
                 <JsonLd data={siteJsonLd()} />
                 {/* GoogleAnalytics 使用 useSearchParams，需要 Suspense 邊界 */}

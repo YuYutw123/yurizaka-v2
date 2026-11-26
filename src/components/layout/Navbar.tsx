@@ -114,8 +114,10 @@ export default function Navbar() {
                 {/* Logo (現在會靠最左邊，因為 nav 開了 justify-between) */}
                 <h1 className="flex items-center text-xl md:text-lg font-bold transition-all duration-300 drop-shadow">
                     <img
-                        src="/logo.png"
-                        className="h-[60px] md:h-[50px] mr-2 transition-transform duration-500 ease-in-out hover:rotate-[360deg]"
+                        src="/logo-240.png"
+                        width={60}
+                        height={60}
+                        className="h-[60px] w-auto md:h-[50px] mr-2 transition-transform duration-500 ease-in-out hover:rotate-[360deg]"
                         style={isSpinning ? { animation: "spin 0.5s ease-in-out 1" } : undefined}
                         alt=""
                         onClick={() => {

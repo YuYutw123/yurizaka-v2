@@ -1,22 +1,27 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap");
 @import "tailwindcss";
 
 /* 設定全局字體變數 */
 :root {
-    --font-noto-sans-tc: "Noto Sans TC", sans-serif;
+    /* 字型由 app/layout.tsx 的 next/font 載入（自架、不經 Google Fonts），變數 --font-noto-tc-loaded 來自那裡 */
+    --font-noto-sans-tc: var(--font-noto-tc-loaded, "Noto Sans TC"), sans-serif;
     text-autospace: normal;
 }
 
+/*
+ * 頁尾標題的手寫字（辰宇落雁體）。完整字型 9.5 MB，只保留頁尾用到的字元（百合坂、英文字母）。
+ * 修改頁尾文字時要重新產生，見 assets/fonts/README.md。
+ */
 @font-face {
     font-family: "Chenyu";
-    src: url("/fonts/ChenYuluoyan-2.0-Thin.ttf") format("truetype");
+    src: url("/fonts/chenyu-footer.woff2") format("woff2");
     font-weight: normal;
     font-style: normal;
+    font-display: swap;
 }
 
 @theme {
     /* 定義字體變數 */
-    --font-notoTC: "Noto Sans TC", sans-serif;
+    --font-notoTC: var(--font-noto-tc-loaded, "Noto Sans TC"), sans-serif;
     --font-chenyu: "Chenyu", sans-serif;
 }
 

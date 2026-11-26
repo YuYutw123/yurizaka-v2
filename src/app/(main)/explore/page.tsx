@@ -1,4 +1,5 @@
 import { seo as seoStr } from "@/lib/strings";
+import { getExploreFeed } from "@/lib/repositories/exploreRepository";
 import { bookPath } from "@/lib/bookUrl";
 import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -49,13 +50,12 @@ interface ExploreComment {
     rating: number | null;
 }
 
+/** 直接查資料庫（不經過自己的 API，省下一次對外連線與一個伺服器函式） */
 async function fetchExplore(): Promise<{ lists: ExploreList[]; comments: ExploreComment[] }> {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-        const res = await fetch(`${baseUrl}/api/explore`, { cache: "no-store" });
-        if (!res.ok) return { lists: [], comments: [] };
-        return res.json();
-    } catch {
+        return (await getExploreFeed()) as { lists: ExploreList[]; comments: ExploreComment[] };
+    } catch (err) {
+        console.error("Failed to load explore feed:", err instanceof Error ? err.message : err);
         return { lists: [], comments: [] };
     }
 }

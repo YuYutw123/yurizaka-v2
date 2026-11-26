@@ -11,7 +11,7 @@ export const contentType = "image/png";
 export default async function OpengraphImage() {
     const [logo, font] = await Promise.all([
         readFile(join(process.cwd(), "public/logo.png")),
-        readFile(join(process.cwd(), "public/fonts/ChenYuluoyan-2.0-Thin.ttf")),
+        readFile(join(process.cwd(), "assets/fonts/ChenYuluoyan-2.0-Thin.ttf")),
     ]);
     const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
