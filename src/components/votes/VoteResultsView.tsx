@@ -69,7 +69,8 @@ function VoteBar({ count, topCount }: { count: number; topCount: number }) {
 
 /** 投票結果（截止後）：列表 / 格狀檢視，留言匿名顯示 */
 export default function VoteResultsView({ results }: { results: VoteResults }) {
-    const [viewMode, setViewMode] = useState<ViewMode>("list");
+    // 預設格狀檢視（留言較多時比列表好讀）；同一個分頁內會記住使用者切換過的檢視方式
+    const [viewMode, setViewMode] = useState<ViewMode>("grid");
     /** 正在視窗中展開留言的項目 */
     const [expanded, setExpanded] = useState<RankedEntry | null>(null);
 
