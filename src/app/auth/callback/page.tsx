@@ -114,13 +114,11 @@ export default function AuthCallbackPage() {
 
             if (error) {
                 const msg = error.message || authStr.googleLoginFailed;
-                if (msg.includes("PKCE code verifier not found")) {
-                    setError(
-                        authStr.pkceMissing
-                    );
-                } else {
-                    setError(msg);
-                }
+                // Technical details (PKCE / redirect URL) are for the console only, not for visitors.
+                console.error("[auth/callback] exchangeCodeForSession failed:", msg, "origin:", window.location.origin);
+                setError(
+                    msg.includes("PKCE code verifier not found") ? authStr.pkceMissing : authStr.googleLoginFailed
+                );
                 setIsLoading(false);
                 return;
             }
