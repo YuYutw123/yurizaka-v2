@@ -94,7 +94,7 @@ export const auth = {
   noSession: "沒有取得登入工作階段，請重新登入。",
   noDashboardPermission: "你沒有權限登入後台",
   missingCode: "缺少登入驗證碼，請重新登入。",
-  pkceMissing: "PKCE 驗證資訊遺失：通常是 redirect URL 跟發起登入的網域不同。請確認 Supabase Auth 的 Redirect URLs 有包含目前使用的網址。",
+  pkceMissing: "登入逾時或已在其他分頁完成，請回到登入頁重新登入。",
 } as const;
 
 // ────────────────────────────────────────────────
