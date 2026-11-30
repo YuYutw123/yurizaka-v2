@@ -27,6 +27,9 @@ export default function VoteSeriesWorksModal({ block, onClose }: VoteSeriesWorks
         >
             {block && series && (
                 <div className="flex flex-col gap-3">
+                    <p role="note" className="rounded-xl border border-pink-100 bg-pink-50 px-3 py-2 text-xs leading-relaxed text-brand-muted">
+                        {voteStr.seriesWorksNote}
+                    </p>
                     <p className="flex flex-wrap items-center gap-x-3 text-xs text-brand-soft">
                         <span>{voteStr.seriesWorksHint(series.works.length)}</span>
                         <span>{voteStr.seriesTotal(block.count)}</span>

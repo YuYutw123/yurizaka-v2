@@ -1205,6 +1205,7 @@ export const votes = {
   seriesWorksButton: (n: number) => `查看系列作品（${n}）`,
   seriesWorksTitle: (name: string) => `${name.endsWith("系列") ? name : `${name}系列`}作品`,
   seriesWorksHint: (n: number) => `共 ${n} 部作品得票`,
+  seriesWorksNote: "只列出這次投票中有得到票的作品，系列中沒有人投的作品不會顯示。",
   rank: (n: number) => `第 ${n} 名`,
   notesCount: (n: number) => `${n} 則留言`,
   moreNotes: (n: number) => `查看全部 ${n} 則留言`,

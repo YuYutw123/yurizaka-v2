@@ -40,10 +40,10 @@ export default function ConfirmModal({ opened, title, message, confirmLabel, dan
                     </p>
                 )}
                 <div className="flex justify-end gap-2">
-                    <Button onClick={onClose} disabled={loading}>
+                    <Button className="shadow-none!" onClick={onClose} disabled={loading}>
                         {commonStr.cancel}
                     </Button>
-                    <Button variant={danger ? "danger" : "primary"} loading={loading} onClick={onConfirm}>
+                    <Button variant={danger ? "danger" : "primary"} className="shadow-none!" loading={loading} onClick={onConfirm}>
                         {confirmLabel ?? commonStr.confirm}
                     </Button>
                 </div>

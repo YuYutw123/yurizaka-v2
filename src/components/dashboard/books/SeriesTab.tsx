@@ -255,10 +255,10 @@ export default function SeriesTab() {
                         data-autofocus
                     />
                     <div className="flex justify-end gap-2">
-                        <Button onClick={closeRename} disabled={renameSaving}>
+                        <Button className="shadow-none!" onClick={closeRename} disabled={renameSaving}>
                             {commonStr.cancel}
                         </Button>
-                        <Button type="submit" variant="primary" loading={renameSaving} disabled={!renameValue.trim()}>
+                        <Button type="submit" variant="primary" className="shadow-none!" loading={renameSaving} disabled={!renameValue.trim()}>
                             {commonStr.save}
                         </Button>
                     </div>
