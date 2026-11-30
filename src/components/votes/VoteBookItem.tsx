@@ -16,6 +16,8 @@ type VoteBookItemProps = {
     children?: ReactNode;
     /** 書名是否連到書籍頁 */
     linked?: boolean;
+    /** 取代書名顯示的標題（系列區塊顯示系列名稱）；有設定時不連到書籍頁 */
+    title?: string;
 };
 
 /** 書籍頁網址（規則見 lib/bookUrl） */
@@ -24,8 +26,8 @@ export function voteBookHref(book: VoteBook): string {
 }
 
 /** 投票相關列表共用的一列：封面縮圖＋書名＋作者（搜尋結果、選票、投票結果） */
-export default function VoteBookItem({ book, leading, trailing, children, linked = true }: VoteBookItemProps) {
-    const title = book?.title || voteStr.unknownBook;
+export default function VoteBookItem({ book, leading, trailing, children, linked = true, title: titleOverride }: VoteBookItemProps) {
+    const title = titleOverride ?? (book?.title || voteStr.unknownBook);
     return (
         <div className="flex items-center gap-3">
             {leading}
@@ -38,7 +40,7 @@ export default function VoteBookItem({ book, leading, trailing, children, linked
                 )}
             </div>
             <div className="min-w-0 flex-1">
-                {book && linked ? (
+                {book && linked && !titleOverride ? (
                     <Link href={voteBookHref(book)} className="line-clamp-2 break-words text-sm font-semibold text-brand-text transition hover:text-pink-600">
                         {title}
                     </Link>
