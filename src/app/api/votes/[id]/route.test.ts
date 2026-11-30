@@ -49,10 +49,19 @@ describe("POST /api/votes/[id]", () => {
         expect(mocks.castBallot).not.toHaveBeenCalled();
     });
 
-    it("活動不存在或不公開回傳 404（不以管理員身分取得不公開的活動）", async () => {
+    it("活動不存在或不公開回傳 404；一般使用者不以管理員身分查詢", async () => {
         mocks.getVoteCampaign.mockResolvedValue(null);
         expect((await post({ items: [item(BOOK_A)] })).status).toBe(404);
-        expect(mocks.getVoteCampaign).toHaveBeenCalledWith(ID);
+        expect(mocks.getVoteCampaign).toHaveBeenCalledWith(ID, expect.any(Date), false);
+        expect(mocks.castBallot).not.toHaveBeenCalled();
+    });
+
+    it("管理員可以對不公開的活動投票", async () => {
+        mocks.requireAuth.mockResolvedValue({ id: "a1", role: "admin", is_suspended: false });
+        mocks.getVoteCampaign.mockResolvedValue({ ...campaign(), isPublic: false });
+        expect((await post({ items: [item(BOOK_A)] })).status).toBe(200);
+        expect(mocks.getVoteCampaign).toHaveBeenCalledWith(ID, expect.any(Date), true);
+        expect(mocks.castBallot).toHaveBeenCalled();
     });
 
     it("尚未開始或已截止回傳 409，不寫入選票", async () => {

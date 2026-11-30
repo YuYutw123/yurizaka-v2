@@ -311,6 +311,17 @@ import { formatDate, timeAgo } from "@/lib/utils";
 
 ---
 
+## 12.1 Dialogs and Pop-ups (No Native Browser Dialogs)
+
+- **Never use `window.alert()`, `window.confirm()` or `window.prompt()`** in new or modified code. Native dialogs look different on every browser, block the page, cannot be styled, and cannot show a loading state.
+- **Use the unified pop-up window** instead (Mantine `Modal` with `centered` and `classNames={{ title: "font-bold! text-brand-text!" }}`, see `VoteResultsView` / `SeriesTab`):
+  - Confirmations (delete, discard, irreversible actions): `components/ui/ConfirmModal` (`danger` for destructive actions; `loading` keeps the window locked while the request runs).
+  - Text input (rename, short forms): a `Modal` containing a `<form>` with the input, a cancel `Button` and a primary submit `Button` (`loading` while saving, Enter submits, input has `data-autofocus`).
+- **Show errors inside the pop-up** (input `error` prop or a `role="alert"` line) and keep it open so the user can correct and retry; for non-modal actions show the error inline next to the control. Do not fall back to `alert()`.
+- Existing `alert` / `confirm` / `prompt` calls should be migrated to the pop-up when the surrounding code is touched.
+
+---
+
 ## 13. Splitting Large Components
 
 - Keep components under ~300 lines. When a page/manager grows larger, move data + API calls into a `useXxx` hook and split UI into sub-components inside a feature folder (see `components/bookmarks/`, `components/dashboard/books/`).

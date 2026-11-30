@@ -300,9 +300,47 @@ describe("voteRepository", () => {
             ]);
         });
 
+        it("帶出書籍所屬的系列名稱", async () => {
+            const SERIES = "55555555-5555-4555-8555-555555555555";
+            use({
+                tables: {
+                    votes: [{ data: [{ id: "v1", created_at: "", vote_items: [{ item: BOOK_A, note: null }, { item: BOOK_B, note: null }] }] }],
+                    books: [{ data: [{ ...book(BOOK_A, "A"), series_id: SERIES }, book(BOOK_B, "B")] }],
+                    series: [{ data: [{ id: SERIES, name: "某某" }] }],
+                },
+            });
+
+            const results = await getVoteResults(CAMPAIGN);
+
+            expect(results.entries.map((e) => [e.book?.title, e.seriesName])).toEqual([
+                ["A", "某某"],
+                ["B", null],
+            ]);
+        });
+
+        it("系列票數是投過該系列的人數，同一人投了系列內多本只算一人", async () => {
+            const SERIES = "55555555-5555-4555-8555-555555555555";
+            use({
+                tables: {
+                    votes: [
+                        {
+                            data: [
+                                { id: "v1", created_at: "", vote_items: [{ item: BOOK_A, note: null }, { item: BOOK_B, note: null }, { item: BOOK_C, note: null }] },
+                                { id: "v2", created_at: "", vote_items: [{ item: BOOK_A, note: null }] },
+                            ],
+                        },
+                    ],
+                    books: [{ data: [{ ...book(BOOK_A, "A"), series_id: SERIES }, { ...book(BOOK_B, "B"), series_id: SERIES }, book(BOOK_C, "C")] }],
+                    series: [{ data: [{ id: SERIES, name: "某某" }] }],
+                },
+            });
+
+            expect((await getVoteResults(CAMPAIGN)).seriesVoters).toEqual({ [SERIES]: 2 });
+        });
+
         it("沒有人投票時不查詢書籍", async () => {
             const mock = use({ tables: { votes: [{ data: [] }] } });
-            expect(await getVoteResults(CAMPAIGN)).toEqual({ totalVoters: 0, entries: [] });
+            expect(await getVoteResults(CAMPAIGN)).toEqual({ totalVoters: 0, entries: [], seriesVoters: {} });
             expect(mock.queries.some((q) => q.table === "books")).toBe(false);
         });
     });

@@ -58,7 +58,7 @@ async function readBallots(run: (columns: string) => PromiseLike<{ data: unknown
 
 /** 用 * 讀取：config 欄位尚未建立的資料庫也能查詢（少一個欄位而已，不會出錯） */
 const SETTING_COLUMNS = "*";
-const BOOK_COLUMNS = "id, title, author, isbn, image_url";
+const BOOK_COLUMNS = "id, title, author, isbn, image_url, series_id";
 const PAGE_SIZE = 1000;
 const STATUS_ORDER: Record<VoteStatus, number> = { open: 0, upcoming: 1, ended: 2 };
 
@@ -158,6 +158,18 @@ async function getBooksById(ids: string[]): Promise<Map<string, VoteBook>> {
         for (const book of (data ?? []) as VoteBook[]) books.set(book.id, book);
     }
     return books;
+}
+
+/** 依系列 ID 取得系列名稱，以 id 為 key；查不到的系列不在結果中 */
+async function getSeriesNames(ids: (string | null | undefined)[]): Promise<Map<string, string>> {
+    const names = new Map<string, string>();
+    const valid = [...new Set(ids.filter((id): id is string => !!id && isUuid(id)))];
+    for (let i = 0; i < valid.length; i += 200) {
+        const { data, error } = await getSupabaseAdmin().from("series").select("id, name").in("id", valid.slice(i, i + 200));
+        if (error) throw new Error(error.message);
+        for (const row of (data ?? []) as { id: string; name: string | null }[]) if (row.name?.trim()) names.set(row.id, row.name.trim());
+    }
+    return names;
 }
 
 /** 書籍分類清單（依前台排序）；傳入 ids 時只回傳其中存在的分類 */
@@ -274,6 +286,8 @@ export async function castBallot(campaignId: string, userId: string, selections:
 /** 統計結果：各書得票數由高到低（同票依書名），同一張選票重複的書只算一次；備註不帶投票者資訊 */
 export async function getVoteResults(campaignId: string): Promise<VoteResults> {
     const tally = new Map<string, { count: number; notes: string[] }>();
+    /** 每張選票投了哪些書，之後用來算各系列有多少人投過 */
+    const ballots: string[][] = [];
     let totalVoters = 0;
 
     for (let from = 0; ; from += PAGE_SIZE) {
@@ -288,7 +302,9 @@ export async function getVoteResults(campaignId: string): Promise<VoteResults> {
 
         totalVoters += rows.length;
         for (const row of rows) {
-            for (const { bookId, note } of ballotSelections(row)) {
+            const selections = ballotSelections(row);
+            ballots.push(selections.map((s) => s.bookId));
+            for (const { bookId, note } of selections) {
                 const entry = tally.get(bookId) ?? { count: 0, notes: [] };
                 entry.count += 1;
                 if (note) entry.notes.push(note);
@@ -299,11 +315,23 @@ export async function getVoteResults(campaignId: string): Promise<VoteResults> {
     }
 
     const books = await getBooksById([...tally.keys()]);
+    const seriesNames = await getSeriesNames([...books.values()].map((b) => b.series_id));
     const entries = [...tally.entries()]
-        .map(([bookId, { count, notes }]) => ({ bookId, book: books.get(bookId) ?? null, count, notes }))
+        .map(([bookId, { count, notes }]) => {
+            const book = books.get(bookId) ?? null;
+            const seriesId = book?.series_id ?? null;
+            return { bookId, book, count, notes, seriesId, seriesName: seriesId ? (seriesNames.get(seriesId) ?? null) : null };
+        })
         .sort((a, b) => b.count - a.count || (a.book?.title ?? "").localeCompare(b.book?.title ?? "", "zh-Hant") || a.bookId.localeCompare(b.bookId));
 
-    return { totalVoters, entries };
+    // 系列的票數 = 投過該系列任一本書的人數（同一個人投了系列內多本只算一人）
+    const seriesVoters: Record<string, number> = {};
+    for (const bookIds of ballots) {
+        const seriesInBallot = new Set(bookIds.map((id) => books.get(id)?.series_id).filter((id): id is string => !!id));
+        for (const seriesId of seriesInBallot) seriesVoters[seriesId] = (seriesVoters[seriesId] ?? 0) + 1;
+    }
+
+    return { totalVoters, entries, seriesVoters };
 }
 
 // ── 後台管理 ─────────────────────────────────────────

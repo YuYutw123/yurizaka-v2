@@ -42,6 +42,7 @@ export type VoteBook = {
     author: string | null;
     isbn: string | null;
     image_url: string | null;
+    series_id?: string | null;
 };
 
 /** 選票上的一本書與投票者寫的備註 */
@@ -75,6 +76,9 @@ export type VoteResultEntry = {
     /** 書籍已不存在時為 null */
     book: VoteBook | null;
     count: number;
+    /** 所屬系列（沒有系列或查不到名稱時為 null） */
+    seriesId: string | null;
+    seriesName: string | null;
     /** 投票者寫的備註（匿名，不含空白備註） */
     notes: string[];
 };
@@ -82,4 +86,6 @@ export type VoteResultEntry = {
 export type VoteResults = {
     totalVoters: number;
     entries: VoteResultEntry[];
+    /** 系列 ID → 投過該系列任一本書的人數 */
+    seriesVoters: Record<string, number>;
 };

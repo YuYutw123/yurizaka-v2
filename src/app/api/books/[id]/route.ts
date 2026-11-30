@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
 import { syncBookTypes } from "@/lib/typesHelper";
 import { writeAuditLog } from "@/lib/auditLogger";
+import { ensureSeries, normalizeSeriesName } from "@/lib/repositories/seriesRepository";
 import { apiErrors as apiStr } from "@/lib/strings";
 
 export async function GET(
@@ -57,27 +58,15 @@ export async function PUT(
         const types = Array.isArray(payload.types) ? payload.types : [];
 
         // Handle series relation
-        let series_id = null;
-        if (payload.series_name?.trim()) {
-            const seriesName = payload.series_name.trim();
-            const supabase = getSupabaseAdmin();
-            const { data: existingSeries } = await supabase
-                .from("series")
-                .select("id")
-                .eq("name", seriesName)
-                .single();
-
-            if (existingSeries) {
-                series_id = existingSeries.id;
-            } else {
-                const { data: newSeries } = await supabase
-                    .from("series")
-                    .insert({ name: seriesName })
-                    .select("id")
-                    .single();
-                if (newSeries) {
-                    series_id = newSeries.id;
-                }
+        let series_id: string | null = null;
+        let series_name: string | null = payload.series_name ?? null;
+        const normalizedSeriesName = normalizeSeriesName(payload.series_name);
+        if (normalizedSeriesName) {
+            // 名稱不分大小寫比對，沿用資料庫裡既有系列的正式名稱
+            const series = await ensureSeries(normalizedSeriesName);
+            if (series) {
+                series_id = series.id;
+                series_name = series.name;
             }
         }
 
@@ -99,7 +88,7 @@ export async function PUT(
             rating: payload.rating ?? null,
             status: payload.status ?? undefined,
             alt_titles: payload.alt_titles ?? null,
-            series_name: payload.series_name ?? null,
+            series_name,
             series_comment: payload.series_comment ?? null,
             series_id: series_id,
             updated_at: new Date().toISOString(),
