@@ -155,9 +155,9 @@ export default function VoteBallot({ campaignId, voteLimit, bookTypes, restricte
     };
 
     return (
-        <div className="grid gap-4 md:grid-cols-2">
-            {/* 搜尋 */}
-            <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-sm">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* 搜尋（min-w-0：讓 grid 欄位可以縮到比內容窄，長書名才會在手機上換行而不是撐破版面） */}
+            <div className="min-w-0 rounded-2xl border border-brand-border bg-white p-4 shadow-sm">
                 <div className="relative">
                     <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-brand-soft" />
                     <input
@@ -239,7 +239,7 @@ export default function VoteBallot({ campaignId, voteLimit, bookTypes, restricte
             </div>
 
             {/* 選票 */}
-            <div className="flex flex-col rounded-2xl border border-brand-border bg-white p-4 shadow-sm">
+            <div className="flex min-w-0 flex-col rounded-2xl border border-brand-border bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-bold text-brand-text">{voteStr.selectedTitle}</h3>
                     <Chip tone={full ? "pink" : "neutral"}>{voteStr.selectedCount(selected.length, voteLimit)}</Chip>
