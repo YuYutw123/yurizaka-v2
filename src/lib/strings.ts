@@ -1200,6 +1200,8 @@ export const publicBooklists = {
   searchPlaceholder: "搜尋書單名稱或描述...",
   sortDateDesc: "最新建立",
   sortDateAsc: "最舊建立",
+  seriesLabel: (name: string) => (name.endsWith("系列") ? name : `${name}系列`),
+  seriesTotal: (n: number) => `${n} 人投過`,
   sortAlphaAsc: "名稱 A-Z",
   sortAlphaDesc: "名稱 Z-A",
   noResults: "找不到符合條件的書單",

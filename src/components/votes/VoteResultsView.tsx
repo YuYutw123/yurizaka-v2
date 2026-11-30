@@ -18,6 +18,8 @@ import { VoteNoteBubble, VoteNoteText } from "./VoteNote";
 
 type ViewMode = "list" | "grid";
 type RankedEntry = VoteResultEntry & { rank: number };
+/** 結果清單的一列：系列標題或一本書 */
+type ResultRow = { kind: "series"; key: string; name: string; total: number } | { kind: "entry"; entry: RankedEntry };
 
 const VIEW_STORAGE_KEY = "vote_results_view";
 /** 格狀卡片上留言區的行數預算：短留言多顯示幾則、長留言少顯示幾則，讓各卡片高度接近、不留大片空白 */
@@ -35,7 +37,10 @@ function estimateNoteLines(note: string): number {
 }
 
 /** 依行數預算挑出卡片上要顯示的留言（至少一則），並回報是否還有沒顯示完的內容 */
-function pickPreviewNotes(notes: string[]): { preview: string[]; hasMore: boolean } {
+function pickPreviewNotes(notes: string[]): {
+    preview: string[];
+    hasMore: boolean;
+} {
     const preview: string[] = [];
     let used = 0;
     let clamped = false;
@@ -51,9 +56,58 @@ function pickPreviewNotes(notes: string[]): { preview: string[]; hasMore: boolea
     return { preview, hasMore: clamped || preview.length < notes.length };
 }
 
+/** 同系列的書排在一起（系列位置由其中最高票的書決定）；同系列有兩本以上時才加系列標題 */
+function groupBySeries(entries: RankedEntry[], seriesVoters: Record<string, number>): ResultRow[] {
+    const groups: RankedEntry[][] = [];
+    const bySeries = new Map<string, RankedEntry[]>();
+    for (const entry of entries) {
+        if (!entry.seriesId || !entry.seriesName) {
+            groups.push([entry]);
+            continue;
+        }
+        let group = bySeries.get(entry.seriesId);
+        if (!group) {
+            group = [];
+            bySeries.set(entry.seriesId, group);
+            groups.push(group);
+        }
+        group.push(entry);
+    }
+    return groups.flatMap((group): ResultRow[] => {
+        const entryRows = group.map((entry): ResultRow => ({
+            kind: "entry",
+            entry,
+        }));
+        if (group.length < 2) return entryRows;
+        const { seriesId, seriesName } = group[0];
+        const total = seriesVoters[seriesId ?? ""] ?? 0;
+        return [
+            {
+                kind: "series",
+                key: seriesId ?? "",
+                name: seriesName ?? "",
+                total,
+            },
+            ...entryRows,
+        ];
+    });
+}
+
+function SeriesHeading({ name, total }: { name: string; total: number }) {
+    return (
+        <div className="flex items-center justify-between gap-2 border-l-4 border-pink-300 pl-2 text-sm font-bold text-brand-text">
+            <span className="min-w-0 break-words">{voteStr.seriesLabel(name)}</span>
+            <span className="shrink-0 text-xs font-medium text-brand-soft">{voteStr.seriesTotal(total)}</span>
+        </div>
+    );
+}
+
 function RankLabel({ rank, className = "" }: { rank: number; className?: string }) {
     return (
-        <span aria-label={voteStr.rank(rank)} className={`shrink-0 text-center text-sm font-bold ${rank <= 3 ? "text-pink-600" : "text-brand-soft"} ${className}`}>
+        <span
+            aria-label={voteStr.rank(rank)}
+            className={`shrink-0 text-center text-sm font-bold ${rank <= 3 ? "text-pink-600" : "text-brand-soft"} ${className}`}
+        >
             #{rank}
         </span>
     );
@@ -62,7 +116,12 @@ function RankLabel({ rank, className = "" }: { rank: number; className?: string 
 function VoteBar({ count, topCount }: { count: number; topCount: number }) {
     return (
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-brand-line">
-            <div className="h-full rounded-full bg-pink-400" style={{ width: `${topCount > 0 ? Math.max(4, (count / topCount) * 100) : 0}%` }} />
+            <div
+                className="h-full rounded-full bg-pink-400"
+                style={{
+                    width: `${topCount > 0 ? Math.max(4, (count / topCount) * 100) : 0}%`,
+                }}
+            />
         </div>
     );
 }
@@ -92,13 +151,17 @@ export default function VoteResultsView({ results }: { results: VoteResults }) {
         rank: results.entries.findIndex((e) => e.count === entry.count) + 1,
     }));
 
+    const rows = groupBySeries(entries, results.seriesVoters);
+
     return (
         <section>
             <SectionHeading
                 rightSlot={
                     <span className="flex items-center gap-3">
                         {voteStr.voterCount(results.totalVoters)}
-                        {entries.length > 0 && <ViewToggle viewMode={viewMode} onChange={changeView} listTitle={voteStr.viewList} gridTitle={voteStr.viewGrid} />}
+                        {entries.length > 0 && (
+                            <ViewToggle viewMode={viewMode} onChange={changeView} listTitle={voteStr.viewList} gridTitle={voteStr.viewGrid} />
+                        )}
                     </span>
                 }
             >
@@ -109,36 +172,50 @@ export default function VoteResultsView({ results }: { results: VoteResults }) {
                 <EmptyState message={voteStr.resultsEmpty} />
             ) : viewMode === "list" ? (
                 <ol className="divide-y divide-brand-line rounded-2xl border border-brand-border bg-white px-4 shadow-sm">
-                    {entries.map((entry, index) => (
-                        <li key={entry.bookId} className="py-3">
-                            <VoteBookItem
-                                book={entry.book}
-                                leading={<RankLabel rank={entry.rank} className="w-7" />}
-                                trailing={<Chip tone={index === 0 ? "pink" : "neutral"}>{voteStr.voteCount(entry.count)}</Chip>}
-                            >
-                                <VoteBar count={entry.count} topCount={topCount} />
-                                {/* 預設收合避免頁面過長 */}
-                                {entry.notes.length > 0 && (
-                                    <details className="mt-2">
-                                        <summary className="w-fit cursor-pointer text-xs font-semibold text-pink-600 hover:text-pink-700">
-                                            {voteStr.notesCount(entry.notes.length)}
-                                        </summary>
-                                        <ul className="mt-1 space-y-1.5">
-                                            {entry.notes.map((note, noteIndex) => (
-                                                <li key={noteIndex}>
-                                                    <VoteNoteText>{note}</VoteNoteText>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </details>
-                                )}
-                            </VoteBookItem>
-                        </li>
-                    ))}
+                    {rows.map((row) =>
+                        row.kind === "series" ? (
+                            <li key={`series-${row.key}`} className="pb-1 pt-3">
+                                <SeriesHeading name={row.name} total={row.total} />
+                            </li>
+                        ) : (
+                            <li key={row.entry.bookId} className="py-3">
+                                <VoteBookItem
+                                    book={row.entry.book}
+                                    leading={<RankLabel rank={row.entry.rank} className="w-7" />}
+                                    trailing={<Chip tone={row.entry.rank === 1 ? "pink" : "neutral"}>{voteStr.voteCount(row.entry.count)}</Chip>}
+                                >
+                                    <VoteBar count={row.entry.count} topCount={topCount} />
+                                    {/* 預設收合避免頁面過長 */}
+                                    {row.entry.notes.length > 0 && (
+                                        <details className="mt-2">
+                                            <summary className="w-fit cursor-pointer text-xs font-semibold text-pink-600 hover:text-pink-700">
+                                                {voteStr.notesCount(row.entry.notes.length)}
+                                            </summary>
+                                            <ul className="mt-1 space-y-1.5">
+                                                {row.entry.notes.map((note, noteIndex) => (
+                                                    <li key={noteIndex}>
+                                                        <VoteNoteText>{note}</VoteNoteText>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </details>
+                                    )}
+                                </VoteBookItem>
+                            </li>
+                        ),
+                    )}
                 </ol>
             ) : (
                 <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {entries.map((entry, index) => {
+                    {rows.map((row) => {
+                        if (row.kind === "series") {
+                            return (
+                                <li key={`series-${row.key}`} className="col-span-full">
+                                    <SeriesHeading name={row.name} total={row.total} />
+                                </li>
+                            );
+                        }
+                        const { entry } = row;
                         const title = entry.book?.title || voteStr.unknownBook;
                         const { preview, hasMore } = pickPreviewNotes(entry.notes);
                         return (
@@ -155,7 +232,7 @@ export default function VoteResultsView({ results }: { results: VoteResults }) {
                                     <div className="flex min-w-0 flex-1 flex-col">
                                         <div className="flex items-center justify-between gap-2">
                                             <RankLabel rank={entry.rank} className="text-lg" />
-                                            <Chip tone={index === 0 ? "pink" : "neutral"}>{voteStr.voteCount(entry.count)}</Chip>
+                                            <Chip tone={entry.rank === 1 ? "pink" : "neutral"}>{voteStr.voteCount(entry.count)}</Chip>
                                         </div>
                                         {entry.book ? (
                                             <Link
