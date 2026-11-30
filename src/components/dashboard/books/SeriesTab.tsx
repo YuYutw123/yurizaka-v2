@@ -193,7 +193,7 @@ export default function SeriesTab() {
                         {visible.map((item) => {
                             const open = openIds.has(item.id);
                             return (
-                                <li key={item.id} className="rounded-2xl border border-brand-border bg-white">
+                                <li key={item.id} className="rounded-2xl border border-brand-border bg-white shadow-none">
                                     <div className="flex items-center gap-2 px-4 py-3">
                                         <button
                                             type="button"
