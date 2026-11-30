@@ -35,7 +35,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     try {
         const { id } = await params;
-        const campaign = await getVoteCampaign(id);
+        // 不公開的活動只有管理員查得到、也只有管理員可以投；其他人一律當作不存在
+        const isAdmin = user.role === "admin";
+        const campaign = await getVoteCampaign(id, new Date(), isAdmin);
         if (!campaign) return fail(voteStr.api.notFound, 404);
         if (campaign.status === "upcoming") return fail(voteStr.api.notStarted, 409);
         if (campaign.status === "ended") return fail(voteStr.api.ended, 409);
