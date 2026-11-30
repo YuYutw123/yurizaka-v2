@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { bookPath } from "@/lib/bookUrl";
 import { useRouter } from "next/navigation";
-import { Button, TextInput, Textarea, Select, Grid, Loader, Alert, TagsInput } from "@mantine/core";
+import { Autocomplete, Button, TextInput, Textarea, Select, Grid, Loader, Alert, TagsInput } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import type { BookRecord } from "@/types/book";
 import { dashboard as dashStr, common as commonStr } from "@/lib/strings";
@@ -19,6 +19,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [availableTypes, setAvailableTypes] = useState<string[]>([]);
+    const [seriesNames, setSeriesNames] = useState<string[]>([]);
 
     const [formData, setFormData] = useState<Partial<BookRecord>>({
         title: "",
@@ -69,6 +70,16 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
             });
         }
     }, [book]);
+
+    useEffect(() => {
+        // 載入現有系列供系列名稱自動完成；載入失敗時仍可手動輸入
+        fetch("/api/series")
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data: { series?: { name: string }[] } | null) => {
+                if (data?.series) setSeriesNames(data.series.map((s) => s.name));
+            })
+            .catch(() => {});
+    }, []);
 
     useEffect(() => {
         // 載入系統現有類型供下拉選單使用
@@ -283,11 +294,19 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                             <div className="text-sm font-semibold text-[#2d1c26]">{dashStr.books.seriesInfo}</div>
                             <Grid>
                                 <Grid.Col span={{ base: 12, sm: 6 }}>
-                                    <TextInput
+                                    <Autocomplete
                                         label={dashStr.books.seriesName}
+                                        // description={dashStr.books.seriesNameSuggest}
                                         placeholder={dashStr.books.seriesNamePlaceholder}
+                                        data={seriesNames}
+                                        limit={20}
+                                        // 不分大小寫比對，避免 abc / ABC 被當成不同系列
+                                        filter={({ options, search }) => {
+                                            const term = search.trim().toLowerCase();
+                                            return options.filter((option) => "label" in option && option.label.toLowerCase().includes(term));
+                                        }}
                                         value={formData.series_name || ""}
-                                        onChange={(e) => handleChange("series_name", e.currentTarget.value)}
+                                        onChange={(value) => handleChange("series_name", value)}
                                     />
                                 </Grid.Col>
                                 <Grid.Col span={{ base: 12, sm: 6 }}>

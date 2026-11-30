@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
 import { syncBookTypes } from "@/lib/typesHelper";
 import { writeAuditLog } from "@/lib/auditLogger";
+import { ensureSeries, normalizeSeriesName } from "@/lib/repositories/seriesRepository";
 import { apiErrors as apiStr } from "@/lib/strings";
 import { parsePage } from "@/lib/pagination";
 import { buildIlikeOr } from "@/lib/searchTerm";
@@ -31,14 +32,14 @@ export async function GET(request: Request) {
 
         const supabase = getSupabaseAdmin();
 
-        const selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types(types(id, name))";
+        const selectStr = "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, series_name, book_types(types(id, name))";
 
         // typeIds：以逗號分隔的分類 ID，只列出屬於其中任一分類的書（只接受 uuid，其餘忽略）
         const typeIds = (url.searchParams.get("typeIds") ?? "").split(",").filter((id) => UUID_PATTERN.test(id)).slice(0, MAX_TYPE_IDS);
 
         const columns =
             type || typeIds.length > 0
-                ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, book_types!inner(types!inner(id, name))"
+                ? "id, isbn, title, author, publisher, edition, publish_date, image_url, status, comment, series_name, book_types!inner(types!inner(id, name))"
                 : selectStr;
         // 搜尋字詞來自網址：清理後才放進篩選條件（見 lib/searchTerm.ts）
         const searchFilter = buildIlikeOr(["title", "author", "publisher", "edition", "isbn"], search);
@@ -138,27 +139,15 @@ export async function POST(request: Request) {
         const types = Array.isArray(payload.types) ? payload.types : [];
 
         // Handle series relation
-        let series_id = null;
-        if (payload.series_name?.trim()) {
-            const seriesName = payload.series_name.trim();
-            const supabase = getSupabaseAdmin();
-            const { data: existingSeries } = await supabase
-                .from("series")
-                .select("id")
-                .eq("name", seriesName)
-                .single();
-
-            if (existingSeries) {
-                series_id = existingSeries.id;
-            } else {
-                const { data: newSeries } = await supabase
-                    .from("series")
-                    .insert({ name: seriesName })
-                    .select("id")
-                    .single();
-                if (newSeries) {
-                    series_id = newSeries.id;
-                }
+        let series_id: string | null = null;
+        let series_name: string | null = payload.series_name ?? null;
+        const normalizedSeriesName = normalizeSeriesName(payload.series_name);
+        if (normalizedSeriesName) {
+            // 名稱不分大小寫比對，沿用資料庫裡既有系列的正式名稱
+            const series = await ensureSeries(normalizedSeriesName);
+            if (series) {
+                series_id = series.id;
+                series_name = series.name;
             }
         }
 
@@ -180,7 +169,7 @@ export async function POST(request: Request) {
             rating: payload.rating ?? null,
             status: payload.status ?? "draft",
             alt_titles: payload.alt_titles ?? null,
-            series_name: payload.series_name ?? null,
+            series_name,
             series_comment: payload.series_comment ?? null,
             series_id: series_id,
         };

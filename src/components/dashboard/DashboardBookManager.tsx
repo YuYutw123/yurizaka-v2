@@ -2,9 +2,10 @@
 
 import Button from "@/components/ui/Button";
 import { Tabs } from "@mantine/core";
-import { IconBook2, IconCategory, IconPlus } from "@tabler/icons-react";
+import { IconBook2, IconCategory, IconLayoutList, IconPlus } from "@tabler/icons-react";
 import BooksTab from "./books/BooksTab";
 import CategoriesTab from "./books/CategoriesTab";
+import SeriesTab from "./books/SeriesTab";
 import { useBookTypes } from "./books/useBookTypes";
 import { dashboard as dashStr } from "@/lib/strings";
 
@@ -36,6 +37,9 @@ export default function DashboardBookManager() {
                     <Tabs.Tab value="categories" className="font-semibold" leftSection={<IconCategory size={20} />}>
                         {dashStr.books.categoriesTitle}
                     </Tabs.Tab>
+                    <Tabs.Tab value="series" className="font-semibold" leftSection={<IconLayoutList size={20} />}>
+                        {dashStr.books.seriesTab}
+                    </Tabs.Tab>
                 </Tabs.List>
 
                 <Tabs.Panel value="books">
@@ -43,6 +47,9 @@ export default function DashboardBookManager() {
                 </Tabs.Panel>
                 <Tabs.Panel value="categories">
                     <CategoriesTab types={types} loading={loadingTypes} setTypes={setTypes} refetch={refetchTypes} />
+                </Tabs.Panel>
+                <Tabs.Panel value="series">
+                    <SeriesTab />
                 </Tabs.Panel>
             </Tabs>
         </div>
