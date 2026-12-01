@@ -13,6 +13,10 @@ const nextConfig = (phase: string): NextConfig => ({
     images: {
         unoptimized: true,
     },
+    experimental: {
+        // 把 CSS 內嵌在 HTML，避免外部樣式表阻擋首次算繪（PageSpeed「會阻斷算繪的要求」）
+        inlineCss: true,
+    },
     eslint: {
         ignoreDuringBuilds: true,
     },
