@@ -20,6 +20,8 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
     const [error, setError] = useState("");
     const [availableTypes, setAvailableTypes] = useState<string[]>([]);
     const [seriesNames, setSeriesNames] = useState<string[]>([]);
+    /** 現有出版社與書籍數量，書最多的在最前面 */
+    const [publishers, setPublishers] = useState<{ name: string; count: number }[]>([]);
 
     const [formData, setFormData] = useState<Partial<BookRecord>>({
         title: "",
@@ -72,6 +74,16 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
     }, [book]);
 
     useEffect(() => {
+        // 載入現有出版社（依書籍數量排序）供自動完成；載入失敗時仍可手動輸入
+        fetch("/api/books/publishers")
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data: { publishers?: { name: string; count: number }[] } | null) => {
+                if (data?.publishers) setPublishers(data.publishers);
+            })
+            .catch(() => {});
+    }, []);
+
+    useEffect(() => {
         // 載入現有系列供系列名稱自動完成；載入失敗時仍可手動輸入
         fetch("/api/series")
             .then((res) => (res.ok ? res.json() : null))
@@ -92,6 +104,8 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
             })
             .catch(err => console.error("Failed to fetch types", err));
     }, []);
+
+    const publisherCounts = new Map(publishers.map((p) => [p.name, p.count]));
 
     const handleChange = (field: keyof BookRecord, value: unknown) => {
         setFormData((prev: Partial<BookRecord>) => ({ ...prev, [field]: value }));
@@ -220,11 +234,27 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                     </Grid.Col>
 
                     <Grid.Col span={{ base: 12, sm: 6 }}>
-                        <TextInput
+                        <Autocomplete
                             label={dashStr.books.publisherLabel}
                             placeholder={dashStr.books.publisherPlaceholder}
+                            data={publishers.map((p) => p.name)}
+                            limit={50}
+                            maxDropdownHeight={280}
+                            // 清單依書籍數量由多到少排列；不分大小寫比對。欄位是空的、或內容剛好是某個出版社時，列出全部讓人直接挑
+                            filter={({ options, search }) => {
+                                const term = search.trim().toLowerCase();
+                                const exact = options.some((option) => "label" in option && option.label.toLowerCase() === term);
+                                if (!term || exact) return options;
+                                return options.filter((option) => "label" in option && option.label.toLowerCase().includes(term));
+                            }}
+                            renderOption={({ option }) => (
+                                <div className="flex w-full items-center justify-between gap-3">
+                                    <span className="min-w-0 break-words">{option.value}</span>
+                                    <span className="shrink-0 text-xs text-brand-soft">{dashStr.books.publisherBookCount(publisherCounts.get(option.value) ?? 0)}</span>
+                                </div>
+                            )}
                             value={formData.publisher || ""}
-                            onChange={(e) => handleChange("publisher", e.currentTarget.value)}
+                            onChange={(value) => handleChange("publisher", value)}
                         />
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, sm: 6 }}>

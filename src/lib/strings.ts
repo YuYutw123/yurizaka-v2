@@ -552,6 +552,7 @@ export const dashboard = {
     authorLabel: "作者",
     authorPlaceholder: "輸入作者",
     publisherLabel: "出版社",
+    publisherBookCount: (n: number) => `${n} 本`,
     publisherPlaceholder: "輸入出版社",
     publishDateLabel: "出版日期",
     publishDatePlaceholder: "YYYY-MM-DD",
