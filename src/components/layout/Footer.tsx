@@ -4,7 +4,7 @@ import SiteStats from "./SiteStats";
 
 export default function Footer() {
     return (
-        <footer className="font-notoTC bg-pink-200 text-gray-800 px-6 py-8 text-sm">
+        <footer className="mt-auto font-notoTC bg-pink-200 text-gray-800 px-6 py-8 text-sm">
             {/* Left：Logo + Title */}
             <div className="max-w-6xl flex flex-col items-center md:items-start mx-auto md:flex-row justify-center md:justify-between gap-6">
                 {/* Logo + 名稱 */}
