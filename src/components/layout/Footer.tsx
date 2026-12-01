@@ -9,7 +9,7 @@ export default function Footer() {
             <div className="max-w-6xl flex flex-col items-center md:items-start mx-auto md:flex-row justify-center md:justify-between gap-6">
                 {/* Logo + 名稱 */}
                 <div className="font-chenyu flex justify-center md:justify-start drop-shadow-sm">
-                    <img src="/logo-240.png" width={80} height={80} loading="lazy" className="w-[80px] h-full mr-2" alt="Logo" />
+                    <img src="/logo-160.webp" width={80} height={80} loading="lazy" className="w-[80px] h-full mr-2" alt="Logo" />
                     <div>
                         <h2 className="text-5xl leading-none mb-1">{site.name}</h2>
                         <p className="tracking-widest text-3xl">{site.nameRomaji}</p>
