@@ -15,7 +15,9 @@ import { POST } from "./route";
 
 const ID = "0b1e7a5e-1c2d-4e5f-9a8b-123456789abc";
 
-function upload(fields: Record<string, string>, file: File | null = new File(["png"], "My Photo.PNG", { type: "image/png" })) {
+const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+
+function upload(fields: Record<string, string>, file: File | null = new File([PNG_BYTES], "My Photo.PNG", { type: "image/png" })) {
     const form = new FormData();
     if (file) form.append("file", file);
     for (const [k, v] of Object.entries(fields)) form.append(k, v);
@@ -89,5 +91,22 @@ describe("POST /api/uploads/image", () => {
     it("拒絕非圖片與缺少檔案", async () => {
         expect((await upload({ scope: "carousels" }, new File(["x"], "a.txt", { type: "text/plain" }))).status).toBe(400);
         expect((await upload({ scope: "carousels" }, null)).status).toBe(400);
+    });
+
+    it("以檔案內容判斷格式：偽裝成圖片的檔案與 SVG 都拒絕，不寫入 Storage", async () => {
+        expect((await upload({ scope: "books" }, new File(["<script>alert(1)</script>"], "evil.png", { type: "image/png" }))).status).toBe(400);
+        expect((await upload({ scope: "books" }, new File(["<svg xmlns='http://www.w3.org/2000/svg'/>"], "a.svg", { type: "image/svg+xml" }))).status).toBe(400);
+        expect(mocks.uploads).toEqual([]);
+    });
+
+    it("副檔名與宣告的格式不符時，以偵測到的格式為準", async () => {
+        const body = await (await upload({ scope: "books" }, new File([PNG_BYTES], "cover.jpg", { type: "image/jpeg" }))).json();
+        expect(body.path).toMatch(/-cover\.png$/);
+    });
+
+    it("超過 10MB 回傳 413", async () => {
+        const big = new File([new Uint8Array(10 * 1024 * 1024 + 1)], "big.png", { type: "image/png" });
+        expect((await upload({ scope: "books" }, big)).status).toBe(413);
+        expect(mocks.uploads).toEqual([]);
     });
 });
