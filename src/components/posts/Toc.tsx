@@ -114,7 +114,7 @@ export default function TOC({ toc }: TOCProps) {
                             )}
                             style={{
                                 marginLeft: `${Math.max(0, item.level - rootLevel) * 12}px`,
-                                fontSize: `${Math.max(0.8, 1 - (item.level - rootLevel) * 0.08)}rem`,
+                                fontSize: `${Math.max(0.75, 0.875 - (item.level - rootLevel) * 0.06)}rem`,
                             }}
                             onClick={() => scrollToHeading(item.id)}
                             title={item.text}
@@ -214,7 +214,7 @@ export default function TOC({ toc }: TOCProps) {
                                         )}
                                         style={{
                                             marginLeft: `${Math.max(0, item.level - rootLevel) * 12}px`,
-                                            fontSize: `${Math.max(0.75, 1 - (item.level - rootLevel) * 0.1)}rem`,
+                                            fontSize: `${Math.max(0.75, 0.875 - (item.level - rootLevel) * 0.06)}rem`,
                                         }}
                                         onClick={() => scrollToHeading(item.id, true)}
                                         title={item.text}

@@ -149,7 +149,7 @@ export default async function PostPage({ params }: PostPageProps) {
                                 {/* ── 主文章 ── */}
                                 <main className="flex-1 min-w-0 p-4">
                                     <article className="mx-auto w-full max-w-3xl overflow-hidden lg:mx-0">
-                                        <header className="space-y-3 mb-8">
+                                        <header className="mb-8 space-y-3 border-b border-[#f3d5e4] pb-6">
                                             <nav className="text-xs text-[#6b5462]" aria-label="Breadcrumb">
                                                 <ol className="flex flex-wrap items-center gap-2">
                                                     <li>
@@ -163,13 +163,9 @@ export default async function PostPage({ params }: PostPageProps) {
                                                     </li>
                                                 </ol>
                                             </nav>
-                                            <div className="flex min-h-8 items-center">
-                                                <h1 className="text-3xl font-semibold text-gray-900 pb-1">{article.title}</h1>
-                                            </div>
-                                            <p className="text-xs uppercase text-gray-500">{article.type ?? posts.defaultType}</p>
-                                            <div className="flex text-gray-500">
-                                                <span>{formattedDate}</span>
-                                            </div>
+                                            <p className="pt-2 text-sm text-gray-500 sm:text-base">{article.type ?? posts.defaultType}</p>
+                                            <h1 className="text-pretty pb-1 text-2xl font-bold leading-[1.35] tracking-tight text-gray-900 [text-spacing-trim:trim-start] sm:text-3xl">{article.title}</h1>
+                                            <time className="block text-sm text-gray-500 sm:text-base">{formattedDate}</time>
 
                                         </header>
                                         {article.password && !unlocked ? (
