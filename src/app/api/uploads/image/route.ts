@@ -5,6 +5,7 @@ import { apiErrors as apiStr } from "@/lib/strings";
 import { buildProxiedPublicUrl, getImageBucket } from "@/lib/storage";
 import { buildUploadFolder, isUploadScope, isUuid, type UploadScope } from "@/lib/storagePaths";
 import { canManageArticleImages } from "@/server/articleImageAccess";
+import { MAX_IMAGE_BYTES, detectImageType } from "@/lib/imageSignature";
 
 export const runtime = "nodejs";
 
@@ -53,21 +54,22 @@ export async function POST(request: Request) {
         return NextResponse.json({ message: apiStr.forbidden }, { status: 403 });
     }
 
-    const contentType = file.type || "application/octet-stream";
-    if (!contentType.startsWith("image/")) {
-        return NextResponse.json({ message: apiStr.onlyImages }, { status: 400 });
-    }
-
-    const maxBytes = 10 * 1024 * 1024; // 10MB
-    if (file.size > maxBytes) {
+    if (file.size > MAX_IMAGE_BYTES) {
         return NextResponse.json({ message: apiStr.fileTooLarge }, { status: 413 });
     }
 
-    const safeName = sanitizeFileName(file.name || "image");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    // 以檔案內容（magic number）判斷格式；Content-Type 與副檔名都用偵測結果，不採用使用者提供的
+    const detected = detectImageType(bytes);
+    if (!detected) {
+        return NextResponse.json({ message: apiStr.onlyImages }, { status: 400 });
+    }
+
+    const safeName = `${sanitizeFileName(file.name || "image").replace(/\.[^.]*$/, "") || "image"}.${detected.ext}`;
     const objectPath = `${buildUploadFolder(scope, isUuid(ownerId) ? ownerId : null)}/${crypto.randomUUID()}-${safeName}`;
 
     const supabase = getSupabaseAdmin();
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    const contentType = detected.mime;
 
     const { error: uploadError } = await supabase.storage
         .from(bucket)

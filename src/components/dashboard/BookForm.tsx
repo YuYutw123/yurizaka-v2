@@ -4,8 +4,10 @@
 import { useEffect, useState } from "react";
 import { bookPath } from "@/lib/bookUrl";
 import { useRouter } from "next/navigation";
-import { Autocomplete, Button, TextInput, Textarea, Select, Grid, Loader, Alert, TagsInput } from "@mantine/core";
-import { IconAlertCircle } from "@tabler/icons-react";
+import { Autocomplete, Button, FileButton, TextInput, Textarea, Select, Grid, Loader, Alert, TagsInput } from "@mantine/core";
+import { IconAlertCircle, IconUpload } from "@tabler/icons-react";
+import { uploadImage } from "@/lib/uploadImage";
+import { IMAGE_ACCEPT, MAX_IMAGE_BYTES } from "@/lib/imageSignature";
 import type { BookRecord } from "@/types/book";
 import { dashboard as dashStr, common as commonStr } from "@/lib/strings";
 
@@ -18,6 +20,7 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [uploadingCover, setUploadingCover] = useState(false);
     const [availableTypes, setAvailableTypes] = useState<string[]>([]);
     const [seriesNames, setSeriesNames] = useState<string[]>([]);
     /** 現有出版社與書籍數量，書最多的在最前面 */
@@ -109,6 +112,26 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
 
     const handleChange = (field: keyof BookRecord, value: unknown) => {
         setFormData((prev: Partial<BookRecord>) => ({ ...prev, [field]: value }));
+    };
+
+    /** 上傳封面到 Supabase Storage（books 資料夾），成功後把網址填進封面欄位 */
+    const handleCoverUpload = async (file: File | null) => {
+        if (!file) return;
+        setError("");
+        // 先擋掉明顯過大的檔案；格式以伺服器檢查檔案內容為準
+        if (file.size > MAX_IMAGE_BYTES) {
+            setError(dashStr.books.coverTooLarge);
+            return;
+        }
+        setUploadingCover(true);
+        try {
+            const { url } = await uploadImage(file, { scope: "books", fallbackError: dashStr.books.coverUploadFailed });
+            handleChange("image_url", url);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : dashStr.books.coverUploadFailed);
+        } finally {
+            setUploadingCover(false);
+        }
     };
 
 
@@ -207,11 +230,19 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
                     </Grid.Col>
 
                     <Grid.Col span={{ base: 12, sm: 4 }}>
-                        <TextInput
+                        <Autocomplete
                             label={dashStr.books.statusLabel}
-                            placeholder="例如：連載中、已完結、全一卷"
+                            placeholder={dashStr.books.statusPlaceholder}
+                            data={[...dashStr.books.statusPresets]}
+                            // 欄位是空的、或內容剛好是某個選項時列出全部；其他內容照常自訂輸入
+                            filter={({ options, search }) => {
+                                const term = search.trim().toLowerCase();
+                                const exact = options.some((option) => "label" in option && option.label.toLowerCase() === term);
+                                if (!term || exact) return options;
+                                return options.filter((option) => "label" in option && option.label.toLowerCase().includes(term));
+                            }}
                             value={formData.status || ""}
-                            onChange={(e) => handleChange("status", e.currentTarget.value)}
+                            onChange={(value) => handleChange("status", value)}
                         />
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, sm: 4 }}>
@@ -277,36 +308,35 @@ export default function BookForm({ book, redirectAfterSave = "/dashboard/books" 
 
                     <Grid.Col span={{ base: 12, sm: 4 }}>
                         <TextInput
-                            label={dashStr.books.languageLabel}
-                            placeholder={dashStr.books.languagePlaceholder}
-                            value={formData.language || ""}
-                            onChange={(e) => handleChange("language", e.currentTarget.value)}
-                        />
-                    </Grid.Col>
-                    <Grid.Col span={{ base: 12, sm: 4 }}>
-                        <TextInput
                             label={dashStr.books.bindingLabel}
                             placeholder={dashStr.books.bindingPlaceholder}
                             value={formData.binding || ""}
                             onChange={(e) => handleChange("binding", e.currentTarget.value)}
                         />
                     </Grid.Col>
-                    <Grid.Col span={{ base: 12, sm: 4 }}>
-                        <TextInput
-                            label={dashStr.books.publishPlaceLabel}
-                            placeholder={dashStr.books.publishPlacePlaceholder}
-                            value={formData.publish_place || ""}
-                            onChange={(e) => handleChange("publish_place", e.currentTarget.value)}
-                        />
-                    </Grid.Col>
 
                     <Grid.Col span={12}>
-                        <TextInput
-                            label={dashStr.books.imageUrlLabel}
-                            placeholder={dashStr.books.imageUrlPlaceholder}
-                            value={formData.image_url || ""}
-                            onChange={(e) => handleChange("image_url", e.currentTarget.value)}
-                        />
+                        <div className="flex items-end gap-2">
+                            <TextInput
+                                className="flex-1"
+                                label={dashStr.books.imageUrlLabel}
+                                placeholder={dashStr.books.imageUrlPlaceholder}
+                                value={formData.image_url || ""}
+                                onChange={(e) => handleChange("image_url", e.currentTarget.value)}
+                            />
+                            <FileButton onChange={handleCoverUpload} accept={IMAGE_ACCEPT} disabled={uploadingCover}>
+                                {(props) => (
+                                    <Button {...props} variant="default" leftSection={<IconUpload size={16} />} loading={uploadingCover}>
+                                        {uploadingCover ? dashStr.books.uploadingCover : dashStr.books.uploadCover}
+                                    </Button>
+                                )}
+                            </FileButton>
+                        </div>
+                        <p className="mt-1 text-xs text-brand-soft">{dashStr.books.coverUploadHint}</p>
+                        {formData.image_url && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={formData.image_url} alt="" className="mt-2 h-32 w-auto rounded-md border border-brand-border object-cover" />
+                        )}
                     </Grid.Col>
                     <Grid.Col span={12}>
                         <TextInput
