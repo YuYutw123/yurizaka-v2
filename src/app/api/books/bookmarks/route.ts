@@ -2,7 +2,8 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAuth } from "@/server/requireAuth";
-import { apiErrors as apiStr } from "@/lib/strings";
+import { apiErrors as apiStr, bookmarks as bmStr } from "@/lib/strings";
+import { MAX_BOOKMARK_NOTE_LENGTH } from "@/lib/bookmarkConfig";
 
 export async function GET(request: Request) {
     try {
@@ -175,6 +176,10 @@ export async function PATCH(request: Request) {
 
         if (!userBookId) {
             return NextResponse.json({ message: apiStr.missingField("userBookId") }, { status: 400 });
+        }
+
+        if (typeof note === "string" && note.length > MAX_BOOKMARK_NOTE_LENGTH) {
+            return NextResponse.json({ message: bmStr.noteTooLong(MAX_BOOKMARK_NOTE_LENGTH) }, { status: 400 });
         }
 
         const supabase = getSupabaseAdmin();

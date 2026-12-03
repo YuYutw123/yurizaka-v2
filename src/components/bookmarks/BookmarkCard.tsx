@@ -8,6 +8,7 @@ import { IconCheck, IconTrash } from "@tabler/icons-react";
 import BookListMenu from "./BookListMenu";
 import type { BookList, BookmarkedBook } from "./types";
 import { bookmarks as bmStr } from "@/lib/strings";
+import { MAX_BOOKMARK_NOTE_LENGTH } from "@/lib/bookmarkConfig";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import IconButton from "@/components/ui/IconButton";
@@ -91,12 +92,16 @@ export default function BookmarkCard({ book, lists, onSaveNote, onToggleList, on
                             autoFocus
                             value={noteValue}
                             onChange={(e) => setNoteValue(e.target.value)}
+                            maxLength={MAX_BOOKMARK_NOTE_LENGTH}
                             rows={2}
                             placeholder={bmStr.notePlaceholder}
                             className={inputClass({ className: "resize-none" })}
                         />
+                        <p className={`text-right text-[10px] ${noteValue.length > MAX_BOOKMARK_NOTE_LENGTH ? "text-red-500" : "text-brand-soft"}`}>
+                            {bmStr.noteCount(noteValue.length, MAX_BOOKMARK_NOTE_LENGTH)}
+                        </p>
                         <div className="flex gap-1.5 justify-end">
-                            <Button variant="primary" onClick={saveNote} loading={savingNote} icon={<IconCheck size={13} />}>
+                            <Button variant="primary" onClick={saveNote} loading={savingNote} disabled={noteValue.length > MAX_BOOKMARK_NOTE_LENGTH} icon={<IconCheck size={13} />}>
                                 {bmStr.save}
                             </Button>
                             <Button onClick={() => setEditingNote(false)}>{bmStr.cancel}</Button>

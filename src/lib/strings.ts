@@ -176,6 +176,8 @@ export const bookmarks = {
   manageList: "管理書單",
   addNote: "＋ 新增備註",
   notePlaceholder: "輸入備註…",
+  noteCount: (n: number, max: number) => `${n} / ${max}`,
+  noteTooLong: (n: number) => `心得最多 ${n} 個字`,
   // 移除收藏
   removeConfirm: "確定要將這本書移出收藏嗎？",
   removeBookmark: "移出收藏",
@@ -1216,7 +1218,7 @@ export const votes = {
   seriesWorksNote: "只列出這次投票中有得到票的作品，系列中沒有人投的作品不會顯示。",
   rank: (n: number) => `第 ${n} 名`,
   notesCount: (n: number) => `${n} 則留言`,
-  moreNotes: (n: number) => `查看全部 ${n} 則留言`,
+  moreNotes: (n: number) => (n === 1 ? "查看完整留言" : `查看全部 ${n} 則留言`),
   notesModalTitle: (n: number) => `全部留言（${n} 則）`,
   viewList: "列表檢視",
   viewGrid: "格狀檢視",
