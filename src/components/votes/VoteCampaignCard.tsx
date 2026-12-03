@@ -46,8 +46,6 @@ export default function VoteCampaignCard({ campaign, voterCount }: VoteCampaignC
                 <VoteStatusChip status={campaign.status} />
             </div>
 
-            {campaign.text && <p className="line-clamp-2 whitespace-pre-line break-words text-xs leading-relaxed text-brand-soft">{campaign.text}</p>}
-
             <div className="mt-auto flex flex-col gap-1.5 border-t border-brand-line pt-2.5 text-xs text-brand-soft">
                 <span className="flex items-center gap-1.5">
                     <IconCalendarEvent size={14} className="shrink-0 text-pink-300" />

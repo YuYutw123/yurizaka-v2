@@ -35,6 +35,8 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color: var(--color-brand-text);
+    /* 全形括號（【《「）出現在行首時去掉左側的半形空白；會繼承到全站文字 */
+    text-spacing-trim: trim-start;
 }
 
 * {

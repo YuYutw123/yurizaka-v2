@@ -8,7 +8,7 @@ export const MAX_VOTE_LIMIT = 20;
 export const VOTE_TYPE = "vote";
 
 /** 每本書的投票備註字數上限 */
-export const MAX_NOTE_LENGTH = 200;
+export const MAX_NOTE_LENGTH = 250;
 
 /** 備註去除前後空白；空字串視為沒有備註 */
 export function normalizeNote(note: unknown): string | null {
