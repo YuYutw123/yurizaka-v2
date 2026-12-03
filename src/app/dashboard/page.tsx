@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireAuth } from "@/server/requireAuth";
 import { listArticlesPaged } from "@/lib/repositories/articleRepository";
+import { getUserGrowth } from "@/lib/repositories/userStatsRepository";
+import OnlineCountCard from "@/components/dashboard/OnlineCountCard";
+import UserGrowthChart from "@/components/dashboard/UserGrowthChart";
 import { dashboard as dashStr } from "@/lib/strings";
 import { getDashboardOverviewItems } from "@/components/dashboard/navigation";
 import "@/styles/globals.css";
@@ -26,12 +29,15 @@ export default async function DashboardPage() {
 
     const { items: articles } = await listArticlesPaged({ pageSize: 1000 });
 
+    const userGrowth = await getUserGrowth();
+
     const publishedCount = articles.filter((a) => a.status === "published").length;
     const draftCount = articles.filter((a) => a.status === "draft").length;
 
     const cards = [
         { label: dashStr.articleCount, value: `${publishedCount}`, desc: dashStr.articleCountDesc },
         { label: dashStr.draftCount, value: `${draftCount}`, desc: dashStr.draftCountDesc },
+        { label: dashStr.userCount, value: `${userGrowth.total}`, desc: dashStr.userCountDesc },
     ];
 
     // 功能卡片與左側側邊欄是同一份清單（writer 已在上方 redirect 移走，不會達到這裡）
@@ -55,6 +61,7 @@ export default async function DashboardPage() {
                         <p className="mt-3 text-sm text-[#6b5462]">{card.desc}</p>
                     </div>
                 ))}
+                <OnlineCountCard />
             </section>
 
             <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -81,6 +88,8 @@ export default async function DashboardPage() {
                     );
                 })}
             </section>
+
+            <UserGrowthChart daily={userGrowth.daily} baseline={userGrowth.baseline} />
         </div>
     );
 }

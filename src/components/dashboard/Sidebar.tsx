@@ -1,6 +1,6 @@
 "use client";
 
-import { IconLayoutSidebarLeftCollapse, IconLogout, IconMenu2, IconX } from "@tabler/icons-react";
+import { IconHome, IconLayoutSidebarLeftCollapse, IconLogout, IconMenu2, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useTransition, useState } from "react";
@@ -81,7 +81,7 @@ export default function Sidebar({
                 aria-hidden={!isMobileOpen}
             />
             <aside
-                className={`fixed transition-all transition left-0 top-0 z-50 flex h-screen w-64 flex-col bg-white px-4 py-6 transition-[transform,width] duration-200 border-r border-pink-100/60 shadow-[0_10px_30px_rgba(236,72,153,0.04)] ${isCollapsed ? "md:w-20" : "md:w-64"} ${isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+                className={`fixed transition-all transition left-0 top-0 z-50 flex h-dvh w-64 flex-col overflow-y-auto bg-white px-4 py-6 transition-[transform,width] duration-200 border-r border-pink-100/60 shadow-[0_10px_30px_rgba(236,72,153,0.04)] ${isCollapsed ? "md:w-20" : "md:w-64"} ${isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
                     }`}
             >
                 <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 justify-between"}`}>
@@ -142,18 +142,28 @@ export default function Sidebar({
                     })}
                 </nav>
 
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    className={`cursor-pointer mt-auto flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition text-[#6b5462] hover:bg-pink-50 hover:text-pink-600 ${isCollapsed ? "md:justify-center md:px-2" : ""
-                        }`}
-                >
-                    <IconLogout
-                        size={20}
-                        className="text-[#a48a99]"
-                    />
-                    <span className={isCollapsed ? "md:hidden" : ""}>{auth.logout}</span>
-                </button>
+                <div className="mt-4 space-y-2 border-t border-pink-100/60 pt-4">
+                    <Link
+                        href="/"
+                        title={isCollapsed ? auth.backToHome : undefined}
+                        onClick={onMobileClose}
+                        className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition text-[#6b5462] hover:bg-pink-50 hover:text-pink-600 ${isCollapsed ? "md:justify-center md:px-2" : ""
+                            }`}
+                    >
+                        <IconHome size={20} className="text-[#a48a99]" />
+                        <span className={isCollapsed ? "md:hidden" : ""}>{auth.backToHome}</span>
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        title={isCollapsed ? auth.logout : undefined}
+                        className={`cursor-pointer flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition text-[#6b5462] hover:bg-pink-50 hover:text-pink-600 ${isCollapsed ? "md:justify-center md:px-2" : ""
+                            }`}
+                    >
+                        <IconLogout size={20} className="text-[#a48a99]" />
+                        <span className={isCollapsed ? "md:hidden" : ""}>{auth.logout}</span>
+                    </button>
+                </div>
             </aside>
         </>
     );
