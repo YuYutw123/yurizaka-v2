@@ -100,8 +100,8 @@ function VoteBar({ count, topCount }: { count: number; topCount: number }) {
     );
 }
 
-/** 投票結果（截止後）：列表 / 格狀檢視，留言匿名顯示 */
-export default function VoteResultsView({ results }: { results: VoteResults }) {
+/** 投票結果：列表 / 格狀檢視，留言匿名顯示；截止後公開，進行中只給管理員看（title 可換成「目前投票狀況」） */
+export default function VoteResultsView({ results, title = voteStr.resultsTitle }: { results: VoteResults; title?: string }) {
     // 預設格狀檢視（留言較多時比列表好讀）；同一個分頁內會記住使用者切換過的檢視方式
     const [viewMode, setViewMode] = useState<ViewMode>("grid");
     /** 正在視窗中展開留言的項目 */
@@ -136,7 +136,7 @@ export default function VoteResultsView({ results }: { results: VoteResults }) {
                     </span>
                 }
             >
-                {voteStr.resultsTitle}
+                {title}
             </SectionHeading>
 
             {blocks.length === 0 ? (
