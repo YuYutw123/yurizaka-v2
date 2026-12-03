@@ -38,7 +38,7 @@ export const site = {
 export const nav = {
   // 導覽項目
   items: {
-    home: "最新消息",
+    home: "首頁",
     worklist: "作品列表",
     explore: "探索",
   },
@@ -261,6 +261,16 @@ export const dashboard = {
   articleCountDesc: "已發布",
   draftCount: "草稿數",
   draftCountDesc: "待審核",
+  userCount: "總註冊人數",
+  userCountDesc: "不含已刪除帳號",
+  onlineCount: "目前在線人數",
+  onlineCountDesc: "即時，不含後台頁面",
+  userGrowthTitle: "使用者增加趨勢",
+  userGrowthDesc: "累計註冊人數，滑過資料點可看日期與人數",
+  userGrowthRangeLabel: "時間範圍",
+  userGrowthRanges: { week: "7 天", month: "1 個月", quarter: "3 個月", halfYear: "半年", year: "1 年" },
+  userGrowthTotal: (n: number) => `累計 ${n} 人`,
+  userGrowthAdded: (n: number, weekly: boolean) => `${weekly ? "該週" : "當日"}新增 ${n} 人`,
   quickNavTitle: "快速導覽",
   quickNavDesc: "點擊下方連結快速進入各管理功能",
   sidebar: {
