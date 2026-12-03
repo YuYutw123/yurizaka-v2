@@ -1218,6 +1218,8 @@ export const votes = {
   votedAt: (time: string) => `投票時間：${time}`,
   // 結果
   resultsTitle: "投票結果",
+  liveResultsTitle: "目前投票狀況",
+  liveResultsAdminNotice: "進行中的投票狀況只有管理員看得到，一般使用者要等活動截止後才能看到結果。",
   resultsEmpty: "這個活動沒有人投票。",
   voteCount: (n: number) => `${n} 票`,
   seriesLabel: (name: string) => (name.endsWith("系列") ? name : `${name}系列`),

@@ -57,10 +57,13 @@ export default async function VotePage({ params }: PageProps) {
     // 結果只在截止後公開，進行中不查詢也不送到前端
     const restricted = campaign.bookTypeIds.length > 0;
     const canVote = campaign.status === "open" && viewer !== null && !viewer.is_suspended;
-    const [voterCount, ballot, results, bookTypes] = await Promise.all([
+    // 進行中的即時狀況只給管理員，一般使用者不查詢也不送到前端
+    const showLiveResults = campaign.status === "open" && (viewer?.isAdmin ?? false);
+    const [voterCount, ballot, results, liveResults, bookTypes] = await Promise.all([
         countVoters(campaign.id),
         viewer ? getUserBallot(campaign.id, viewer.id) : null,
         campaign.status === "ended" ? getVoteResults(campaign.id) : null,
+        showLiveResults ? getVoteResults(campaign.id) : null,
         // 有限制分類時用來顯示規則；可以投票時也需要分類清單給投票區（沒限制就是全部分類）
         restricted ? listBookTypes(campaign.bookTypeIds) : canVote ? listBookTypes() : [],
     ]);
@@ -144,6 +147,16 @@ export default async function VotePage({ params }: PageProps) {
                             <VoteBallot campaignId={campaign.id} voteLimit={campaign.voteLimit} bookTypes={bookTypes} restricted={restricted} />
                         )}
                     </section>
+                )}
+
+                {/* 目前投票狀況（進行中，僅管理員） */}
+                {liveResults && (
+                    <div className="flex flex-col gap-4">
+                        <p role="status" className="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+                            {voteStr.liveResultsAdminNotice}
+                        </p>
+                        <VoteResultsView results={liveResults} title={voteStr.liveResultsTitle} />
+                    </div>
                 )}
 
                 {/* 投票結果（截止後） */}
