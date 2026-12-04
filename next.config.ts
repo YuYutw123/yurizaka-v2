@@ -13,10 +13,9 @@ const nextConfig = (phase: string): NextConfig => ({
     images: {
         unoptimized: true,
     },
-    experimental: {
-        // 把 CSS 內嵌在 HTML，避免外部樣式表阻擋首次算繪（PageSpeed「會阻斷算繪的要求」）
-        inlineCss: true,
-    },
+    // 不使用 experimental.inlineCss：本站頁面都是伺服器即時算繪（layout 為 force-dynamic），
+    // CSS 內嵌會讓每一次請求的 HTML 多帶 76–200 KB 的樣式，全部算進 Vercel 的 Fast Origin Transfer（Compute → CDN）；
+    // 外部樣式表是靜態檔，由 CDN 提供並讓瀏覽器快取
     eslint: {
         ignoreDuringBuilds: true,
     },
