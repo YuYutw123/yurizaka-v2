@@ -8,6 +8,7 @@ import { DEFAULT_OG_IMAGE, SITE_URL, siteJsonLd } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import { site } from "@/lib/strings";
+import { Analytics } from "@vercel/analytics/next";
 import { Noto_Sans_TC } from "next/font/google";
 
 /**
@@ -84,6 +85,7 @@ export default function RootLayout({
                 <MantineWrapper>
                     <RouteLoadingProvider>{children}</RouteLoadingProvider>
                 </MantineWrapper>
+                <Analytics />
             </body>
         </html>
     );
