@@ -23,6 +23,14 @@ const ANSWER_FACTORS: Record<QuizAnswer, { match: number; miss: number }> = {
     no: { match: 0.1, miss: 1 },
 };
 
+/** 年份題（台灣出版年份、原作首刊年份）每場最多問這麼多題；只靠年份二分法會讓遊戲變得很無聊 */
+export const MAX_YEAR_QUESTIONS = 6;
+/** 同一種題型每多問一次，下一題同類型的吸引力乘上這個係數，讓題目種類輪流出現 */
+const REPEAT_KIND_PENALTY = 0.9;
+const YEAR_KINDS = new Set(["year", "originalYear"]);
+
+const kindOf = (questionId: string) => questionId.split(":")[0];
+
 /** 差距在這個範圍內的題目視為一樣好，從中隨機挑，避免每場都從同一題開始 */
 const TIE_TOLERANCE = 0.02;
 
@@ -44,8 +52,10 @@ export function scoreBooks(
         if (rejected.has(book.id)) return 0;
         let score = 1;
         for (const [id, answer] of latest) {
+            const matches = questionMatches(questions.get(id)!, book);
+            if (matches === null) continue; // 題目不適用於這本書：不影響分數
             const factor = ANSWER_FACTORS[answer];
-            score *= questionMatches(questions.get(id)!, book) ? factor.match : factor.miss;
+            score *= matches ? factor.match : factor.miss;
         }
         return score;
     });
@@ -62,19 +72,30 @@ export function pickQuestion(
     askedIds: Set<string>,
     random: () => number = Math.random,
 ): QuizQuestion | null {
-    const total = scores.reduce((sum, s) => sum + s, 0);
-    if (total <= 0) return null;
+    if (scores.every((s) => s <= 0)) return null;
+
+    const askedByKind = new Map<string, number>();
+    for (const id of askedIds) askedByKind.set(kindOf(id), (askedByKind.get(kindOf(id)) ?? 0) + 1);
+    const askedYears = [...askedByKind].reduce((sum, [kind, n]) => sum + (YEAR_KINDS.has(kind) ? n : 0), 0);
 
     const ranked: { question: QuizQuestion; balance: number }[] = [];
     for (const question of questions) {
         if (askedIds.has(question.id)) continue;
+        if (YEAR_KINDS.has(question.kind) && askedYears >= MAX_YEAR_QUESTIONS) continue;
+        // 只計算「這題適用」的書；不適用的書（例如原創作品對原作首刊年份題）不影響平衡度
         let matched = 0;
+        let applicable = 0;
         books.forEach((book, i) => {
-            if (questionMatches(question, book)) matched += scores[i];
+            const result = questionMatches(question, book);
+            if (result === null) return;
+            applicable += scores[i];
+            if (result) matched += scores[i];
         });
-        const ratio = matched / total;
+        if (applicable <= 0) continue;
+        const ratio = matched / applicable;
         if (ratio <= 0 || ratio >= 1) continue; // 對剩下的書沒有區分力
-        ranked.push({ question, balance: 1 - Math.abs(2 * ratio - 1) });
+        const repeats = askedByKind.get(question.kind) ?? 0;
+        ranked.push({ question, balance: (1 - Math.abs(2 * ratio - 1)) * REPEAT_KIND_PENALTY ** repeats });
     }
     if (ranked.length === 0) return null;
 

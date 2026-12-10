@@ -9,6 +9,8 @@
 |---|---|---|---|---|---|---|---|
 | id | uuid | NO | PK | gen_random_uuid() |  |  | 標籤 ID |
 | name | text | NO | UK |  | UTF8 | default | 標籤字串內容 |
+| category | text | YES |  |  | UTF8 | default | 標籤分類（見 docs/TAG_VOCABULARY.md） |
+| question | text | YES |  |  | UTF8 | default | 測驗問句（是非題）；為空則不用於測驗 |
 
 ## 索引
 
@@ -23,6 +25,8 @@
 CREATE TABLE public.tags (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   name text NOT NULL UNIQUE,
+  category text,
+  question text,
   CONSTRAINT tags_pkey PRIMARY KEY (id)
 );
 ```

@@ -32,6 +32,7 @@
 | series_name | text | YES |  |  | UTF8 | default | 系列名稱（舊版或兼容用） |
 | series_comment | text | YES |  |  | UTF8 | default | 系列備註 |
 | series_id | uuid | YES | FK |  |  |  | 系列 ID (關聯至 series 表) |
+| original_publish_date | date | YES |  |  |  |  | 原作首刊日期（台版日期見 publish_date）；原創作品為空 |
 
 ## 索引
 
@@ -69,6 +70,7 @@ CREATE TABLE public.books (
   series_name text,
   series_comment text,
   series_id uuid,
+  original_publish_date date,
   CONSTRAINT books_pkey PRIMARY KEY (id),
   CONSTRAINT books_cover_asset_id_fkey FOREIGN KEY (cover_asset_id) REFERENCES public.assets(id),
   CONSTRAINT books_series_id_fkey FOREIGN KEY (series_id) REFERENCES public.series(id)

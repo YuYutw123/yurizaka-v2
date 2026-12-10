@@ -8,7 +8,7 @@ import { callsOf, createSupabaseMock } from "../../../test/supabaseMock";
 import { listQuizBooks, mapQuizBook, resetQuizBooksCache } from "./quizRepository";
 
 describe("mapQuizBook", () => {
-    it("整理欄位：年份、類型、標籤、去除空白", () => {
+    it("整理欄位：年份、類型、標籤（沒有問法的略過）、去除空白", () => {
         expect(
             mapQuizBook({
                 id: "1",
@@ -20,7 +20,12 @@ describe("mapQuizBook", () => {
                 image_url: null,
                 series_id: "s1",
                 book_types: [{ types: { name: "漫畫" } }, { types: [{ name: "輕小說" }] }],
-                book_tags: [{ tags: { name: "校園" } }],
+                book_tags: [
+                    { tags: { name: "校園", question: " 故事主要發生在學校裡嗎？ " } },
+                    { tags: { name: "沒問法", question: null } },
+                    { tags: { name: "空白問法", question: "  " } },
+                ],
+                original_publish_date: "2019-02-26",
             }),
         ).toEqual({
             id: "1",
@@ -29,8 +34,9 @@ describe("mapQuizBook", () => {
             author: "作者",
             publisher: null,
             publishYear: 2024,
+            originalYear: 2019,
             types: ["漫畫", "輕小說"],
-            tags: ["校園"],
+            tags: [{ name: "校園", question: "故事主要發生在學校裡嗎？" }],
             seriesId: "s1",
             imageUrl: null,
         });
@@ -40,6 +46,7 @@ describe("mapQuizBook", () => {
         expect(mapQuizBook({ id: "1", isbn: null, title: "  ", author: null, publisher: null, publish_date: null, image_url: null, series_id: null })).toBeNull();
         const book = mapQuizBook({ id: "2", isbn: null, title: "書", author: null, publisher: null, publish_date: "abcd", image_url: null, series_id: null });
         expect(book?.publishYear).toBeNull();
+        expect(book?.originalYear).toBeNull();
         expect(book?.types).toEqual([]);
     });
 });
