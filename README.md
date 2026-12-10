@@ -53,6 +53,7 @@ pnpm dev
 | `JWT_SECRET` | ✅ | 簽發後台登入 cookie 的密鑰 |
 | `ADMIN_EMAIL` / `ADMIN_EMAILS` | ✅ | 允許以 Google 登入後台的 Email（多個以逗號分隔） |
 | `NEXT_PUBLIC_SITE_URL` / `DOMAIN` | | 網站網址，用於 sitemap 與 metadata |
+| `NEXT_PUBLIC_QUIZ_URL` | | 猜作品測驗站網址，預設 `https://quiz.yurizaka.com`，子網域設定見 [docs/QUIZ_SUBDOMAIN.md](docs/QUIZ_SUBDOMAIN.md) |
 | `NEXT_PUBLIC_GTAG_ID` | | Google Analytics 4 測量 ID（`G-XXXXXXXXXX`）。只在正式環境載入，沒設定就完全不載入；後台、個人設定、登入頁不計入 |
 | `SUPABASE_STORAGE_BUCKET` | | 圖片 bucket，預設 `article_images` |
 | `IMAGE_PROXY_BASE_URL` | | 圖片代理網域（如 `https://img.yurizaka.com`） |
