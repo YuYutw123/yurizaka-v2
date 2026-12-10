@@ -1316,3 +1316,51 @@ export const apiFallbacks = {
   unknownBook: "未知書籍",
   ratingOnly: "(僅評分，無評論文字)",
 } as const;
+
+// ────────────────────────────────────────────────
+// 猜作品測驗（quiz.yurizaka.com）
+// ────────────────────────────────────────────────
+export const quiz = {
+  title: "猜百合作品",
+  heroTitle: "我來猜你心中的百合作品",
+  heroDesc: "在心裡想一部臺灣出版的百合作品，回答幾個問題，看看百合坂能不能猜中。",
+  start: "開始測驗",
+  restart: "再玩一次",
+  backToSite: "回到百合坂",
+  loading: "思考中…",
+  loadFailed: "無法載入題目，請稍後再試",
+  retry: "重試",
+  progress: (asked: number, max: number) => `第 ${asked + 1} 題／最多 ${max} 題`,
+  answers: {
+    yes: "是",
+    probably: "可能是",
+    unknown: "不知道",
+    probablyNot: "可能不是",
+    no: "不是",
+  },
+  questions: {
+    type: (name: string) => `這是「${name}」類型的作品嗎？`,
+    publisher: (name: string) => `這部作品是由「${name}」出版的嗎？`,
+    tag: (name: string) => `這部作品有「${name}」這個標籤嗎？`,
+    author: (name: string) => `這部作品的作者是「${name}」嗎？`,
+    year: (year: string) => `這部作品是 ${year} 年（含）以後出版的嗎？`,
+    series: "這部作品是系列作（有多集）嗎？",
+  },
+  guess: {
+    title: "你想的是這部作品嗎？",
+    byAuthor: (author: string) => `作者：${author}`,
+    byPublisher: (publisher: string) => `出版社：${publisher}`,
+    correct: "猜對了！",
+    wrong: "不是這本",
+    viewBook: "查看作品資訊",
+  },
+  win: {
+    title: "太棒了，我猜中了！",
+    desc: "想知道更多這部作品的資訊，可以到百合坂查看。",
+  },
+  giveup: {
+    title: "我認輸了…",
+    desc: "這部作品可能還沒收錄在百合坂。歡迎透過作品補充表單告訴我們，或再玩一次。",
+  },
+  metaDescription: "在心裡想一部臺灣出版的百合作品，回答幾個問題，看看百合坂能不能猜中它。",
+} as const;

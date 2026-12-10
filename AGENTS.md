@@ -402,3 +402,13 @@ Helpers live in `src/lib/analytics.ts`, the component in `components/analytics/G
 - On-site searches (`?q=`) are sent as a separate `view_search_results` event with `search_term`. Terms go through `sanitizeSearchTermForAnalytics` (built on §19), which drops anything that looks like an email, phone/ID number or token (Google forbids personal data in Analytics).
 - gtag only understands `arguments` objects in `dataLayer`; keep `gtag` a plain `function` that pushes `arguments`.
 - Never send user identifiers (user id, email) or personal data as event parameters.
+
+## 21. Quiz Subdomain (quiz.yurizaka.com)
+
+The "guess the work" quiz is the same Next.js project served on a subdomain. Setup steps: `docs/QUIZ_SUBDOMAIN.md`.
+
+- **Routing**: the page lives at `app/quiz/` (outside `(main)`, so no navbar/footer; it keeps `AgeVerificationOverlay`). `src/middleware.ts` applies `resolveQuizRouting` (`lib/quizHost.ts`, pure and unit-tested): on `quiz.*` hosts `/` is rewritten to `/quiz`, and everything except `/quiz`, `/api/quiz/*` and `/opengraph-image` redirects to the main site; on the production main host `/quiz` redirects (308) to `QUIZ_URL`. Local dev and preview deployments are not redirected, so `/quiz` can be opened directly (or via `quiz.localhost:3000`).
+- **Canonical**: the quiz page sets `path: QUIZ_URL` in `buildMetadata`. It is not listed in the main `sitemap.ts` (different origin).
+- **Engine** (`lib/quiz/`, pure functions): `questions.ts` generates questions from book data (type, publisher, tag, author with ≥ 2 books, year threshold, series); `engine.ts` scores books from the answers (soft down-weighting, never hard elimination), picks the question that splits the remaining weight closest to half, and guesses when confident. Add a new question kind in `types.ts` → `questions.ts` (match + text) → `strings.ts` (`quiz.questions`).
+- **API**: `POST /api/quiz/next` is stateless. The client sends all answers so far (`{ answers, rejectedBookIds }`, validated by `parseQuizRequest`) and gets the next question, a guess, or give-up. The book list is read through `quizRepository` and cached in memory for 60 seconds.
+- Strings live in `strings.ts` (`quiz`). Tags are optional: with no tag data no tag question is generated.
