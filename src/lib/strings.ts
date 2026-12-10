@@ -1343,7 +1343,10 @@ export const quiz = {
     publisher: (name: string) => `這部作品是由「${name}」出版的嗎？`,
     tag: (name: string) => `這部作品有「${name}」這個標籤嗎？`,
     author: (name: string) => `這部作品的作者是「${name}」嗎？`,
-    year: (year: string) => `這部作品是 ${year} 年（含）以後出版的嗎？`,
+    year: (year: string) => `這部作品是 ${year} 年（含）以後在台灣出版（或上映）的嗎？`,
+    originalYear: (year: string) => `這部作品的原作是 ${year} 年（含）以後首刊的嗎？`,
+    platform: (name: string) => `這部動畫是在「${name}」平台觀看的嗎？`,
+    agent: (name: string) => `這部動畫是由「${name}」代理的嗎？`,
     series: "這部作品是系列作（有多集）嗎？",
   },
   guess: {

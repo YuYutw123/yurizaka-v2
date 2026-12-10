@@ -22,6 +22,8 @@ CREATE TABLE public.categories (
 CREATE TABLE public.tags (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   name text NOT NULL UNIQUE,
+  category text,
+  question text,
   CONSTRAINT tags_pkey PRIMARY KEY (id)
 );
 CREATE TABLE public.roles (
@@ -66,6 +68,7 @@ CREATE TABLE public.books (
   rating_avg numeric NOT NULL DEFAULT 0,
   rating_count integer NOT NULL DEFAULT 0,
   description text,
+  original_publish_date date,
   CONSTRAINT books_pkey PRIMARY KEY (id),
   CONSTRAINT books_cover_asset_id_fkey FOREIGN KEY (cover_asset_id) REFERENCES public.assets(id)
 );

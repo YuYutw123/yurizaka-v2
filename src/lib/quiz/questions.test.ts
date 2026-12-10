@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildQuestions, questionMatches, questionText } from "./questions";
+import { ANIME_TYPE, buildQuestions, questionMatches, questionText } from "./questions";
 import { makeBook } from "./fixtures";
 
 const books = [
-    makeBook({ id: "a", types: ["漫畫"], publisher: "青文", author: "甲", publishYear: 2022, seriesId: "s1" }),
+    makeBook({ id: "a", types: ["漫畫"], publisher: "青文", author: "甲", publishYear: 2022, seriesId: "s1", tags: [{ name: "日常", question: "作品是以平淡的日常生活為主嗎？" }] }),
     makeBook({ id: "b", types: ["漫畫"], publisher: "尖端", author: "甲", publishYear: 2024 }),
-    makeBook({ id: "c", types: ["小說"], publisher: "尖端", author: "乙", publishYear: 2024, tags: ["校園"] }),
+    makeBook({ id: "c", types: ["小說"], publisher: "尖端", author: "乙", publishYear: 2024, tags: [{ name: "校園", question: "故事主要發生在學校裡嗎？" }] }),
 ];
 
 describe("buildQuestions", () => {
@@ -35,6 +35,34 @@ describe("buildQuestions", () => {
         expect(buildQuestions(same).some((q) => q.kind === "series")).toBe(false);
     });
 
+    it("標籤題使用 tags.question 的客製化問法", () => {
+        const q = buildQuestions(books).find((x) => x.id === "tag:校園");
+        expect(q && questionText(q)).toBe("故事主要發生在學校裡嗎？");
+    });
+
+    it("原作首刊年份題：只用有原作日期的書算門檻，沒有日期的書不影響", () => {
+        const withOriginal = [
+            makeBook({ id: "x", originalYear: 2015 }),
+            makeBook({ id: "y", originalYear: 2020 }),
+            makeBook({ id: "z" }),
+        ];
+        const ids = buildQuestions(withOriginal).map((q) => q.id);
+        expect(ids).toContain("originalYear:2020");
+        expect(ids).not.toContain("originalYear:2015");
+    });
+
+    it("只有動畫符合的出版社與作者題，改用「平台」「代理商」的說法", () => {
+        const mixed = [
+            makeBook({ id: "a1", types: [ANIME_TYPE], publisher: "動畫瘋", author: "木棉花" }),
+            makeBook({ id: "a2", types: [ANIME_TYPE], publisher: "動畫瘋", author: "木棉花" }),
+            makeBook({ id: "b1", types: ["漫畫"], publisher: "青文", author: "甲" }),
+        ];
+        const qs = buildQuestions(mixed);
+        expect(questionText(qs.find((q) => q.id === "publisher:動畫瘋")!)).toContain("平台");
+        expect(questionText(qs.find((q) => q.id === "author:木棉花")!)).toContain("代理");
+        expect(questionText(qs.find((q) => q.id === "publisher:青文")!)).toContain("出版");
+    });
+
     it("沒有書時不產生題目", () => {
         expect(buildQuestions([])).toEqual([]);
     });
@@ -46,6 +74,22 @@ describe("questionMatches / questionText", () => {
         expect(questionMatches(q, books[0])).toBe(false);
         expect(questionMatches(q, books[1])).toBe(true);
         expect(questionMatches(q, makeBook({ id: "z" }))).toBe(false);
+    });
+
+    it("原作首刊年份題：沒有原作日期的書回傳 null（不適用）", () => {
+        const q = { id: "originalYear:2020", kind: "originalYear" as const, value: "2020" };
+        expect(questionMatches(q, makeBook({ id: "a", originalYear: 2021 }))).toBe(true);
+        expect(questionMatches(q, makeBook({ id: "b", originalYear: 2019 }))).toBe(false);
+        expect(questionMatches(q, makeBook({ id: "c" }))).toBeNull();
+    });
+
+    it("標籤題：完全沒有標籤資料的書回傳 null（不知道），有標籤但沒有這個標籤才是 false", () => {
+        const q = { id: "tag:校園", kind: "tag" as const, value: "校園", text: "故事主要發生在學校裡嗎？" };
+        const tagged = makeBook({ id: "a", tags: [{ name: "校園", question: "…" }] });
+        const otherTag = makeBook({ id: "b", tags: [{ name: "日常", question: "…" }] });
+        expect(questionMatches(q, tagged)).toBe(true);
+        expect(questionMatches(q, otherTag)).toBe(false);
+        expect(questionMatches(q, makeBook({ id: "c" }))).toBeNull();
     });
 
     it("系列題看有沒有 seriesId", () => {

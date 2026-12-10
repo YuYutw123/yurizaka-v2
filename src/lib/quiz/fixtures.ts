@@ -8,6 +8,7 @@ export function makeBook(overrides: Partial<QuizBook> & { id: string }): QuizBoo
         author: null,
         publisher: null,
         publishYear: null,
+        originalYear: null,
         types: [],
         tags: [],
         seriesId: null,
