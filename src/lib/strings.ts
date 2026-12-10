@@ -62,7 +62,7 @@ export const footer = {
   sponsor: "贊助我們",
   privacy: "隱私政策",
   supplementForm: "作品補充表單",
-  disclaimer: "免責聲明",
+  disclaimer: "服務條款",
   feedbackForm: "網站建議及問題回報",
   serviceDescription: "本網站以提供臺灣百合作品資訊為主要服務。",
   onlineCount: (n: number) => `在線人數：${n}`,
@@ -492,12 +492,12 @@ export const dashboard = {
 
   systemPage: {
     title: "系統頁面",
-    desc: "管理「關於我們」、「隱私政策」、「免責聲明」等固定頁面的內容。",
+    desc: "管理「關於我們」、「隱私政策」、「服務條款」等固定頁面的內容。",
     about: "關於我們",
     aboutDesc: "網站介紹、與聯絡方式",
     privacy: "隱私政策",
     privacyDesc: "個人資料蒐集與使用說明",
-    terms: "免責聲明",
+    terms: "服務條款",
     termsDesc: "資訊準確性與責任範圍",
     statusPublished: "已發佈",
     statusDraft: "草稿",
@@ -1023,8 +1023,8 @@ export const systemPage = {
   aboutDesc: "百合坂（Yurizaka）是致力於整理與推廣臺灣百合作品的非營利網站，成立於 2025 年。",
   privacyTitle: "隱私政策",
   privacyDesc: "百合坂網站的隱私政策，說明我們如何蒐集、使用與保護您的個人資料。",
-  termsTitle: "免責聲明",
-  termsDesc: "百合坂網站免責聲明，說明本站提供資訊的性質與使用限制。",
+  termsTitle: "服務條款",
+  termsDesc: "百合坂網站服務條款，說明本站提供資訊的性質與使用限制。",
 } as const;
 
 // ────────────────────────────────────────────────
