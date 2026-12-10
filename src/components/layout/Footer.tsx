@@ -60,7 +60,7 @@ export default function Footer() {
                     <div className="flex items-center gap-2">
                         <IconMail size="1em" className="text-base mt-1" />
                         <a
-                            href="mailto:yurisaka0000@gmail.com"
+                            href="mailto:yurizakatw@gmail.com"
                             className="text-sm hover:underline"
                         >
                             yurizakatw@gmail.com
