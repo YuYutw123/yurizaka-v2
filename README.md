@@ -55,12 +55,12 @@ pnpm dev
 | `NEXT_PUBLIC_SITE_URL` / `DOMAIN` | | 網站網址，用於 sitemap 與 metadata |
 | `NEXT_PUBLIC_GTAG_ID` | | Google Analytics 4 測量 ID（`G-XXXXXXXXXX`）。只在正式環境載入，沒設定就完全不載入；後台、個人設定、登入頁不計入 |
 | `SUPABASE_STORAGE_BUCKET` | | 圖片 bucket，預設 `article_images` |
-| `IMAGE_PROXY_BASE_URL` | | 圖片代理網域（如 `https://img.yurizaka.com`），設定方式見 [IMAGE_DOMAIN_SETUP.md](IMAGE_DOMAIN_SETUP.md) |
+| `IMAGE_PROXY_BASE_URL` | | 圖片代理網域（如 `https://img.yurizaka.com`） |
 | `BASE_PATH` | | 部署在子路徑時使用 |
 
 ### 資料庫
 
-資料表定義在 [`supabase.sql`](supabase.sql)，各表欄位說明在 [`database/docs/table/`](database/docs/table/)。
+資料表定義在 [`database/supabase.sql`](database/supabase.sql)，各表欄位說明在 [`database/docs/table/`](database/docs/table/)。
 
 從舊版資料庫升級時，投票功能需要先補上兩個欄位，並把活動設定從 `description` 搬到 `config`：
 
