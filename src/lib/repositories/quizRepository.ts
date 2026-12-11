@@ -15,7 +15,6 @@ type QuizBookRow = {
     title: string | null;
     author: string | null;
     publisher: string | null;
-    publish_date: string | null;
     image_url: string | null;
     series_id: string | null;
     original_publish_date?: string | null;
@@ -51,7 +50,6 @@ export function mapQuizBook(row: QuizBookRow): QuizBook | null {
         title,
         author: row.author?.trim() || null,
         publisher: row.publisher?.trim() || null,
-        publishYear: yearOf(row.publish_date),
         originalYear: yearOf(row.original_publish_date),
         types: (row.book_types ?? []).flatMap((bt) => relationNames(bt.types)),
         tags: (row.book_tags ?? []).flatMap((bt) => relationTags(bt.tags)),
@@ -65,7 +63,7 @@ async function loadQuizBooks(): Promise<QuizBook[]> {
     for (let from = 0; ; from += PAGE_SIZE) {
         const { data, error } = await getSupabaseAdmin()
             .from("books")
-            .select("id, isbn, title, author, publisher, publish_date, original_publish_date, image_url, series_id, book_types(types(name)), book_tags(tags(name, question))")
+            .select("id, isbn, title, author, publisher, original_publish_date, image_url, series_id, book_types(types(name)), book_tags(tags(name, question))")
             .is("deleted_at", null)
             .order("id", { ascending: true })
             .range(from, from + PAGE_SIZE - 1);

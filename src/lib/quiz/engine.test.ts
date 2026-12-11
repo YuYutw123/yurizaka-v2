@@ -6,13 +6,13 @@ import type { QuizBook } from "./types";
 
 const noRandom = () => 0;
 
-/** 8 本書：2 種類型 × 2 間出版社 × 2 個年份，每個題目都能剛好把書分成兩半 */
+/** 8 本書：2 間出版社 × 2 個標籤 × 2 個原作年份，每個題目都能剛好把書分成兩半 */
 function grid(): QuizBook[] {
     const books: QuizBook[] = [];
-    for (const type of ["漫畫", "小說"]) {
-        for (const publisher of ["青文", "尖端"]) {
-            for (const year of [2022, 2024]) {
-                books.push(makeBook({ id: `${type}-${publisher}-${year}`, types: [type], publisher, publishYear: year }));
+    for (const publisher of ["青文", "尖端"]) {
+        for (const tag of ["校園", "日常"]) {
+            for (const year of [2020, 2024]) {
+                books.push(makeBook({ id: `${publisher}-${tag}-${year}`, publisher, originalYear: year, tags: [{ name: tag, question: `${tag}？` }] }));
             }
         }
     }
@@ -24,13 +24,13 @@ describe("scoreBooks", () => {
     const questions = new Map(buildQuestions(books).map((q) => [q.id, q]));
 
     it("回答「是」讓符合的書保持原分、不符合的書大幅降權", () => {
-        const scores = scoreBooks(books, questions, [{ questionId: "type:漫畫", answer: "yes" }], []);
+        const scores = scoreBooks(books, questions, [{ questionId: "publisher:青文", answer: "yes" }], []);
         expect(scores[0]).toBe(1);
-        expect(scores[books.findIndex((b) => b.types[0] === "小說")]).toBeCloseTo(0.1);
+        expect(scores[books.findIndex((b) => b.publisher === "尖端")]).toBeCloseTo(0.1);
     });
 
     it("回答「不知道」不改變任何分數", () => {
-        const scores = scoreBooks(books, questions, [{ questionId: "type:漫畫", answer: "unknown" }], []);
+        const scores = scoreBooks(books, questions, [{ questionId: "publisher:青文", answer: "unknown" }], []);
         expect(scores.every((s) => s === 1)).toBe(true);
     });
 
@@ -39,8 +39,8 @@ describe("scoreBooks", () => {
             books,
             questions,
             [
-                { questionId: "type:漫畫", answer: "no" },
-                { questionId: "type:漫畫", answer: "yes" },
+                { questionId: "publisher:青文", answer: "no" },
+                { questionId: "publisher:青文", answer: "yes" },
             ],
             [],
         );
@@ -48,7 +48,7 @@ describe("scoreBooks", () => {
     });
 
     it("不存在的題目與已否決的書：前者略過、後者分數歸零", () => {
-        const scores = scoreBooks(books, questions, [{ questionId: "type:不存在", answer: "no" }], [books[0].id]);
+        const scores = scoreBooks(books, questions, [{ questionId: "publisher:不存在", answer: "no" }], [books[0].id]);
         expect(scores[0]).toBe(0);
         expect(scores[1]).toBe(1);
     });
@@ -78,36 +78,34 @@ describe("不適用的題目（questionMatches 回傳 null）", () => {
 describe("pickQuestion", () => {
     it("選最能把剩下的書對半切的題目，並略過已問過的", () => {
         const books = [
-            makeBook({ id: "1", types: ["漫畫"], publisher: "青文" }),
-            makeBook({ id: "2", types: ["漫畫"], publisher: "尖端" }),
-            makeBook({ id: "3", types: ["漫畫"], publisher: "東立" }),
-            makeBook({ id: "4", types: ["小說"], publisher: "角川" }),
+            makeBook({ id: "1", publisher: "青文" }),
+            makeBook({ id: "2", publisher: "尖端" }),
+            makeBook({ id: "3", publisher: "尖端" }),
+            makeBook({ id: "4", publisher: "東立" }),
         ];
         const questions = buildQuestions(books);
-        // 類型：漫畫 3 / 小說 1；出版社各 1。沒有完全對半的題目時，3:1 的「漫畫」最平衡
-        expect(pickQuestion(books, [1, 1, 1, 1], questions, new Set(), noRandom)?.id).toBe("type:漫畫");
-        expect(pickQuestion(books, [1, 1, 1, 1], questions, new Set(["type:漫畫", "type:小說"]), noRandom)?.kind).toBe("publisher");
+        // 出版社：尖端 2/4 剛好對半，青文、東立各 1/4
+        expect(pickQuestion(books, [1, 1, 1, 1], questions, new Set(), noRandom)?.id).toBe("publisher:尖端");
+        expect(pickQuestion(books, [1, 1, 1, 1], questions, new Set(["publisher:尖端"]), noRandom)?.id).not.toBe("publisher:尖端");
     });
 
     it("年份題問滿上限後不再出年份題，改問其他題型", () => {
         const books = [
-            makeBook({ id: "1", publishYear: 2010, publisher: "青文" }),
-            makeBook({ id: "2", publishYear: 2014, publisher: "尖端" }),
-            makeBook({ id: "3", publishYear: 2018, publisher: "尖端" }),
-            makeBook({ id: "4", publishYear: 2022, publisher: "東立" }),
+            makeBook({ id: "1", originalYear: 2010, publisher: "青文" }),
+            makeBook({ id: "2", originalYear: 2014, publisher: "尖端" }),
+            makeBook({ id: "3", originalYear: 2018, publisher: "尖端" }),
+            makeBook({ id: "4", originalYear: 2022, publisher: "東立" }),
         ];
         const questions = buildQuestions(books);
-        const yearIds = questions.filter((q) => q.kind === "year").map((q) => q.id);
-        expect(yearIds.length).toBeGreaterThan(0);
-        const asked = new Set(Array.from({ length: MAX_YEAR_QUESTIONS }, (_, i) => `year:fake${i}`));
-        const picked = pickQuestion(books, [1, 1, 1, 1], questions, asked, noRandom);
-        expect(picked?.kind).not.toBe("year");
+        expect(questions.some((q) => q.kind === "originalYear")).toBe(true);
+        const asked = new Set(Array.from({ length: MAX_YEAR_QUESTIONS }, (_, i) => `originalYear:fake${i}`));
+        expect(pickQuestion(books, [1, 1, 1, 1], questions, asked, noRandom)?.kind).not.toBe("originalYear");
     });
 
     it("所有剩餘的題目都無法區分剩下的書時回傳 null", () => {
-        const books = [makeBook({ id: "1", types: ["漫畫"] }), makeBook({ id: "2", types: ["小說"] })];
+        const books = [makeBook({ id: "1", publisher: "青文" }), makeBook({ id: "2", publisher: "尖端" })];
         const questions = buildQuestions(books);
-        // 只剩第 1 本有分數：類型題對它而言不是全中就是全不中
+        // 只剩第 1 本有分數：出版社題對它而言不是全中就是全不中
         expect(pickQuestion(books, [1, 0], questions, new Set(), noRandom)).toBeNull();
     });
 
@@ -138,7 +136,8 @@ describe("nextStep", () => {
 
         for (let i = 0; i < MAX_QUESTIONS && step.status === "question"; i++) {
             const q = questionMap.get(step.question.id)!;
-            const matches = q.kind === "year" ? target.publishYear! >= Number(q.value) : q.kind === "type" ? target.types.includes(q.value) : target.publisher === q.value;
+            const matches =
+                q.kind === "originalYear" ? target.originalYear! >= Number(q.value) : q.kind === "tag" ? target.tags.some((t) => t.name === q.value) : target.publisher === q.value;
             answers.push({ questionId: q.id, answer: matches ? "yes" : "no" });
             step = nextStep(books, { answers, rejectedBookIds: [] }, noRandom);
         }
@@ -148,11 +147,11 @@ describe("nextStep", () => {
     });
 
     it("猜錯後會改猜別本，不會重複猜同一本", () => {
-        const small = [makeBook({ id: "a", types: ["漫畫"] }), makeBook({ id: "b", types: ["小說"] })];
-        // 兩個類型題都問過，再也沒有題目可以區分：直接猜
+        const small = [makeBook({ id: "a", publisher: "青文" }), makeBook({ id: "b", publisher: "尖端" })];
+        // 兩個出版社題都問過，再也沒有題目可以區分：直接猜
         const answers = [
-            { questionId: "type:漫畫", answer: "yes" as const },
-            { questionId: "type:小說", answer: "no" as const },
+            { questionId: "publisher:青文", answer: "yes" as const },
+            { questionId: "publisher:尖端", answer: "no" as const },
         ];
         const first = nextStep(small, { answers, rejectedBookIds: [] }, noRandom);
         expect(first.status).toBe("guess");
@@ -174,7 +173,7 @@ describe("nextStep", () => {
 
     it("信心不足、也還沒問夠前不會猜", () => {
         expect(GUESS_CONFIDENCE).toBeGreaterThan(0.5);
-        const step = nextStep(books, { answers: [{ questionId: "type:漫畫", answer: "yes" }], rejectedBookIds: [] }, noRandom);
+        const step = nextStep(books, { answers: [{ questionId: "publisher:青文", answer: "yes" }], rejectedBookIds: [] }, noRandom);
         expect(step.status).toBe("question");
     });
 

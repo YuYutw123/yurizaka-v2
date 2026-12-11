@@ -8,10 +8,9 @@ export type QuizBook = {
     title: string;
     author: string | null;
     publisher: string | null;
-    /** 台灣出版（上映）年份 */
-    publishYear: number | null;
     /** 原作首刊年份；原創作品與尚未查證的作品為 null */
     originalYear: number | null;
+    /** 作品類型（只用來判斷是不是動畫，不當作題目；類型是網站內部的分類，玩家不會用它來想作品） */
     types: string[];
     tags: QuizTag[];
     seriesId: string | null;
@@ -23,7 +22,7 @@ export type QuizAnswer = "yes" | "probably" | "unknown" | "probablyNot" | "no";
 
 export const QUIZ_ANSWERS: readonly QuizAnswer[] = ["yes", "probably", "unknown", "probablyNot", "no"];
 
-export type QuestionKind = "type" | "publisher" | "tag" | "author" | "year" | "originalYear" | "series";
+export type QuestionKind = "publisher" | "tag" | "author" | "originalYear" | "series";
 
 /** id 為 `${kind}:${value}`，同一份資料下是穩定的，所以前端只要回傳 id 就能重播整場遊戲 */
 export type QuizQuestion = {

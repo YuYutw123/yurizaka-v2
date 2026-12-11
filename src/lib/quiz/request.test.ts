@@ -3,8 +3,8 @@ import { parseQuizRequest } from "./request";
 
 describe("parseQuizRequest", () => {
     it("接受合法的請求", () => {
-        expect(parseQuizRequest({ answers: [{ questionId: "type:漫畫", answer: "yes" }], rejectedBookIds: ["b1"] })).toEqual({
-            answers: [{ questionId: "type:漫畫", answer: "yes" }],
+        expect(parseQuizRequest({ answers: [{ questionId: "publisher:青文", answer: "yes" }], rejectedBookIds: ["b1"] })).toEqual({
+            answers: [{ questionId: "publisher:青文", answer: "yes" }],
             rejectedBookIds: ["b1"],
         });
         expect(parseQuizRequest({ answers: [], rejectedBookIds: [] })).toEqual({ answers: [], rejectedBookIds: [] });

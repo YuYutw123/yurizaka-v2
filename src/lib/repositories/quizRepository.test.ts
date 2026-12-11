@@ -16,7 +16,6 @@ describe("mapQuizBook", () => {
                 title: " 書名 ",
                 author: " 作者 ",
                 publisher: "",
-                publish_date: "2024-05-01",
                 image_url: null,
                 series_id: "s1",
                 book_types: [{ types: { name: "漫畫" } }, { types: [{ name: "輕小說" }] }],
@@ -33,7 +32,6 @@ describe("mapQuizBook", () => {
             title: "書名",
             author: "作者",
             publisher: null,
-            publishYear: 2024,
             originalYear: 2019,
             types: ["漫畫", "輕小說"],
             tags: [{ name: "校園", question: "故事主要發生在學校裡嗎？" }],
@@ -42,10 +40,9 @@ describe("mapQuizBook", () => {
         });
     });
 
-    it("沒有書名的資料排除；日期缺漏或無效時年份為 null", () => {
-        expect(mapQuizBook({ id: "1", isbn: null, title: "  ", author: null, publisher: null, publish_date: null, image_url: null, series_id: null })).toBeNull();
-        const book = mapQuizBook({ id: "2", isbn: null, title: "書", author: null, publisher: null, publish_date: "abcd", image_url: null, series_id: null });
-        expect(book?.publishYear).toBeNull();
+    it("沒有書名的資料排除；原作日期缺漏或無效時年份為 null", () => {
+        expect(mapQuizBook({ id: "1", isbn: null, title: "  ", author: null, publisher: null, original_publish_date: null, image_url: null, series_id: null })).toBeNull();
+        const book = mapQuizBook({ id: "2", isbn: null, title: "書", author: null, publisher: null, original_publish_date: "abcd", image_url: null, series_id: null });
         expect(book?.originalYear).toBeNull();
         expect(book?.types).toEqual([]);
     });
@@ -57,7 +54,7 @@ describe("listQuizBooks", () => {
     it("讀取未刪除的書並在快取期間內不重複查詢", async () => {
         const mock = createSupabaseMock({
             tables: {
-                books: [{ data: [{ id: "1", isbn: null, title: "書", author: null, publisher: null, publish_date: null, image_url: null, series_id: null }], error: null }],
+                books: [{ data: [{ id: "1", isbn: null, title: "書", author: null, publisher: null, original_publish_date: null, image_url: null, series_id: null }], error: null }],
             },
         });
         mockState.client = mock.client;

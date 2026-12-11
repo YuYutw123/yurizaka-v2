@@ -23,11 +23,11 @@ const ANSWER_FACTORS: Record<QuizAnswer, { match: number; miss: number }> = {
     no: { match: 0.1, miss: 1 },
 };
 
-/** 年份題（台灣出版年份、原作首刊年份）每場最多問這麼多題；只靠年份二分法會讓遊戲變得很無聊 */
-export const MAX_YEAR_QUESTIONS = 6;
+/** 時間相關的題目（原作首刊年份）每場最多問這麼多題；只靠年份二分法會讓遊戲變得很無聊 */
+export const MAX_YEAR_QUESTIONS = 2;
 /** 同一種題型每多問一次，下一題同類型的吸引力乘上這個係數，讓題目種類輪流出現 */
 const REPEAT_KIND_PENALTY = 0.9;
-const YEAR_KINDS = new Set(["year", "originalYear"]);
+const YEAR_KINDS = new Set(["originalYear"]);
 
 const kindOf = (questionId: string) => questionId.split(":")[0];
 

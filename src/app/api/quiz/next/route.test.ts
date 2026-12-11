@@ -17,7 +17,7 @@ describe("POST /api/quiz/next", () => {
     });
 
     it("回傳下一題", async () => {
-        listQuizBooks.mockResolvedValue([makeBook({ id: "a", types: ["漫畫"] }), makeBook({ id: "b", types: ["小說"] })]);
+        listQuizBooks.mockResolvedValue([makeBook({ id: "a", publisher: "青文" }), makeBook({ id: "b", publisher: "尖端" })]);
         const res = await post({ answers: [], rejectedBookIds: [] });
         expect(res.status).toBe(200);
         expect((await res.json()).status).toBe("question");

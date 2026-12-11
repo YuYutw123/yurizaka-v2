@@ -19,8 +19,6 @@ export function questionId(kind: QuestionKind, value: string): string {
  */
 export function questionMatches(question: QuizQuestion, book: QuizBook): boolean | null {
     switch (question.kind) {
-        case "type":
-            return book.types.includes(question.value);
         case "publisher":
             return book.publisher === question.value;
         case "tag":
@@ -28,8 +26,6 @@ export function questionMatches(question: QuizQuestion, book: QuizBook): boolean
             return book.tags.length === 0 ? null : book.tags.some((tag) => tag.name === question.value);
         case "author":
             return book.author === question.value;
-        case "year":
-            return book.publishYear !== null && book.publishYear >= Number(question.value);
         case "originalYear":
             return book.originalYear === null ? null : book.originalYear >= Number(question.value);
         case "series":
@@ -40,16 +36,12 @@ export function questionMatches(question: QuizQuestion, book: QuizBook): boolean
 export function questionText(question: QuizQuestion): string {
     if (question.text) return question.text;
     switch (question.kind) {
-        case "type":
-            return quizStr.questions.type(question.value);
         case "publisher":
             return quizStr.questions.publisher(question.value);
         case "tag":
             return quizStr.questions.tag(question.value);
         case "author":
             return quizStr.questions.author(question.value);
-        case "year":
-            return quizStr.questions.year(question.value);
         case "originalYear":
             return quizStr.questions.originalYear(question.value);
         case "series":
@@ -71,14 +63,13 @@ function yearThresholds(years: (number | null)[]): string[] {
 
 /**
  * 依目前的書籍資料產生所有可問的題目。
- * 資料來源：類型、出版社、標籤（用 tags.question 的客製化問法）、作者（至少 2 本）、
- * 台灣出版年份、原作首刊年份、是否為系列作。
+ * 資料來源：出版社、標籤（用 tags.question 的客製化問法）、作者（至少 2 本）、原作首刊年份、是否為系列作。
+ * 不出「作品類型」與「台灣出版年份」題：前者是網站內部的分類，後者玩家很難記得。
  * 對所有適用的書都成立或都不成立的題目沒有鑑別力，會被排除。
  */
 export function buildQuestions(books: QuizBook[]): QuizQuestion[] {
     const candidates: QuizQuestion[] = [];
 
-    for (const value of new Set(books.flatMap((b) => b.types))) candidates.push({ id: questionId("type", value), kind: "type", value });
     for (const value of new Set(books.flatMap((b) => (b.publisher ? [b.publisher] : [])))) {
         candidates.push({ id: questionId("publisher", value), kind: "publisher", value });
     }
@@ -91,7 +82,6 @@ export function buildQuestions(books: QuizBook[]): QuizQuestion[] {
         if (count >= MIN_BOOKS_PER_AUTHOR) candidates.push({ id: questionId("author", value), kind: "author", value });
     }
 
-    for (const value of yearThresholds(books.map((b) => b.publishYear))) candidates.push({ id: questionId("year", value), kind: "year", value });
     for (const value of yearThresholds(books.map((b) => b.originalYear))) {
         candidates.push({ id: questionId("originalYear", value), kind: "originalYear", value });
     }
